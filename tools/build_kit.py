@@ -1171,7 +1171,7 @@ def _glossary(ws, fmt):
 
 
 def _about(ws, fmt, suffix):
-    ws.set_column("A:A", 90)
+    ws.set_column("A:A", 72)
     lines = [
         ("OT asset register kit " + VERSION, "title"),
         (suffix.strip(" ·") or "Empty template", "sub"),
@@ -1195,13 +1195,15 @@ def _about(ws, fmt, suffix):
          "bw"),
         ("احفظ السجل بعد تعبئته في مكان محمي، لأنه يصف كيف ممكن تُهاجم منشأتك (OTCC 2-1-1-3).", "arbw"),
     ]
+    # No fit-to-page scaling here: at 100% the 72-character column leaves several
+    # centimetres of paper on the right, so no font can push the text off the page.
     ws.set_portrait()
-    ws.fit_to_pages(1, 1)
+    ws.set_paper(9)
     ws.print_area(f"A1:A{len(lines)}")
     for i, (text, style) in enumerate(lines):
         ws.write(i, 0, text, fmt[style])
-        if style in ("txt", "ar", "bw", "arbw") and len(text) > 80:
-            ws.set_row(i, 30)
+        if style in ("txt", "ar", "bw", "arbw") and len(text) > 70:
+            ws.set_row(i, 15 * (len(text) // 70 + 1))
 
 
 # ---------------------------------------------------------------- CSV + web data
