@@ -50,7 +50,7 @@ await tab(p, 'assets');
 await p.type('#q', 'hmi');
 const rows = await p.$$eval('#tab-assets tbody tr', (r) => r.length);
 if (rows !== 3) problems.push('search "hmi": expected 3 rows, got ' + rows);
-const pdf = await p.pdf({ format: 'A4', printBackground: true });
+const pdf = await p.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
 if (pdf.length < 20000) problems.push('print to PDF looks empty');
 fs.writeFileSync(path.join(root, 'examples', 'water-plant-report.pdf'), pdf);
 console.log('wrote examples/water-plant-report.pdf');
@@ -85,6 +85,9 @@ p = await open(1280, 760);
 await p.evaluate(() => window.__oarShow('factory', 'ar', 'overview'));
 await p.waitForSelector('html[dir=rtl]');
 await shot(p, 'web-overview-ar.png');
+const pdfAr = await p.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
+fs.writeFileSync(path.join(root, 'examples', 'factory-report-ar.pdf'), pdfAr);
+console.log('wrote examples/factory-report-ar.pdf');
 await p.close();
 
 await browser.close();

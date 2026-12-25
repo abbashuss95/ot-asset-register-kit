@@ -215,7 +215,7 @@ workstation that nobody has claimed (K1, K3).
   <img src="docs/images/web-fix-list.png" width="49%" alt="Viewer page fix list for the water plant">
 </p>
 
-The printed report of the water plant, made by the viewer page: [`examples/water-plant-report.pdf`](examples/water-plant-report.pdf).
+The printed reports made by the viewer page: [`examples/water-plant-report.pdf`](examples/water-plant-report.pdf) (English) and [`examples/factory-report-ar.pdf`](examples/factory-report-ar.pdf) (Arabic).
 
 ### In Arabic
 
@@ -322,6 +322,7 @@ npm ci                                  # only for the viewer page tests
 python tools/build_kit.py               # rebuild kit/ and examples/
 pytest -q                               # data, workbook, CSV, page (jsdom)
 python tests/check_with_libreoffice.py  # recalculates all 56,991 formulas per workbook in LibreOffice
+python tests/check_pdf_margins.py       # no printed page has text cut at an edge (needs poppler)
 ```
 
 How it was tested: LibreOffice recalculation of every formula in the template and both examples matches the values

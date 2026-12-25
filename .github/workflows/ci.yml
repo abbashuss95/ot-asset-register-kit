@@ -43,8 +43,10 @@ jobs:
       - name: Install LibreOffice Calc
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui
+          sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui poppler-utils
       - name: Install
         run: pip install -r requirements-dev.txt
       - name: Workbook formulas match LibreOffice
         run: python tests/check_with_libreoffice.py
+      - name: Printed pages keep a white margin (report PDF and workbooks)
+        run: python tests/check_pdf_margins.py

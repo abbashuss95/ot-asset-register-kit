@@ -151,6 +151,7 @@ def build_workbook(path: Path, reg: dict | None, title_suffix: str = "", shots: 
         "ar": f(text_wrap=True, reading_order=2, align="right"),
         "arb": f(text_wrap=True, reading_order=2, align="right", bold=True),
         "b": f(bold=True),
+        "bw": f(bold=True, text_wrap=True),
         "cell": f(border=1, text_wrap=True),
         "cell_ar": f(border=1, text_wrap=True, reading_order=2, align="right"),
         "num": f(border=1, num_format="0"),
@@ -284,6 +285,7 @@ TOT: dict[str, str] = {}
 
 
 def _start(ws, fmt, st):
+    ws.fit_to_pages(1, 1)
     ws.set_column("A:A", 2)
     ws.set_column("B:B", 44)
     ws.set_column("C:C", 34)
@@ -377,6 +379,8 @@ def _start(ws, fmt, st):
 
 
 def _types(ws, fmt):
+    ws.set_landscape()
+    ws.fit_to_pages(1, 0)
     ws.set_column("A:A", 26)
     ws.set_column("B:B", 30)
     ws.set_column("C:C", 30)
@@ -410,6 +414,8 @@ def _types(ws, fmt):
 
 
 def _checks_sheet(ws, fmt, res, lang):
+    ws.set_landscape()
+    ws.fit_to_pages(1, 0)
     ws.set_column("A:A", 7)
     ws.set_column("B:C", 26)
     ws.set_column("D:D", 30)
@@ -611,6 +617,8 @@ def _assets(wb, ws, fmt, f, reg, res, lang):
     ws.set_landscape()
     ws.fit_to_pages(1, 0)
     ws.repeat_rows(2, 3)
+    # print the filled rows (plus a few empty ones), not all 1000 formatted rows
+    ws.print_area(f"A1:{L['issues']}{FIRST - 1 + max(len(assets) + 5, 40)}")
 
 
 def _zones(ws, fmt, reg, res):
@@ -657,6 +665,10 @@ def _zones(ws, fmt, reg, res):
                                         "input_title": "SIS zone", "input_message":
                                         "Yes if this zone holds safety instrumented systems.\nنعم إذا كانت المنطقة لأنظمة السلامة."})
     ws.data_validation(f"G{ZF}:G{ZL}", {"validate": "list", "source": list_ref("sl")})
+    ws.print_area(f"A1:L{ZF - 1 + max(len(zones) + 3, 15)}")
+    ws.set_landscape()
+    ws.fit_to_pages(1, 0)
+    ws.repeat_rows(2, 3)
 
 
 def _conduits(ws, fmt, f, reg, res, lang):
@@ -736,6 +748,10 @@ def _conduits(ws, fmt, f, reg, res, lang):
     ws.data_validation(f"G{CF}:G{CL}", {"validate": "list", "source": list_ref("remote")})
     ws.conditional_format(f"K{CF}:K{CL}", {"type": "cell", "criteria": ">", "value": 0,
                                            "format": f(bg_color="FCE4D6", font_color="9C0006", bold=True)})
+    ws.print_area(f"A1:L{CF - 1 + max(len(cons) + 3, 15)}")
+    ws.set_landscape()
+    ws.fit_to_pages(1, 0)
+    ws.repeat_rows(2, 3)
 
 
 def _dashboard(wb, ws, fmt, res, lang):
@@ -964,6 +980,7 @@ def _action(ws, fmt, res, lang):
     ws.set_landscape()
     ws.fit_to_pages(1, 0)
     ws.repeat_rows(2, 3)
+    ws.print_area(f"A1:I{4 + max(len(act) + 3, 20)}")
 
 
 def _otcc(ws, fmt, res, st):
@@ -1022,6 +1039,8 @@ def _otcc(ws, fmt, res, st):
 
 
 def _purdue(ws, fmt):
+    ws.set_landscape()
+    ws.fit_to_pages(1, 0)
     ws.set_column("A:A", 8)
     ws.set_column("B:C", 27)
     ws.set_column("D:E", 48)
@@ -1060,6 +1079,9 @@ def _changes(ws, fmt, reg):
     ws.freeze_panes(4, 0)
     keys = ["date", "asset", "change", "why", "by", "approved"]
     ch = reg.get("changes") or []
+    ws.print_area(f"A1:F{4 + max(len(ch) + 5, 30)}")
+    ws.set_landscape()
+    ws.fit_to_pages(1, 0)
     for i in range(CHANGE_ROWS):
         c = ch[i] if i < len(ch) else {}
         for j, k in enumerate(keys):
@@ -1087,6 +1109,9 @@ def _import(ws, fmt, f):
     ws.set_row(1, 30)
     ws.set_row(2, 30)
     ws.write("A5", "Paste assets.csv here (header row in row 6) ↓", fmt["b"])
+    ws.print_area("A1:N5")
+    ws.set_landscape()
+    ws.fit_to_pages(1, 1)
     ws.write("AC5", "Ready for the Assets sheet ↓ (copy from row 7, paste as values)", fmt["b"])
     ws.set_column("A:Z", 10)
     off = 28  # AC
@@ -1128,6 +1153,8 @@ def _import(ws, fmt, f):
 
 
 def _glossary(ws, fmt):
+    ws.set_landscape()
+    ws.fit_to_pages(1, 0)
     ws.set_column("A:A", 30)
     ws.set_column("B:B", 30)
     ws.set_column("C:D", 60)
@@ -1163,9 +1190,11 @@ def _about(ws, fmt, suffix):
          "txt"),
         ("OTCC summaries come from the otcc-mapping project (CC BY 4.0). Example sites are fictional.", "txt"),
         ("Keep your filled register in a protected place: it describes how your site could be attacked (OTCC 2-1-1-3).",
-         "b"),
+         "bw"),
         ("احفظ السجل بعد تعبئته في مكان محمي، لأنه يصف كيف ممكن تُهاجم منشأتك (OTCC 2-1-1-3).", "arb"),
     ]
+    ws.fit_to_pages(1, 0)
+    ws.set_landscape()
     for i, (text, style) in enumerate(lines):
         ws.write(i, 0, text, fmt[style])
         if style in ("txt", "ar") and len(text) > 100:
