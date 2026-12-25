@@ -66,6 +66,10 @@ def check(pdf: Path, tmp: Path) -> list[str]:
             first = subprocess.run(["pdftotext", "-f", str(n), "-l", str(n), str(pdf), "-"], capture_output=True,
                                    text=True).stdout.strip().split("\n")[0][:60]
             bad.append(f"{pdf.name} page {n} ({first!r}): ink too close to the edge (mm) {near}")
+            keep = ROOT / "pdf-check-failures"
+            keep.mkdir(exist_ok=True)
+            subprocess.run(["pdftoppm", "-png", "-r", "60", "-f", str(n), "-l", str(n), "-singlefile", str(pdf),
+                            str(keep / f"{pdf.stem}-page{n}")], check=False)
     return bad
 
 
