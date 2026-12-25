@@ -63,7 +63,9 @@ def check(pdf: Path, tmp: Path) -> list[str]:
             continue
         near = {k: round(v, 1) for k, v in g.items() if v < MIN_MM}
         if near:
-            bad.append(f"{pdf.name} page {n}: ink too close to the edge (mm) {near}")
+            first = subprocess.run(["pdftotext", "-f", str(n), "-l", str(n), str(pdf), "-"], capture_output=True,
+                                   text=True).stdout.strip().split("\n")[0][:60]
+            bad.append(f"{pdf.name} page {n} ({first!r}): ink too close to the edge (mm) {near}")
     return bad
 
 

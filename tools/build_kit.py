@@ -1100,14 +1100,14 @@ def _changes(ws, fmt, reg):
 
 def _import(ws, fmt, f):
     ws.write("A1", "Import pcap2inventory · استيراد من pcap2inventory", fmt["title"])
-    ws.write("A2", "1) Open assets.csv from pcap2inventory. 2) Select all and copy. 3) Click cell A6 here and paste. "
+    ws.merge_range("A2:N2", "1) Open assets.csv from pcap2inventory. 2) Select all and copy. 3) Click cell A6 here and paste. "
                    "4) Copy the yellow-headed block starting at AC7 and use Paste special > Values on the Assets sheet. "
-                   "5) Review every row: the tool guesses type, level and zone from network traffic.", fmt["sub"])
-    ws.write("A3", "1) افتح ملف assets.csv من pcap2inventory. 2) حدد الكل وانسخ. 3) اضغط الخانة A6 هنا والصق. "
+                   "5) Review every row: the tool guesses type, level and zone from network traffic.", fmt["subw"])
+    ws.merge_range("A3:N3", "1) افتح ملف assets.csv من pcap2inventory. 2) حدد الكل وانسخ. 3) اضغط الخانة A6 هنا والصق. "
                    "4) انسخ الجدول الذي يبدأ من AC7 والصقه كقيم فقط (Paste special > Values) في ورقة Assets. "
-                   "5) راجع كل صف، لأن الأداة تخمّن النوع والمستوى والمنطقة من حركة الشبكة.", fmt["ar"])
-    ws.set_row(1, 30)
-    ws.set_row(2, 30)
+                   "5) راجع كل صف، لأن الأداة تخمّن النوع والمستوى والمنطقة من حركة الشبكة.", fmt["arw"])
+    ws.set_row(1, 45)
+    ws.set_row(2, 45)
     ws.write("A5", "Paste assets.csv here (header row in row 6) ↓", fmt["b"])
     ws.print_area("A1:N5")
     ws.set_landscape()
