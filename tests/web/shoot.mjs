@@ -70,8 +70,8 @@ await shot(p, 'web-pcap2inventory.png');
 await p.close();
 
 // 3. Arabic, phone width
-p = await open(390, 844, '#example=factory');
-await p.evaluate(() => document.querySelector('#lang').click());
+p = await open(390, 844);
+await p.evaluate(() => window.__oarShow('factory', 'ar', 'overview'));
 await p.waitForSelector('html[dir=rtl]');
 await shot(p, 'web-mobile-ar.png');
 await tab(p, 'fix');
@@ -81,8 +81,9 @@ if (overflow > 2) problems.push('mobile: page is wider than the screen by ' + ov
 await p.close();
 
 // 4. Arabic desktop overview for the README
-p = await open(1280, 760, '#example=factory');
-await p.evaluate(() => document.querySelector('#lang').click());
+p = await open(1280, 760);
+await p.evaluate(() => window.__oarShow('factory', 'ar', 'overview'));
+await p.waitForSelector('html[dir=rtl]');
 await shot(p, 'web-overview-ar.png');
 await p.close();
 
