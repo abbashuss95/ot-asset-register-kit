@@ -1171,7 +1171,7 @@ def _glossary(ws, fmt):
 
 
 def _about(ws, fmt, suffix):
-    ws.set_column("A:A", 110)
+    ws.set_column("A:A", 90)
     lines = [
         ("OT asset register kit " + VERSION, "title"),
         (suffix.strip(" ·") or "Empty template", "sub"),
@@ -1195,8 +1195,9 @@ def _about(ws, fmt, suffix):
          "bw"),
         ("احفظ السجل بعد تعبئته في مكان محمي، لأنه يصف كيف ممكن تُهاجم منشأتك (OTCC 2-1-1-3).", "arbw"),
     ]
-    ws.fit_to_pages(1, 0)
-    ws.set_landscape()
+    ws.set_portrait()
+    ws.fit_to_pages(1, 1)
+    ws.print_area(f"A1:A{len(lines)}")
     for i, (text, style) in enumerate(lines):
         ws.write(i, 0, text, fmt[style])
         if style in ("txt", "ar", "bw", "arbw") and len(text) > 80:
