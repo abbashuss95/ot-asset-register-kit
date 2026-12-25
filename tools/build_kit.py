@@ -136,6 +136,7 @@ def build_workbook(path: Path, reg: dict | None, title_suffix: str = "", shots: 
         "title": f(bold=True, font_size=16, font_color=NAVY),
         "sub": f(italic=True, font_color="595959"),
         "subw": f(italic=True, font_color="595959", text_wrap=True),
+        "arw": f(italic=True, font_color="595959", text_wrap=True, reading_order=2, align="right"),
         "h": f(bold=True, font_color="FFFFFF", bg_color=NAVY, border=1, text_wrap=True),
         "h2": f(bold=True, bg_color=HEAD2, border=1, text_wrap=True, reading_order=2, align="right"),
         "h2l": f(bold=True, bg_color=HEAD2, border=1, text_wrap=True),
@@ -284,7 +285,7 @@ TOT: dict[str, str] = {}
 
 def _start(ws, fmt, st):
     ws.set_column("A:A", 2)
-    ws.set_column("B:B", 34)
+    ws.set_column("B:B", 44)
     ws.set_column("C:C", 34)
     ws.set_column("D:D", 39)
     ws.set_column("E:E", 2)
@@ -470,8 +471,8 @@ def _assets(wb, ws, fmt, f, reg, res, lang):
         ci = first_hidden + i
         ws.write(2, ci, key, fmt["hidden"])
         ws.set_column(ci, ci, 6, None, {"hidden": True})
-    ws.set_row(2, 30)
-    ws.set_row(3, 30)
+    ws.set_row(2, 45)
+    ws.set_row(3, 45)
     ws.freeze_panes(4, 2)
     ws.autofilter(3, 0, LAST - 1, len(KEYS) + _extra.index("issues"))
 
@@ -614,20 +615,21 @@ def _assets(wb, ws, fmt, f, reg, res, lang):
 
 def _zones(ws, fmt, reg, res):
     ws.write("A1", "Zones · المناطق", fmt["title"])
-    ws.write("A2", "Group assets that share security needs. A zone usually matches a network segment behind a firewall.",
-             fmt["sub"])
-    ws.write("F2", "اجمع الأصول التي لها نفس متطلبات الأمن، والمنطقة غالباً قطاع شبكة خلف جدار حماية.", fmt["ar"])
+    ws.merge_range("A2:E2", "Group assets that share security needs. A zone usually matches a network segment behind a firewall.",
+                   fmt["subw"])
+    ws.merge_range("F2:L2", "اجمع الأصول التي لها نفس متطلبات الأمن، والمنطقة غالباً قطاع شبكة خلف جدار حماية.", fmt["arw"])
+    ws.set_row(1, 30)
     heads = [("Zone ID *", "رقم المنطقة", 10), ("Name", "الاسم", 24), ("Purdue level from *", "من مستوى", 10),
              ("Purdue level to *", "إلى مستوى", 10), ("SIS zone", "منطقة سلامة", 9), ("Purpose", "الغرض", 40),
-             ("Target security level (SL-T, optional)", "مستوى الأمان المستهدف (اختياري)", 12), ("Owner", "المالك", 20),
+             ("Target security level (SL-T, optional)", "مستوى الأمان المستهدف (اختياري)", 17), ("Owner", "المالك", 20),
              ("Notes", "ملاحظات", 24), ("Assets", "عدد الأصول", 8), ("High criticality", "حساسية عالية", 9),
              ("Assets with issues", "أصول عليها ملاحظات", 9)]
     for i, (en, ar, w) in enumerate(heads):
         ws.write(2, i, en, fmt["h"])
         ws.write(3, i, ar, fmt["h2"])
         ws.set_column(i, i, w)
-    ws.set_row(2, 42)
-    ws.set_row(3, 30)
+    ws.set_row(2, 45)
+    ws.set_row(3, 45)
     ws.freeze_panes(4, 1)
     keys = ["id", "name", "level_from", "level_to", "sis", "purpose", "target_sl", "owner", "notes"]
     zones = reg["zones"]
@@ -659,8 +661,9 @@ def _zones(ws, fmt, reg, res):
 
 def _conduits(ws, fmt, f, reg, res, lang):
     ws.write("A1", "Conduits · الاتصالات بين المناطق", fmt["title"])
-    ws.write("A2", "Every allowed connection between two zones, and how it is controlled.", fmt["sub"])
-    ws.write("F2", "كل اتصال مسموح بين منطقتين، وكيف يتم التحكم فيه.", fmt["ar"])
+    ws.merge_range("A2:E2", "Every allowed connection between two zones, and how it is controlled.", fmt["subw"])
+    ws.merge_range("F2:L2", "كل اتصال مسموح بين منطقتين، وكيف يتم التحكم فيه.", fmt["arw"])
+    ws.set_row(1, 30)
     heads = [("Conduit ID *", "رقم الاتصال", 9), ("Zone A *", "المنطقة أ", 9), ("Zone B *", "المنطقة ب", 9),
              ("Protocols / ports", "البروتوكولات والمنافذ", 30), ("Purpose", "الغرض", 38),
              ("Path (how it is controlled)", "المسار", 14), ("Remote access", "الوصول عن بعد", 18), ("Notes", "ملاحظات", 26),
@@ -921,10 +924,11 @@ def _dashboard(wb, ws, fmt, res, lang):
 
 def _action(ws, fmt, res, lang):
     ws.write("A1", "Action list · قائمة العمل", fmt["title"])
-    ws.write("A2", "Every asset with at least one issue, High criticality first. It updates itself: copy it as values "
-                   "if you want to add your own tracking columns.", fmt["sub"])
-    ws.write("E2", "كل أصل عليه ملاحظة، والأعلى حساسية أولاً. تتحدث تلقائياً، وانسخها كقيم إذا تبي تضيف أعمدة متابعة.",
-             fmt["ar"])
+    ws.merge_range("A2:D2", "Every asset with at least one issue, High criticality first. It updates itself: copy it as values "
+                   "if you want to add your own tracking columns.", fmt["subw"])
+    ws.merge_range("E2:I2", "كل أصل عليه ملاحظة، والأعلى حساسية أولاً. تتحدث تلقائياً، وانسخها كقيم إذا تبي تضيف أعمدة متابعة.",
+                   fmt["arw"])
+    ws.set_row(1, 45)
     heads = [("#", "#", 5), ("Asset ID", "رقم الأصل", 13), ("Name", "الاسم", 20), ("Asset type", "النوع", 20),
              ("Zone", "المنطقة", 8), ("Criticality", "الحساسية", 10), ("Issues", "العدد", 7),
              ("Check results", "نتائج الفحص", 60), ("Owner", "المالك", 22)]
@@ -964,10 +968,11 @@ def _action(ws, fmt, res, lang):
 
 def _otcc(ws, fmt, res, st):
     ws.write("A1", "OTCC evidence · أدلة OTCC", fmt["title"])
-    ws.write("A2", "OTCC-1:2022 controls this register helps you show. Titles are short unofficial summaries; read the "
-                   "official NCA document for the requirement.", fmt["sub"])
-    ws.write("F2", "ضوابط OTCC التي يساعدك السجل في إثباتها. العناوين ملخصات غير رسمية، والمرجع هو وثيقة الهيئة الرسمية.",
-             fmt["ar"])
+    ws.merge_range("A2:E2", "OTCC-1:2022 controls this register helps you show. Titles are short unofficial summaries; read the "
+                   "official NCA document for the requirement.", fmt["subw"])
+    ws.merge_range("F2:I2", "ضوابط OTCC التي يساعدك السجل في إثباتها. العناوين ملخصات غير رسمية، والمرجع هو وثيقة الهيئة الرسمية.",
+                   fmt["arw"])
+    ws.set_row(1, 30)
     heads = [("Control", "الضابط", 10), ("Summary (unofficial)", "", 40), ("الملخص (غير رسمي)", "", 40),
              ("Facility levels", "المستويات", 9), ("Applies to you", "ينطبق عليك", 9),
              ("How the register helps", "", 46), ("كيف يساعدك السجل", "", 46), ("Indicator", "المؤشر", 10),
