@@ -55,6 +55,24 @@ def edge_gaps(path: Path):
     return {"left": min(xs) * mm, "right": (w - 1 - max(xs)) * mm, "top": min(ys) * mm, "bottom": (h - 1 - max(ys)) * mm}
 
 
+def edge_words(pdf: Path, n: int) -> list[str]:
+    """Words whose box comes within MIN_MM of an edge, to say what is cut."""
+    import re
+    html = subprocess.run(["pdftotext", "-bbox", "-f", str(n), "-l", str(n), str(pdf), "-"], capture_output=True,
+                          text=True).stdout
+    page = re.search(r'<page width="([\d.]+)" height="([\d.]+)"', html)
+    if not page:
+        return []
+    w, h = float(page.group(1)), float(page.group(2))
+    lim = MIN_MM / 25.4 * 72
+    out = []
+    for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>', html):
+        x1, y1, x2, y2 = (float(m.group(i)) for i in range(1, 5))
+        if x1 < lim or y1 < lim or x2 > w - lim or y2 > h - lim:
+            out.append(m.group(5))
+    return out[:12]
+
+
 def check(pdf: Path, tmp: Path) -> list[str]:
     bad = []
     for n, p in enumerate(pages(pdf, tmp), start=1):
@@ -65,7 +83,8 @@ def check(pdf: Path, tmp: Path) -> list[str]:
         if near:
             first = subprocess.run(["pdftotext", "-f", str(n), "-l", str(n), str(pdf), "-"], capture_output=True,
                                    text=True).stdout.strip().split("\n")[0][:60]
-            bad.append(f"{pdf.name} page {n} ({first!r}): ink too close to the edge (mm) {near}")
+            bad.append(f"{pdf.name} page {n} ({first!r}): ink too close to the edge (mm) {near}; "
+                       f"words at the edge: {edge_words(pdf, n)}")
             keep = ROOT / "pdf-check-failures"
             keep.mkdir(exist_ok=True)
             subprocess.run(["pdftoppm", "-png", "-r", "60", "-f", str(n), "-l", str(n), "-singlefile", str(pdf),
