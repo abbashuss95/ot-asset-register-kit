@@ -152,6 +152,7 @@ def build_workbook(path: Path, reg: dict | None, title_suffix: str = "", shots: 
         "arb": f(text_wrap=True, reading_order=2, align="right", bold=True),
         "b": f(bold=True),
         "bw": f(bold=True, text_wrap=True),
+        "arbw": f(text_wrap=True, reading_order=2, align="right", bold=True),
         "cell": f(border=1, text_wrap=True),
         "cell_ar": f(border=1, text_wrap=True, reading_order=2, align="right"),
         "num": f(border=1, num_format="0"),
@@ -1172,7 +1173,8 @@ def _glossary(ws, fmt):
 def _about(ws, fmt, suffix):
     ws.set_column("A:A", 110)
     lines = [
-        ("OT asset register kit " + VERSION + suffix, "title"),
+        ("OT asset register kit " + VERSION, "title"),
+        (suffix.strip(" ·") or "Empty template", "sub"),
         ("https://github.com/abbashuss95/ot-asset-register-kit", "txt"),
         ("", "txt"),
         ("An Excel template for an OT/ICS asset register: Purdue levels, zones and conduits, criticality, and checks "
@@ -1191,13 +1193,13 @@ def _about(ws, fmt, suffix):
         ("OTCC summaries come from the otcc-mapping project (CC BY 4.0). Example sites are fictional.", "txt"),
         ("Keep your filled register in a protected place: it describes how your site could be attacked (OTCC 2-1-1-3).",
          "bw"),
-        ("احفظ السجل بعد تعبئته في مكان محمي، لأنه يصف كيف ممكن تُهاجم منشأتك (OTCC 2-1-1-3).", "arb"),
+        ("احفظ السجل بعد تعبئته في مكان محمي، لأنه يصف كيف ممكن تُهاجم منشأتك (OTCC 2-1-1-3).", "arbw"),
     ]
     ws.fit_to_pages(1, 0)
     ws.set_landscape()
     for i, (text, style) in enumerate(lines):
         ws.write(i, 0, text, fmt[style])
-        if style in ("txt", "ar") and len(text) > 100:
+        if style in ("txt", "ar", "bw", "arbw") and len(text) > 80:
             ws.set_row(i, 30)
 
 
