@@ -1,0 +1,10 @@
+name: Question or idea
+description: Ask how to use the kit, or suggest an improvement (English or Arabic).
+labels: [question]
+body:
+  - type: textarea
+    id: q
+    attributes:
+      label: Your question or idea · سؤالك أو فكرتك
+    validations:
+      required: true

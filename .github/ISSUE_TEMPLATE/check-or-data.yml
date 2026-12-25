@@ -1,0 +1,25 @@
+name: A check, asset type or OTCC link looks wrong
+description: Report a check that fires when it shouldn't (or doesn't when it should), or a wrong OTCC link.
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please never paste a real asset register: it describes a real site. Make up the values or remove names and addresses.
+        لا تلصق سجل أصول حقيقي أبداً. استخدم قيماً وهمية أو احذف الأسماء والعناوين.
+  - type: input
+    id: check
+    attributes:
+      label: Check code or sheet (e.g. Z1, Assets, OTCC)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Excel, LibreOffice, Google Sheets or the viewer page? Which version?

@@ -1,0 +1,374 @@
+# NCA Operational Technology Cybersecurity Controls (OTCC-1:2022) - control catalog
+#
+# UNOFFICIAL. Control IDs and domain/subdomain names (English and Arabic, name_ar)
+# follow the NCA documents.
+# Control "title" fields are short paraphrases written for this project to make
+# the catalog searchable. They are NOT the official control text. Always read the
+# official document before relying on a control:
+#   https://nca.gov.sa/en/regulatory-documents/controls-list/otcc/
+# The Arabic version of OTCC is the binding text.
+#
+# levels: facility levels the control applies to (Level 1 = highest criticality).
+#   Derived from the "Control Level" column of the NCA OTCC Assessment and
+#   Compliance Tool, read as the lowest-criticality level that still requires the
+#   control (levels are cumulative: Level 1 facilities apply everything).
+#   See README, "Known gaps", for how these counts compare with the document.
+
+framework:
+  id: NCA-OTCC-1:2022
+  name: Operational Technology Cybersecurity Controls
+  short_name: OTCC
+  version: "1:2022"
+  publisher: National Cybersecurity Authority (NCA), Kingdom of Saudi Arabia
+  official_source: https://nca.gov.sa/en/regulatory-documents/controls-list/otcc/
+  binding_language: ar
+  stated_totals:
+    domains: 4
+    subdomains: 23
+    main_controls: 47
+    subcontrols: 122
+  levels_source: "NCA OTCC-1:2022 Assessment and Compliance Tool, column 'Control Level'"
+  names_ar_source: "NCA OTCC-1:2022 Assessment and Compliance Tool, domain and subdomain names"
+  notes: >-
+    OTCC extends the NCA Essential Cybersecurity Controls (ECC-1:2018) for
+    organizations that own or operate OT/ICS. Many OTCC controls apply "in
+    addition to" a corresponding ECC control.
+
+domains:
+  - id: "1"
+    name: Cybersecurity Governance
+    name_ar: "حوكمة الأمن السيبراني"
+    subdomains:
+      - id: "1-1"
+        name: Cybersecurity Policies and Procedures
+        name_ar: "سياسات وإجراءات الأمن السيبراني"
+        controls:
+          - {id: "1-1-1", title: "Document, approve and implement OT/ICS-specific cybersecurity policies and procedures", levels: [1, 2, 3]}
+          - {id: "1-1-2", title: "Base OT/ICS policies on vendor recommendations and secure configuration guidance", levels: [1, 2, 3]}
+          - {id: "1-1-3", title: "Review OT/ICS policies periodically and after risk or organizational changes", levels: [1, 2, 3]}
+      - id: "1-2"
+        name: Cybersecurity Roles and Responsibilities
+        name_ar: "أدوار ومسؤوليات الأمن السيبراني"
+        controls:
+          - id: "1-2-1"
+            title: "Define and assign OT/ICS cybersecurity roles and responsibilities"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "1-2-1-1", title: "Approved RACI matrix for OT/ICS cybersecurity without conflicts of interest", levels: [1, 2, 3]}
+              - {id: "1-2-1-2", title: "Cybersecurity function holds the cybersecurity roles for OT/ICS assets", levels: [1, 2]}
+      - id: "1-3"
+        name: Cybersecurity Risk Management
+        name_ar: "إدارة مخاطر الأمن السيبراني"
+        controls:
+          - id: "1-3-1"
+            title: "Establish an OT/ICS cybersecurity risk management methodology and assessments"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "1-3-1-1", title: "Integrate OT/ICS cyber risk management with process safety risk management", levels: [1, 2, 3]}
+              - {id: "1-3-1-2", title: "Run risk assessments periodically, including third-party and regulatory changes", levels: [1, 2, 3]}
+              - {id: "1-3-1-3", title: "Record OT/ICS cyber risks in the organizational risk register", levels: [1, 2, 3]}
+              - {id: "1-3-1-4", title: "Assign each OT/ICS facility a level using the approved method", levels: [1, 2, 3]}
+              - {id: "1-3-1-5", title: "Include qualitative cyber risk analysis in Process Hazard Analysis (PHA)", levels: [1]}
+              - {id: "1-3-1-6", title: "Document and approve justification for requirements that cannot be implemented", levels: [1, 2, 3]}
+              - {id: "1-3-1-7", title: "Define, approve and reassess compensating controls for accepted risks", levels: [1, 2, 3]}
+      - id: "1-4"
+        name: Cybersecurity in Industrial Control System Project Management
+        name_ar: "الأمن السيبراني ضمن إدارة مشاريع أنظمة التحكم الصناعي"
+        controls:
+          - id: "1-4-1"
+            title: "Embed cybersecurity requirements in OT/ICS project management"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "1-4-1-1", title: "Cover cybersecurity across the whole project lifecycle", levels: [1, 2, 3]}
+              - {id: "1-4-1-2", title: "Include cybersecurity checks in acceptance and integration testing (FAT/SAT)", levels: [1, 2]}
+              - {id: "1-4-1-3", title: "Apply secure-by-design principles to OT/ICS architecture", levels: [1, 2, 3]}
+              - {id: "1-4-1-4", title: "Protect development and test environments", levels: [1, 2]}
+          - {id: "1-4-2", title: "Review project cybersecurity requirements and their effectiveness periodically", levels: [1, 2]}
+      - id: "1-5"
+        name: Cybersecurity in Change Management
+        name_ar: "الأمن السيبراني ضمن إدارة التغيير"
+        controls:
+          - {id: "1-5-1", title: "Define, document and approve cybersecurity requirements for OT/ICS change management", levels: [1, 2, 3]}
+          - {id: "1-5-2", title: "Implement change management cybersecurity requirements", levels: [1, 2, 3]}
+          - id: "1-5-3"
+            title: "Change management cybersecurity requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "1-5-3-1", title: "Cover cybersecurity throughout the change lifecycle", levels: [1, 2, 3]}
+              - {id: "1-5-3-2", title: "Validate changes in a separate environment before production", levels: [1, 2]}
+              - {id: "1-5-3-3", title: "Validate replacement devices for cybersecurity before operational use", levels: [1, 2]}
+              - {id: "1-5-3-4", title: "Restrict and control emergency or exceptional changes", levels: [1, 2, 3]}
+              - {id: "1-5-3-5", title: "Detect configuration and asset changes automatically", levels: [1, 2]}
+          - {id: "1-5-4", title: "Review change management cybersecurity requirements periodically", levels: [1, 2]}
+      - id: "1-6"
+        name: Periodical Cybersecurity Review and Audit
+        name_ar: "المراجعة والتدقيق الدوري للأمن السيبراني"
+        controls:
+          - {id: "1-6-1", title: "Cybersecurity function reviews OTCC implementation at least annually", levels: [1, 2, 3]}
+          - {id: "1-6-2", title: "Independent party reviews OTCC implementation at least every three years", levels: [1, 2, 3]}
+      - id: "1-7"
+        name: Cybersecurity in Human Resources
+        name_ar: "الأمن السيبراني المتعلق بالموارد البشرية"
+        controls:
+          - {id: "1-7-1", title: "Screen or vet personnel before granting OT/ICS access", levels: [1, 2]}
+          - {id: "1-7-2", title: "Review HR cybersecurity requirements periodically", levels: [1, 2]}
+      - id: "1-8"
+        name: Cybersecurity Awareness and Training Program
+        name_ar: "برنامج التوعية والتدريب بالأمن السيبراني"
+        controls:
+          - {id: "1-8-1", title: "Awareness program covers secure and safe interaction with OT/ICS assets", levels: [1, 2, 3]}
+          - id: "1-8-2"
+            title: "Training program for OT/ICS personnel to include the following"
+            levels: [1, 2]
+            subcontrols:
+              - {id: "1-8-2-1", title: "Role-specific OT/ICS cybersecurity training and qualifications", levels: [1, 2]}
+              - {id: "1-8-2-2", title: "Encourage participation in specialized OT security groups and organizations", levels: [1, 2]}
+
+  - id: "2"
+    name: Cybersecurity Defense
+    name_ar: "تعزيز الأمن السيبراني"
+    subdomains:
+      - id: "2-1"
+        name: Asset Management
+        name_ar: "إدارة الأصول"
+        controls:
+          - id: "2-1-1"
+            title: "OT/ICS asset management requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-1-1-1", title: "Maintain an electronic OT/ICS asset inventory and review it periodically", levels: [1, 2, 3]}
+              - {id: "2-1-1-2", title: "Collect asset inventory information automatically", levels: [1]}
+              - {id: "2-1-1-3", title: "Store the asset inventory securely", levels: [1]}
+              - {id: "2-1-1-4", title: "Identify asset owners and involve them across the inventory lifecycle", levels: [1, 2]}
+              - {id: "2-1-1-5", title: "Document and approve a criticality rating for every asset", levels: [1, 2]}
+          - {id: "2-1-2", title: "Review asset management requirements periodically", levels: [1, 2]}
+      - id: "2-2"
+        name: Identity and Access Management
+        name_ar: "إدارة هويات الدخول والصلاحيات"
+        controls:
+          - id: "2-2-1"
+            title: "OT/ICS identity and access management requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-2-1-1", title: "Manage OT/ICS identities centrally and separately from IT", levels: [1]}
+              - {id: "2-2-1-2", title: "Manage service accounts securely and separately from interactive logins", levels: [1, 2]}
+              - {id: "2-2-1-3", title: "Change, disable or remove default credentials", levels: [1, 2, 3]}
+              - {id: "2-2-1-4", title: "Manage session authenticity, account lockout and timeouts", levels: [1]}
+              - {id: "2-2-1-5", title: "Prevent automatic disabling or removal of OT/ICS service accounts (monitoring systems excepted)", levels: [1]}
+              - {id: "2-2-1-6", title: "Require dual approval and explicit elevation for sensitive actions", levels: [1]}
+              - {id: "2-2-1-7", title: "Restrict, risk-assess, protect with MFA and monitor remote access", levels: [1, 2]}
+              - {id: "2-2-1-8", title: "Enforce strong password standards", levels: [1, 2]}
+              - {id: "2-2-1-9", title: "Store OT asset passwords in a secure mechanism", levels: [1]}
+              - {id: "2-2-1-10", title: "Review access after incidents, role changes or architecture changes", levels: [1, 2]}
+              - {id: "2-2-1-11", title: "Revoke access as soon as it is no longer needed", levels: [1, 2]}
+          - {id: "2-2-2", title: "Review identity and access management requirements periodically", levels: [1, 2]}
+      - id: "2-3"
+        name: System and Processing Facilities Protection
+        name_ar: "حماية الأنظمة وأجهزة معالجة المعلومات"
+        controls:
+          - id: "2-3-1"
+            title: "OT/ICS system protection requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-3-1-1", title: "Keep malware and advanced threat protection up to date", levels: [1, 2]}
+              - {id: "2-3-1-2", title: "Review and harden security configurations periodically", levels: [1]}
+              - {id: "2-3-1-3", title: "Apply patches and upgrades periodically per vendor guidance", levels: [1]}
+              - {id: "2-3-1-4", title: "Apply least privilege and least functionality", levels: [1, 2]}
+              - {id: "2-3-1-5", title: "Keep SIS controllers in the correct, tamper-resistant operating mode", levels: [1, 2]}
+              - {id: "2-3-1-6", title: "Use application allowlisting or equivalent controls", levels: [1, 2]}
+              - {id: "2-3-1-7", title: "Dedicate, segment and harden engineering workstations and HMIs", levels: [1]}
+              - {id: "2-3-1-8", title: "Scan external media in an isolated environment before use", levels: [1, 2]}
+              - {id: "2-3-1-9", title: "Restrict external media in production unless securely managed", levels: [1, 2, 3]}
+              - {id: "2-3-1-10", title: "Protect logs and critical files from tampering or deletion", levels: [1]}
+              - {id: "2-3-1-11", title: "Detect and analyze unauthorized software, scripts and changes", levels: [1, 2]}
+              - {id: "2-3-1-12", title: "Detect and analyze new sessions and command execution", levels: [1, 2]}
+              - {id: "2-3-1-13", title: "Detect and analyze direct communication with external hosts", levels: [1, 2, 3]}
+          - {id: "2-3-2", title: "Review system protection requirements periodically", levels: [1, 2]}
+      - id: "2-4"
+        name: Network Security Management
+        name_ar: "إدارة أمن الشبكات"
+        controls:
+          - id: "2-4-1"
+            title: "OT/ICS network security requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-4-1-1", title: "Segment the OT/ICS environment logically or physically from other networks", levels: [1, 2, 3]}
+              - {id: "2-4-1-2", title: "Segment zones by level and route traffic through choke points", levels: [1]}
+              - {id: "2-4-1-3", title: "Segment Safety Instrumented Systems from other OT/ICS networks", levels: [1, 2, 3]}
+              - {id: "2-4-1-4", title: "Restrict wireless and use it only when secured", levels: [1, 2]}
+              - {id: "2-4-1-5", title: "Segment wireless networks from OT/ICS networks", levels: [1, 2]}
+              - {id: "2-4-1-6", title: "Minimize communications, services and connections between zones", levels: [1, 2, 3]}
+              - {id: "2-4-1-7", title: "Do not expose remote authentication or access services on external-facing hosts", levels: [1, 2, 3]}
+              - {id: "2-4-1-8", title: "Expose only authorized business-critical services to OT networks; limit vulnerable services", levels: [1, 2, 3]}
+              - {id: "2-4-1-9", title: "Route corporate-to-OT access through a hardened jump host in a DMZ", levels: [1, 2]}
+              - {id: "2-4-1-10", title: "Connect DMZ remote access only when needed, with MFA and session recording", levels: [1, 2]}
+              - {id: "2-4-1-11", title: "Use proxies for all machine-to-machine traffic between corporate and OT zones", levels: [1, 2]}
+              - {id: "2-4-1-12", title: "Use dedicated gateways between OT and corporate networks", levels: [1]}
+              - {id: "2-4-1-13", title: "Host systems that need corporate services in a dedicated DMZ", levels: [1, 2, 3]}
+              - {id: "2-4-1-14", title: "Restrict industrial protocols and ports to the minimum needed", levels: [1, 2, 3]}
+              - {id: "2-4-1-15", title: "Use vendor-certified patches tested in a separate environment first", levels: [1, 2]}
+              - {id: "2-4-1-16", title: "Document and maintain network architecture, data flows and dependencies", levels: [1, 2, 3]}
+          - {id: "2-4-2", title: "Review network security requirements periodically", levels: [1, 2]}
+      - id: "2-5"
+        name: Mobile Devices Security
+        name_ar: "أمن الأجهزة المحمولة"
+        controls:
+          - id: "2-5-1"
+            title: "Mobile device security requirements to include the following"
+            levels: [1, 2]
+            subcontrols:
+              - {id: "2-5-1-1", title: "Restrict mobile device use with risk assessment and time-limited approval", levels: [1, 2]}
+              - {id: "2-5-1-2", title: "Harden, patch and scan mobile devices; use them only as intended", levels: [1, 2]}
+              - {id: "2-5-1-3", title: "Allow only approved mobile devices to connect to OT", levels: [1, 2]}
+              - {id: "2-5-1-4", title: "Manage mobile devices centrally (MDM)", levels: [1]}
+              - {id: "2-5-1-5", title: "Encrypt mobile devices that access OT assets", levels: [1]}
+          - {id: "2-5-2", title: "Review mobile device security requirements periodically", levels: [1, 2]}
+      - id: "2-6"
+        name: Data and Information Protection
+        name_ar: "حماية البيانات والمعلومات"
+        controls:
+          - id: "2-6-1"
+            title: "OT/ICS data protection requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-6-1-1", title: "Protect data at rest and in transit according to classification", levels: [1, 2, 3]}
+              - {id: "2-6-1-2", title: "Use data leakage prevention for classified data", levels: [1, 2]}
+              - {id: "2-6-1-3", title: "Securely wipe OT asset data before decommissioning", levels: [1, 2]}
+              - {id: "2-6-1-4", title: "Limit and strictly control use of OT data outside production", levels: [1]}
+          - {id: "2-6-2", title: "Review data protection requirements periodically", levels: [1, 2]}
+      - id: "2-7"
+        name: Cryptography
+        name_ar: "التشفير"
+        controls:
+          - {id: "2-7-1", title: "Use cryptography in line with the National Cryptographic Standard (NCS-1:2020)", levels: [1, 2, 3]}
+          - {id: "2-7-2", title: "Review cryptography requirements periodically", levels: [1, 2]}
+      - id: "2-8"
+        name: Backup and Recovery Management
+        name_ar: "إدارة النسخ الاحتياطية"
+        controls:
+          - id: "2-8-1"
+            title: "OT/ICS backup requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-8-1-1", title: "Back up all OT assets to central and offline storage", levels: [1, 2, 3]}
+              - {id: "2-8-1-2", title: "Include critical configurations and engineering files in backups", levels: [1, 2, 3]}
+              - {id: "2-8-1-3", title: "Set backup frequency by asset classification and risk", levels: [1, 2, 3]}
+              - {id: "2-8-1-4", title: "Secure access to, storage of and transfer of backups and media", levels: [1, 2, 3]}
+          - {id: "2-8-2", title: "Review backup requirements periodically", levels: [1, 2]}
+      - id: "2-9"
+        name: Vulnerabilities Management
+        name_ar: "إدارة الثغرات"
+        controls:
+          - id: "2-9-1"
+            title: "OT/ICS vulnerability management requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-9-1-1", title: "Scope vulnerability assessments to avoid production impact", levels: [1, 2, 3]}
+              - {id: "2-9-1-2", title: "Remediate critical, high-risk vulnerabilities in a timely way", levels: [1]}
+              - {id: "2-9-1-3", title: "Assess OT/ICS vulnerabilities periodically", levels: [1, 2, 3]}
+          - {id: "2-9-2", title: "Review vulnerability management requirements periodically", levels: [1, 2]}
+      - id: "2-10"
+        name: Penetration Testing
+        name_ar: "اختبار الاختراق"
+        controls:
+          - id: "2-10-1"
+            title: "OT/ICS penetration testing requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-10-1-1", title: "Cover OT networks in scope, using qualified testers", levels: [1]}
+              - {id: "2-10-1-2", title: "Avoid production impact or test in an identical environment", levels: [1]}
+              - {id: "2-10-1-3", title: "Run OT/ICS penetration tests periodically", levels: [1, 2, 3]}
+              - {id: "2-10-1-4", title: "Define passive alternatives where active testing could affect production", levels: [1]}
+          - {id: "2-10-2", title: "Review penetration testing requirements periodically", levels: [1]}
+      - id: "2-11"
+        name: Cybersecurity Event Logs and Monitoring Management
+        name_ar: "إدارة سجلات الأحداث ومراقبة الأمن السيبراني"
+        controls:
+          - id: "2-11-1"
+            title: "OT/ICS logging and monitoring requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-11-1-1", title: "Enable event logs and audit trails on all OT assets", levels: [1, 2, 3]}
+              - {id: "2-11-1-2", title: "Detect and log failed access attempts to monitoring systems", levels: [1, 2, 3]}
+              - {id: "2-11-1-3", title: "Review logs and audit trails continuously and in depth", levels: [1]}
+              - {id: "2-11-1-4", title: "Monitor and analyze user behavior (UBA)", levels: [1]}
+              - {id: "2-11-1-5", title: "Detect program uploads and downloads on OT assets, including SIS", levels: [1]}
+              - {id: "2-11-1-6", title: "Monitor all remote access sessions", levels: [1, 2]}
+              - {id: "2-11-1-7", title: "Detect and analyze malicious events", levels: [1, 2, 3]}
+              - {id: "2-11-1-8", title: "Alert when new or unauthorized devices connect", levels: [1, 2, 3]}
+              - {id: "2-11-1-9", title: "Tune SIEM alerts with OT threat intelligence", levels: [1]}
+              - {id: "2-11-1-10", title: "Monitor boundary access points and external connections", levels: [1, 2, 3]}
+          - {id: "2-11-2", title: "Review logging and monitoring requirements periodically", levels: [1, 2]}
+      - id: "2-12"
+        name: Cybersecurity Incident and Threat Management
+        name_ar: "إدارة حوادث وتهديدات الأمن السيبراني"
+        controls:
+          - id: "2-12-1"
+            title: "OT/ICS incident and threat management requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-12-1-1", title: "Align OT incident response plans with organizational plans", levels: [1, 2, 3]}
+              - {id: "2-12-1-2", title: "Perform formal incident response and root cause analysis", levels: [1, 2, 3]}
+              - {id: "2-12-1-3", title: "Define the sequence of steps to restore normal operations", levels: [1, 2, 3]}
+              - {id: "2-12-1-4", title: "Establish an incident communications plan", levels: [1, 2, 3]}
+              - {id: "2-12-1-5", title: "Include SIS and OT recovery in response and continuity plans", levels: [1]}
+              - {id: "2-12-1-6", title: "Train all relevant personnel in incident response", levels: [1, 2, 3]}
+              - {id: "2-12-1-7", title: "Run cyber-attack simulation exercises periodically", levels: [1, 2]}
+              - {id: "2-12-1-8", title: "Use threat intelligence to identify TTPs targeting OT", levels: [1]}
+          - {id: "2-12-2", title: "Review incident and threat management requirements periodically", levels: [1, 2]}
+      - id: "2-13"
+        name: Physical Security
+        name_ar: "الأمن المادي"
+        controls:
+          - id: "2-13-1"
+            title: "OT/ICS physical security requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "2-13-1-1", title: "Keep lists of personnel authorized for sensitive OT locations", levels: [1, 2, 3]}
+              - {id: "2-13-1-2", title: "Use real-time intrusion alarms and surveillance with defined response", levels: [1]}
+              - {id: "2-13-1-3", title: "Monitor physical access points and perimeters continuously", levels: [1, 2, 3]}
+              - {id: "2-13-1-4", title: "Lock cabinets that contain control systems or sensitive assets", levels: [1, 2, 3]}
+              - {id: "2-13-1-5", title: "Strictly limit physical access to all OT assets, including SIS", levels: [1, 2]}
+              - {id: "2-13-1-6", title: "Keep visitor access records for restricted OT locations", levels: [1, 2, 3]}
+              - {id: "2-13-1-7", title: "Monitor contractor and vendor work", levels: [1, 2]}
+              - {id: "2-13-1-8", title: "Train security guards on OT physical security duties", levels: [1, 2, 3]}
+              - {id: "2-13-1-9", title: "Test physical security periodically, e.g. social engineering exercises", levels: [1, 2]}
+          - {id: "2-13-2", title: "Review physical security requirements periodically", levels: [1, 2]}
+
+  - id: "3"
+    name: Cybersecurity Resilience
+    name_ar: "صمود الأمن السيبراني"
+    subdomains:
+      - id: "3-1"
+        name: Cybersecurity Resilience Aspects of Business Continuity Management (BCM)
+        name_ar: "جوانب صمود الأمن السيبراني في إدارة استمرارية الأعمال"
+        controls:
+          - id: "3-1-1"
+            title: "OT/ICS cybersecurity resilience requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "3-1-1-1", title: "Define the activities needed to keep minimum OT operations running", levels: [1, 2, 3]}
+              - {id: "3-1-1-2", title: "Provide redundant OT networks, connections and devices based on risk", levels: [1, 2]}
+              - {id: "3-1-1-3", title: "Include OT in BCP, BIA, RTO and RPO", levels: [1, 2, 3]}
+              - {id: "3-1-1-4", title: "Include OT in the disaster recovery plan", levels: [1, 2, 3]}
+              - {id: "3-1-1-5", title: "Fail to a safe state after cyber-caused failures", levels: [1, 2, 3]}
+              - {id: "3-1-1-6", title: "Test OT recovery plans and run tabletop exercises periodically", levels: [1, 2]}
+          - {id: "3-1-2", title: "Review resilience requirements periodically", levels: [1, 2]}
+
+  - id: "4"
+    name: Third-Party Cybersecurity
+    name_ar: "الأمن السيبراني المتعلق بالأطراف الخارجية"
+    subdomains:
+      - id: "4-1"
+        name: Third-Party Cybersecurity
+        name_ar: "الأمن السيبراني للأطراف الخارجية"
+        controls:
+          - id: "4-1-1"
+            title: "OT/ICS third-party cybersecurity requirements to include the following"
+            levels: [1, 2, 3]
+            subcontrols:
+              - {id: "4-1-1-1", title: "Include cybersecurity requirements across OT procurement", levels: [1, 2, 3]}
+              - {id: "4-1-1-2", title: "Define requirements for evaluating, selecting and sharing information with third parties", levels: [1, 2]}
+              - {id: "4-1-1-3", title: "Require vendors to follow a documented secure development lifecycle", levels: [1, 2]}
+              - {id: "4-1-1-4", title: "Assess and audit third-party providers periodically", levels: [1]}
+          - {id: "4-1-2", title: "Review third-party cybersecurity requirements periodically", levels: [1, 2]}

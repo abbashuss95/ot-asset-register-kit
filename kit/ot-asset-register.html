@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OT asset register viewer</title>
+<meta name="description" content="Open an OT asset register (Excel or CSV) and see the dashboard, zone diagram, checks and OTCC evidence. Works offline.">
+<style>:root{--navy:#1f3864;--green:#006c35;--bg:#f5f7fb;--card:#fff;--line:#dde3ee;--text:#1b2333;--muted:#5d6779;--red:#b42318;--redbg:#fdecea;--amber:#b54708;--ambg:#fff4e5;--okbg:#e8f5ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+[dir=rtl] body,[dir=rtl]{font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--navy);color:#fff}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:8px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:24px}
+h1{font-size:20px;margin:0}
+.tag{margin:0;opacity:.85;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy);padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;display:inline-block}
+.top .btn{border-color:transparent}
+.btn.primary{background:var(--green);color:#fff}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+main{max-width:1200px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2,.card h3{margin-top:0}
+.muted{color:var(--muted)}
+.steps li{margin:6px 0}
+.sitebar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+.notice{background:var(--ambg);border:1px solid #f7c98b;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media (max-width:600px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .n{font-size:28px;font-weight:700;color:var(--navy)}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi.bad .n{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.bar .track{background:#eef1f7;border-radius:6px;height:16px;overflow:hidden;display:flex}
+.bar .fill{background:#8ea9db;height:100%}
+.bar .fill.hi{background:var(--navy)}
+.bar .fill.warn{background:#c55a11}
+.bar .v{text-align:end;font-variant-numeric:tabular-nums}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:14px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:#eef2f9;color:var(--navy);font-weight:600;position:sticky;top:0}
+.tablewrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;margin:1px 2px;background:var(--redbg);color:var(--red);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--green)}
+.crit-High{color:var(--red);font-weight:600}
+.crit-Medium{color:var(--amber)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.filters input[type=search]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;min-width:240px}
+.checklist{display:grid;gap:8px}
+.check{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.check .code{font-weight:700;color:var(--navy)}
+.check .count{font-weight:700;font-size:18px;min-width:32px;text-align:center}
+.check.zero{opacity:.6}
+.check .count.has{color:var(--red)}
+.check small{display:block;color:var(--muted)}
+.otccid{font-weight:600;white-space:nowrap}
+.pct{font-weight:700}
+.diagram{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.diagram svg{display:block;max-width:none;height:auto}
+.zone-list td:first-child{white-space:nowrap}
+footer{max-width:1200px;margin:10px auto 30px;padding:0 18px;color:var(--muted);font-size:12px}
+#toast{position:fixed;inset-inline-start:50%;bottom:20px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+[dir=rtl] #toast{transform:translateX(50%)}
+#toast.show{opacity:1}
+@media (max-width:600px){
+  main{padding:10px}
+  .tablewrap{max-height:none;border:0;background:none}
+  .tablewrap thead{display:none}
+  .tablewrap tr{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:6px 0}
+  .tablewrap td{display:grid;grid-template-columns:96px 1fr;gap:8px;border:0;padding:3px 10px}
+  .tablewrap td::before{content:attr(data-label);font-weight:600;color:var(--muted);font-size:13px}
+  .bar{grid-template-columns:96px 1fr 32px}
+  .top{padding:12px}
+  h1{font-size:17px}
+  .filters input[type=search]{min-width:0;width:100%}
+}
+@media print{
+  .top .actions,.sitebar .actions,.tabs,#empty,.filters,footer .btn{display:none!important}
+  body{background:#fff;font-size:12px}
+  .top{background:#fff;color:var(--navy);border-bottom:2px solid var(--navy)}
+  .tab{display:block!important;break-inside:auto}
+  .tab+.tab{break-before:page}
+  .tablewrap{max-height:none;overflow:visible;border:0}
+  th{position:static}
+  .card,.kpi,.check{break-inside:avoid}
+  #tab-assets{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">▦</div>
+    <div>
+      <h1 data-t="title">OT asset register viewer</h1>
+      <p class="tag" data-t="tagline">Open your register and see what to fix. Nothing leaves your computer.</p>
+    </div>
+  </div>
+  <div class="actions">
+    <label class="btn primary" for="file"><span data-t="open">Open register</span></label>
+    <input id="file" type="file" accept=".xlsx,.csv" multiple hidden>
+    <button class="btn" id="exWater" data-t="exWater">Example: water plant</button>
+    <button class="btn" id="exFactory" data-t="exFactory">Example: factory</button>
+    <button class="btn" id="lang" aria-label="Language">العربية</button>
+  </div>
+</header>
+
+<main>
+  <section id="empty" class="card">
+    <h2 data-t="emptyTitle">What this page does</h2>
+    <p data-t="emptyText">Open the Excel register from this kit (filled in), a register CSV, or pcap2inventory's assets.csv. The page checks every asset, draws your zones on the Purdue model, and shows which OTCC controls the register supports.</p>
+    <ol class="steps">
+      <li data-t="step1">Click Open register and pick your .xlsx or .csv file. You can pick pcap2inventory's assets.csv, zones.csv and conduits.csv together.</li>
+      <li data-t="step2">Read the overview, then the fix list: the most critical assets come first.</li>
+      <li data-t="step3">Print or save as PDF for your team, or download the assets as a CSV to paste into the Excel template.</li>
+    </ol>
+    <p class="muted" data-t="privacy">The file is read inside your browser. Nothing is uploaded or saved.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="sitebar">
+      <div><strong id="siteName"></strong> <span class="muted" id="asOf"></span></div>
+      <div class="actions">
+        <button class="btn" id="csv" data-t="csv">Download assets CSV</button>
+        <button class="btn" id="print" data-t="print">Print or save as PDF</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="overview" class="on" data-t="tOverview">Overview</button>
+      <button data-tab="diagram" data-t="tDiagram">Zone diagram</button>
+      <button data-tab="fix" data-t="tFix">Fix list</button>
+      <button data-tab="assets" data-t="tAssets">Assets</button>
+      <button data-tab="otcc" data-t="tOtcc">OTCC evidence</button>
+    </nav>
+    <div id="notice" class="notice" hidden></div>
+    <section class="tab" id="tab-overview"></section>
+    <section class="tab" id="tab-diagram" hidden></section>
+    <section class="tab" id="tab-fix" hidden></section>
+    <section class="tab" id="tab-assets" hidden></section>
+    <section class="tab" id="tab-otcc" hidden></section>
+  </section>
+</main>
+
+<footer>
+  <p><span data-t="footer">ot-asset-register-kit</span> 0.1.0 · <span data-t="unofficial">Unofficial. Not affiliated with the NCA. OTCC titles are short summaries; the official Arabic text is binding.</span></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.KIT={"version":"0.1.0","columns":[{"key":"id","en":"Asset ID","ar":"رقم الأصل","need":"required","kind":"text","width":13,"help_en":"A unique ID you give each asset, for example PLC-001. Never reuse it.","help_ar":"رقم فريد تعطيه لكل أصل، مثل PLC-001. لا تكرره أبداً."},{"key":"name","en":"Name / hostname","ar":"الاسم","need":"required","kind":"text","width":20,"help_en":"The name people and the network use for it.","help_ar":"الاسم الذي يستخدمه الفريق أو الشبكة للجهاز."},{"key":"type","en":"Asset type","ar":"نوع الأصل","need":"required","list":"types","kind":"text","width":22,"help_en":"Pick from the list. See the Asset types sheet for what each one means.","help_ar":"اختر من القائمة، وورقة Asset types تشرح كل نوع."},{"key":"status","en":"Lifecycle status","ar":"حالة الأصل","need":"optional","list":"lifecycle","kind":"text","width":15,"help_en":"Leave empty for in service. Decommissioned assets are kept but not checked.","help_ar":"اتركها فارغة إذا كان الأصل في الخدمة. الأصول المُخرجة من الخدمة تبقى في السجل ولا تُفحص."},{"key":"function","en":"Function in the process","ar":"وظيفته في العملية","need":"recommended","kind":"text","width":28,"help_en":"What it does, in plain words: for example 'Controls the high-lift pumps'.","help_ar":"ماذا يعمل بكلمات بسيطة، مثل: يتحكم في مضخات الرفع."},{"key":"vendor","en":"Manufacturer","ar":"الشركة المصنعة","need":"recommended","kind":"text","width":15,"help_en":"Needed to match vendor security advisories and vulnerabilities.","help_ar":"تحتاجه لمطابقة تنبيهات المصنع والثغرات."},{"key":"model","en":"Model","ar":"الموديل","need":"recommended","kind":"text","width":18,"help_en":"Exact model or part number.","help_ar":"الموديل أو رقم القطعة بالضبط."},{"key":"firmware","en":"Firmware / OS version","ar":"إصدار النظام أو البرنامج الثابت","need":"recommended","kind":"text","width":16,"help_en":"Firmware for controllers, operating system for computers.","help_ar":"إصدار البرنامج الثابت للمتحكمات، ونظام التشغيل لأجهزة الكمبيوتر."},{"key":"ip","en":"IP address","ar":"عنوان IP","need":"optional","kind":"text","width":14,"help_en":"Leave empty for serial or non-networked devices.","help_ar":"اتركه فارغاً للأجهزة التسلسلية (Serial) أو غير المتصلة بالشبكة."},{"key":"mac","en":"MAC address","ar":"عنوان MAC","need":"optional","kind":"text","width":17,"help_en":"Helps you find the device on the switch.","help_ar":"يساعدك تلقى الجهاز على المبدّل (Switch)."},{"key":"protocols","en":"Protocols / services","ar":"البروتوكولات والخدمات","need":"optional","kind":"text","width":20,"help_en":"For example Modbus/TCP, S7comm, OPC UA, RDP.","help_ar":"مثل Modbus/TCP و S7comm و OPC UA و RDP."},{"key":"level","en":"Purdue level","ar":"مستوى Purdue","need":"required","list":"levels","kind":"number","width":9,"help_en":"0 process, 1 control, 2 supervisory, 3 site operations, 3.5 DMZ, 4 IT, 5 internet or cloud. See the Purdue model sheet.","help_ar":"0 العملية، 1 التحكم، 2 الإشراف، 3 عمليات الموقع، 3.5 المنطقة المعزولة DMZ، 4 تقنية المعلومات، 5 الإنترنت أو السحابة."},{"key":"zone","en":"Zone","ar":"المنطقة (Zone)","need":"required","list":"zones","kind":"text","width":9,"help_en":"Zone ID from the Zones sheet.","help_ar":"رقم المنطقة من ورقة Zones."},{"key":"location","en":"Location","ar":"الموقع","need":"recommended","kind":"text","width":18,"help_en":"Building, room and cabinet. Helps the walkdown.","help_ar":"المبنى والغرفة والخزانة، ويساعدك في الجولة الميدانية."},{"key":"criticality","en":"Criticality","ar":"درجة الحساسية","need":"required","list":"criticality","kind":"text","width":11,"help_en":"High, Medium or Low. See the Start sheet for what each one means.","help_ar":"عالية أو متوسطة أو منخفضة، والشرح في ورقة Start."},{"key":"safety","en":"Safety-related","ar":"مرتبط بالسلامة","need":"recommended","list":"yesno","kind":"text","width":10,"help_en":"Yes if a failure could hurt people or the environment.","help_ar":"نعم إذا كان تعطّله ممكن يضر الأشخاص أو البيئة."},{"key":"owner","en":"Owner","ar":"المالك","need":"required","kind":"text","width":18,"help_en":"The role responsible for the asset, for example 'Operations supervisor'. Use roles, not personal names, if the file is shared.","help_ar":"الدور المسؤول عن الأصل، مثل: مشرف التشغيل. استخدم المسميات الوظيفية بدل الأسماء إذا كان الملف مشتركاً."},{"key":"maintainer","en":"Maintainer / vendor","ar":"جهة الصيانة","need":"optional","kind":"text","width":16,"help_en":"Who maintains it: in-house team or vendor.","help_ar":"من يصونه: الفريق الداخلي أو المورّد."},{"key":"support","en":"Support status","ar":"حالة الدعم","need":"recommended","list":"support","kind":"text","width":14,"help_en":"Is the hardware and software still supported by the vendor (patches available)?","help_ar":"هل ما زال المورّد يدعم الجهاز وبرامجه وتتوفر تحديثات له؟"},{"key":"remote","en":"Remote access","ar":"الوصول عن بعد","need":"recommended","list":"remote","kind":"text","width":18,"help_en":"How someone can reach it from outside the site.","help_ar":"كيف ممكن أحد يوصل له من خارج الموقع."},{"key":"passwords","en":"Default passwords changed","ar":"تغيير كلمات المرور الافتراضية","need":"recommended","list":"yesnona","kind":"text","width":12,"help_en":"Have factory passwords been changed or disabled?","help_ar":"هل تم تغيير كلمات مرور المصنع أو تعطيلها؟"},{"key":"logs","en":"Logs collected","ar":"جمع السجلات","need":"recommended","list":"yesnona","kind":"text","width":10,"help_en":"Are its event logs sent to a central place or OT monitoring?","help_ar":"هل تُرسل سجلات أحداثه لمكان مركزي أو لنظام مراقبة OT؟"},{"key":"backup","en":"Backup","ar":"النسخ الاحتياطي","need":"recommended","list":"backup","kind":"text","width":14,"help_en":"Program, configuration or system backup. OTCC asks for central and offline copies.","help_ar":"نسخة البرنامج أو الإعدادات أو النظام، وOTCC تطلب نسخة مركزية وغير متصلة (Offline)."},{"key":"backup_date","en":"Last backup date","ar":"تاريخ آخر نسخة","need":"optional","kind":"date","width":12,"help_en":"Date of the newest backup you have checked.","help_ar":"تاريخ أحدث نسخة احتياطية تأكدت منها."},{"key":"vulns","en":"Open critical/high vulnerabilities","ar":"ثغرات حرجة أو عالية مفتوحة","need":"optional","kind":"number","width":12,"help_en":"Number of known critical or high vulnerabilities not yet fixed or mitigated.","help_ar":"عدد الثغرات الحرجة أو العالية المعروفة التي لم تُعالج أو تُخفف بعد."},{"key":"source","en":"Data source","ar":"مصدر البيانات","need":"recommended","list":"source","kind":"text","width":16,"help_en":"Where this row came from: walkdown, passive monitoring, pcap2inventory, documents...","help_ar":"من أين جاءت بيانات الصف: جولة ميدانية، مراقبة سلبية، pcap2inventory، وثائق..."},{"key":"verified","en":"Last verified","ar":"تاريخ آخر تحقق","need":"required","kind":"date","width":12,"help_en":"When someone last checked this row against the real asset.","help_ar":"متى آخر مرة أحد طابق هذا الصف مع الجهاز الحقيقي."},{"key":"notes","en":"Notes","ar":"ملاحظات","need":"optional","kind":"text","width":30,"help_en":"Anything else: exception reference, change request, spare location...","help_ar":"أي شيء آخر: رقم الاستثناء، طلب التغيير، مكان قطعة الغيار..."}],"lists":{"lifecycle":[{"value":"In service","ar":"في الخدمة"},{"value":"Spare","ar":"قطعة غيار"},{"value":"Temporary","ar":"مؤقت (مثل لابتوب المورّد)"},{"value":"Decommissioned","ar":"خارج الخدمة"}],"criticality":[{"value":"High","ar":"عالية","en_desc":"Failure or misuse could hurt people or the environment, or stop production or an essential service.","ar_desc":"تعطّله أو العبث فيه ممكن يضر الأشخاص أو البيئة أو يوقف الإنتاج أو خدمة أساسية."},{"value":"Medium","ar":"متوسطة","en_desc":"Failure slows production or removes visibility, but there is a workaround.","ar_desc":"تعطّله يبطئ الإنتاج أو يفقدك الرؤية، لكن فيه بديل مؤقت."},{"value":"Low","ar":"منخفضة","en_desc":"Failure has little effect on the process.","ar_desc":"تعطّله تأثيره بسيط على العملية."}],"yesno":[{"value":"Yes","ar":"نعم"},{"value":"No","ar":"لا"}],"yesnona":[{"value":"Yes","ar":"نعم"},{"value":"No","ar":"لا"},{"value":"Unknown","ar":"غير معروف"},{"value":"N/A","ar":"لا ينطبق"}],"support":[{"value":"Supported","ar":"مدعوم"},{"value":"End of support","ar":"انتهى الدعم"},{"value":"Unknown","ar":"غير معروف"}],"remote":[{"value":"None","ar":"لا يوجد"},{"value":"Via jump host (MFA)","ar":"عبر خادم العبور بتحقق متعدد العوامل"},{"value":"Direct vendor access","ar":"وصول مباشر للمورّد"},{"value":"Unknown","ar":"غير معروف"}],"backup":[{"value":"Offline copy","ar":"نسخة غير متصلة (Offline)"},{"value":"Online only","ar":"نسخة متصلة فقط"},{"value":"None","ar":"لا توجد نسخة"},{"value":"Unknown","ar":"غير معروف"},{"value":"N/A","ar":"لا ينطبق"}],"source":[{"value":"Walkdown","ar":"جولة ميدانية"},{"value":"Passive monitoring","ar":"مراقبة سلبية للشبكة (مثل Dragos أو Nozomi)"},{"value":"pcap2inventory","ar":"أداة pcap2inventory"},{"value":"Config export","ar":"تصدير من إعدادات النظام"},{"value":"Vendor documents","ar":"وثائق المورّد"},{"value":"Drawings","ar":"المخططات الهندسية"},{"value":"Other","ar":"أخرى"}],"conduit_path":[{"value":"Firewall","ar":"جدار حماية"},{"value":"DMZ","ar":"عبر منطقة DMZ"},{"value":"Jump host","ar":"عبر خادم العبور"},{"value":"Data diode","ar":"صمام بيانات أحادي الاتجاه (Data diode)"},{"value":"None","ar":"بدون (اتصال مباشر)"},{"value":"Unknown","ar":"غير معروف"}]},"levels":[{"level":0,"en":"Physical process","ar":"العملية الفيزيائية","desc_en":"Sensors, actuators, drives: the equipment that touches the process.","desc_ar":"الحساسات والمشغلات ومحولات التردد: المعدات التي تلمس العملية نفسها."},{"level":1,"en":"Basic control","ar":"التحكم الأساسي","desc_en":"PLCs, RTUs, DCS and SIS controllers, remote I/O.","desc_ar":"المتحكمات PLC و RTU و DCS و SIS ووحدات الإدخال والإخراج."},{"level":2,"en":"Supervisory control","ar":"التحكم الإشرافي","desc_en":"HMIs, SCADA servers, engineering workstations.","desc_ar":"شاشات التشغيل وخوادم SCADA ومحطات الهندسة."},{"level":3,"en":"Site operations","ar":"عمليات الموقع","desc_en":"Historians, MES, OT directory, patch and antivirus servers.","desc_ar":"خوادم البيانات التاريخية و MES والدليل وخوادم التحديثات ومضاد الفيروسات."},{"level":3.5,"en":"IT/OT DMZ","ar":"المنطقة المعزولة بين IT و OT (DMZ)","desc_en":"The buffer between IT and OT: jump hosts, mirrored historians, file transfer. Nothing passes straight through.","desc_ar":"المنطقة العازلة بين IT و OT: خوادم العبور ونسخ Historian ونقل الملفات. لا شيء يعبر مباشرة."},{"level":4,"en":"Enterprise IT","ar":"شبكة الأعمال (IT)","desc_en":"Business network: email, ERP, office computers.","desc_ar":"شبكة الأعمال: البريد و ERP وأجهزة المكاتب."},{"level":5,"en":"Internet and cloud","ar":"الإنترنت والسحابة","desc_en":"Anything outside the organization, including vendor clouds.","desc_ar":"أي شيء خارج الجهة، بما فيها سحابات المورّدين."}],"checks":[{"code":"D1","otcc":["2-1-1-1"],"en":"Missing basic data","ar":"بيانات أساسية ناقصة","rule_en":"Asset ID, name, type, Purdue level or zone is empty.","rule_ar":"رقم الأصل أو الاسم أو النوع أو مستوى Purdue أو المنطقة فارغ.","fix_en":"Fill in the missing fields. A register row you cannot place is not yet useful.","fix_ar":"عبّئ الحقول الناقصة، لأن الصف الذي لا تعرف مكانه لا يفيد بعد."},{"code":"D2","otcc":["2-1-1-1"],"en":"Duplicate asset ID","ar":"رقم أصل مكرر","rule_en":"The same Asset ID is used on more than one row.","rule_ar":"رقم الأصل نفسه مستخدم في أكثر من صف.","fix_en":"Give each asset its own ID.","fix_ar":"أعطِ كل أصل رقماً خاصاً به."},{"code":"D3","otcc":["2-1-1-1"],"en":"Duplicate IP address","ar":"عنوان IP مكرر","rule_en":"The same IP address is on more than one row.","rule_ar":"عنوان IP نفسه موجود في أكثر من صف.","fix_en":"Check whether it is one device listed twice, an address conflict, or a NAT address.","fix_ar":"تأكد هل هو جهاز مسجل مرتين، أو تعارض عناوين، أو عنوان NAT."},{"code":"O1","otcc":["2-1-1-4"],"en":"No owner","ar":"بدون مالك","rule_en":"Owner is empty.","rule_ar":"خانة المالك فارغة.","fix_en":"Agree an owner with operations. Write 'owner unassigned' in Notes and escalate rather than leaving it.","fix_ar":"اتفق مع التشغيل على مالك، وإذا تعذر اكتب في الملاحظات أنه بدون مالك وصعّد الموضوع."},{"code":"C1","otcc":["2-1-1-5"],"en":"No criticality","ar":"بدون درجة حساسية","rule_en":"Criticality is empty.","rule_ar":"خانة درجة الحساسية فارغة.","fix_en":"Rate it High, Medium or Low with the owner, and get the rating approved.","fix_ar":"حدد الحساسية مع المالك (عالية أو متوسطة أو منخفضة) واعتمدها."},{"code":"V1","otcc":["2-1-1-1"],"en":"Not verified recently","ar":"لم يُتحقق منه مؤخراً","rule_en":"Last verified is empty or older than the review period on the Start sheet.","rule_ar":"تاريخ آخر تحقق فارغ أو أقدم من فترة المراجعة في ورقة Start.","fix_en":"Check the row against the real device (walkdown, monitoring tool or config export) and update the date.","fix_ar":"طابق الصف مع الجهاز الحقيقي (جولة ميدانية أو أداة المراقبة أو تصدير الإعدادات) وحدّث التاريخ."},{"code":"S1","otcc":["2-3-1-3","1-3-1-6"],"en":"Vendor support has ended","ar":"انتهى دعم المورّد","rule_en":"Support status is End of support.","rule_ar":"حالة الدعم: انتهى الدعم.","fix_en":"Plan an upgrade. Until then, record an approved exception with compensating controls.","fix_ar":"خطط للترقية، وإلى ذلك الحين وثّق استثناءً معتمداً مع ضوابط بديلة."},{"code":"P1","otcc":["2-2-1-3"],"en":"Default passwords not changed","ar":"كلمات المرور الافتراضية لم تتغير","rule_en":"Default passwords changed is No.","rule_ar":"تغيير كلمات المرور الافتراضية: لا.","fix_en":"Change or disable default accounts, and store the new passwords in a password vault.","fix_ar":"غيّر الحسابات الافتراضية أو عطّلها، واحفظ كلمات المرور الجديدة في خزنة كلمات مرور."},{"code":"R1","otcc":["2-2-1-7","2-4-1-10"],"en":"Direct remote access","ar":"وصول مباشر عن بعد","rule_en":"Remote access is Direct vendor access (not through a jump host with MFA).","rule_ar":"الوصول عن بعد: وصول مباشر للمورّد، وليس عبر خادم العبور بتحقق متعدد العوامل.","fix_en":"Route remote access through the DMZ jump host with MFA and session recording, and turn it on only when needed.","fix_ar":"مرّر الوصول عن بعد عبر خادم العبور في DMZ مع تحقق متعدد العوامل وتسجيل الجلسات، وشغّله وقت الحاجة فقط."},{"code":"B1","otcc":["2-8-1-1","2-8-1-2"],"en":"No offline backup","ar":"لا توجد نسخة احتياطية غير متصلة","rule_en":"The asset type holds a program or configuration and Backup is None, Unknown, Online only or empty.","rule_ar":"نوع الأصل فيه برنامج أو إعدادات، والنسخ الاحتياطي: لا يوجد أو غير معروف أو متصل فقط أو فارغ.","fix_en":"Take a backup of the program, configuration and project files, and keep a copy offline.","fix_ar":"خذ نسخة من البرنامج والإعدادات والملفات الهندسية، واحفظ نسخة منها غير متصلة."},{"code":"B2","otcc":["2-8-1-3"],"en":"Backup is old","ar":"النسخة الاحتياطية قديمة","rule_en":"There is an offline copy, but Last backup date is empty or older than the backup period on the Start sheet.","rule_ar":"توجد نسخة غير متصلة، لكن تاريخ آخر نسخة فارغ أو أقدم من فترة النسخ في ورقة Start.","fix_en":"Take a fresh backup, and after every approved change to the program or configuration.","fix_ar":"خذ نسخة جديدة، وبعد كل تغيير معتمد على البرنامج أو الإعدادات."},{"code":"L1","otcc":["2-11-1-1"],"en":"Logs not collected","ar":"السجلات لا تُجمع","rule_en":"Logs collected is No.","rule_ar":"جمع السجلات: لا.","fix_en":"Turn on event logging and send it to your log collector or OT monitoring.","fix_ar":"فعّل تسجيل الأحداث وأرسلها لجامع السجلات أو نظام مراقبة OT."},{"code":"U1","otcc":["2-9-1-2"],"en":"Open critical/high vulnerabilities","ar":"ثغرات حرجة أو عالية مفتوحة","rule_en":"Open critical/high vulnerabilities is more than 0.","rule_ar":"عدد الثغرات الحرجة أو العالية المفتوحة أكبر من صفر.","fix_en":"Patch per vendor guidance after testing, or mitigate (block the port, segment) and record it.","fix_ar":"طبّق تحديث المورّد بعد اختباره، أو خفف الخطر (أغلق المنفذ أو اعزل الجهاز) ووثّق ذلك."},{"code":"Z1","otcc":["2-4-1-2"],"en":"Level does not match zone","ar":"المستوى لا يطابق المنطقة","rule_en":"The asset's Purdue level is outside the levels of its zone (firewalls are not checked).","rule_ar":"مستوى Purdue للأصل خارج مستويات منطقته (لا يُطبق على جدران الحماية).","fix_en":"Either the level or the zone is wrong, or the device sits in the wrong network. Find out which.","fix_ar":"إما المستوى خطأ أو المنطقة خطأ أو الجهاز موصول في شبكة غير صحيحة. تأكد أيها."},{"code":"Z2","otcc":["2-4-1-3"],"en":"Safety system outside a safety zone","ar":"نظام سلامة خارج منطقة السلامة","rule_en":"A SIS controller is in a zone not marked as a SIS zone.","rule_ar":"متحكم SIS موجود في منطقة غير مصنفة كمنطقة سلامة.","fix_en":"Put safety systems in their own zone, separated from the basic control network.","fix_ar":"ضع أنظمة السلامة في منطقة خاصة بها، معزولة عن شبكة التحكم الأساسية."},{"code":"Z3","otcc":["2-4-1-1"],"en":"Zone not defined","ar":"المنطقة غير معرّفة","rule_en":"The zone is not listed on the Zones sheet.","rule_ar":"المنطقة غير موجودة في ورقة Zones.","fix_en":"Add the zone to the Zones sheet, or correct the zone ID.","fix_ar":"أضف المنطقة إلى ورقة Zones أو صحّح رقمها."}],"conduit_checks":[{"code":"K1","otcc":["2-4-1-2"],"en":"Skips Purdue levels","ar":"يتخطى مستويات Purdue","rule_en":"The zones are more than one level apart and the path is None, Unknown or empty.","rule_ar":"المنطقتان بينهما أكثر من مستوى واحد، والمسار: بدون أو غير معروف أو فارغ.","fix_en":"Route the traffic through a firewall, the DMZ or a jump host, or remove the connection.","fix_ar":"مرّر الحركة عبر جدار حماية أو DMZ أو خادم عبور، أو ألغِ الاتصال."},{"code":"K2","otcc":["2-2-1-7","2-4-1-10"],"en":"Remote access without jump host","ar":"وصول عن بعد بدون خادم عبور","rule_en":"Remote access on the conduit is Direct vendor access.","rule_ar":"الوصول عن بعد عبر هذا الاتصال: وصول مباشر للمورّد.","fix_en":"Use the DMZ jump host with MFA and session recording.","fix_ar":"استخدم خادم العبور في DMZ مع تحقق متعدد العوامل وتسجيل الجلسات."},{"code":"K3","otcc":["2-4-1-6"],"en":"No documented purpose","ar":"بدون غرض موثق","rule_en":"Purpose is empty.","rule_ar":"خانة الغرض فارغة.","fix_en":"Write down why the connection exists and who approved it. Remove it if nobody needs it.","fix_ar":"اكتب سبب وجود الاتصال ومن اعتمده، وألغِه إذا ما أحد يحتاجه."},{"code":"K4","otcc":["2-4-1-1","2-4-1-7"],"en":"OT reaches the internet","ar":"OT يتصل بالإنترنت","rule_en":"One side is level 5 (internet or cloud) and the other is level 3 or lower.","rule_ar":"أحد الطرفين مستوى 5 (الإنترنت أو السحابة) والآخر مستوى 3 أو أقل.","fix_en":"Remove direct internet paths from OT. Send updates and vendor access through the DMZ.","fix_ar":"ألغِ مسارات الإنترنت المباشرة من OT، ومرّر التحديثات ووصول المورّد عبر DMZ."}],"otcc_links":[{"id":"2-1-1-1","measure":"verified_pct","how_en":"The register is the electronic inventory. The Last verified column and the review period show the periodic review.","how_ar":"السجل نفسه هو قائمة الأصول الإلكترونية، وعمود تاريخ آخر تحقق وفترة المراجعة يثبتان المراجعة الدورية."},{"id":"2-1-1-2","measure":"automatic_pct","how_en":"The Data source column shows which rows came from automatic collection (passive monitoring, pcap2inventory, config export).","how_ar":"عمود مصدر البيانات يوضح الصفوف التي جُمعت آلياً (مراقبة سلبية أو pcap2inventory أو تصدير الإعدادات)."},{"id":"2-1-1-3","measure":"","how_en":"Keep this file in a location with restricted access and backups. The register describes how to attack the plant.","how_ar":"احفظ الملف في مكان صلاحياته محدودة وله نسخ احتياطية، لأن السجل يشرح كيف ممكن أحد يهاجم المنشأة."},{"id":"2-1-1-4","measure":"owner_pct","how_en":"Every row has an Owner. Check O1 lists the assets without one.","how_ar":"لكل صف مالك، والفحص O1 يعرض الأصول التي بدون مالك."},{"id":"2-1-1-5","measure":"criticality_pct","how_en":"Every row has a Criticality, using the definitions on the Start sheet. Keep the approval in the Change log.","how_ar":"لكل صف درجة حساسية حسب التعريفات في ورقة Start، ووثّق الاعتماد في سجل التغييرات."},{"id":"1-5-3-5","measure":"","how_en":"Record every change to the register in the Change log, with the change request number. Monitoring tools can detect changes automatically.","how_ar":"سجّل كل تغيير على السجل في ورقة سجل التغييرات مع رقم طلب التغيير، وأدوات المراقبة تكتشف التغييرات آلياً."},{"id":"2-2-1-3","measure":"count_P1","how_en":"The Default passwords changed column and check P1.","how_ar":"عمود تغيير كلمات المرور الافتراضية والفحص P1."},{"id":"2-2-1-7","measure":"count_R1_K2","how_en":"The Remote access column on assets and conduits, with checks R1 and K2.","how_ar":"عمود الوصول عن بعد في الأصول والاتصالات، مع الفحصين R1 و K2."},{"id":"2-3-1-3","measure":"count_S1","how_en":"Support status and Firmware / OS version show what can still be patched. Check S1 lists unsupported assets.","how_ar":"حالة الدعم والإصدار يوضحان ما يمكن تحديثه، والفحص S1 يعرض الأصول غير المدعومة."},{"id":"2-4-1-1","measure":"count_Z3_K4","how_en":"Zones, Purdue levels and Conduits document how OT is separated from other networks.","how_ar":"المناطق ومستويات Purdue والاتصالات توثّق كيف تُفصل OT عن الشبكات الأخرى."},{"id":"2-4-1-2","measure":"count_Z1_K1","how_en":"Checks Z1 (asset in the wrong zone) and K1 (conduit that skips levels).","how_ar":"الفحص Z1 (أصل في منطقة غير صحيحة) والفحص K1 (اتصال يتخطى المستويات)."},{"id":"2-4-1-3","measure":"count_Z2","how_en":"SIS controllers must be in a zone marked as a SIS zone (check Z2).","how_ar":"متحكمات السلامة يجب أن تكون في منطقة مصنفة كمنطقة سلامة (الفحص Z2)."},{"id":"2-4-1-6","measure":"count_K3","how_en":"Every conduit lists its protocols and a documented purpose (check K3).","how_ar":"كل اتصال مذكور معه البروتوكولات وغرض موثق (الفحص K3)."},{"id":"2-8-1-1","measure":"count_B1","how_en":"The Backup column shows which assets have an offline copy (check B1).","how_ar":"عمود النسخ الاحتياطي يوضح أي الأصول لها نسخة غير متصلة (الفحص B1)."},{"id":"2-8-1-3","measure":"count_B2","how_en":"Last backup date against the backup period on the Start sheet (check B2).","how_ar":"تاريخ آخر نسخة مقارنة بفترة النسخ في ورقة Start (الفحص B2)."},{"id":"2-9-1-2","measure":"count_U1","how_en":"Open critical/high vulnerabilities per asset (check U1). Use the model and firmware to match advisories.","how_ar":"عدد الثغرات الحرجة أو العالية المفتوحة لكل أصل (الفحص U1)، واستخدم الموديل والإصدار لمطابقة التنبيهات."},{"id":"2-11-1-1","measure":"count_L1","how_en":"The Logs collected column (check L1).","how_ar":"عمود جمع السجلات (الفحص L1)."},{"id":"2-6-1-3","measure":"","how_en":"Mark retired assets as Decommissioned instead of deleting them, and note in Notes when the data was wiped.","how_ar":"غيّر حالة الأصل إلى خارج الخدمة بدل حذفه، واكتب في الملاحظات متى مُسحت بياناته."}],"automatic_sources":["Passive monitoring","pcap2inventory","Config export"],"types":[{"id":"Field instrument","en":"Field instrument, sensor or actuator","ar":"جهاز ميداني (حساس أو مشغّل)","desc_en":"Measures or moves the process (flow meter, pressure transmitter, valve actuator, analyzer).","desc_ar":"يقيس العملية أو يحركها، مثل عداد التدفق وحساس الضغط ومشغّل الصمام وجهاز التحليل.","level":0,"backup":false,"otcc":[],"p2i":[],"sis":false,"boundary":false},{"id":"Drive (VFD)","en":"Variable frequency drive","ar":"محوّل تردد (VFD) للمحركات","desc_en":"Controls the speed of a motor or pump. Holds parameters that are worth backing up.","desc_ar":"يتحكم في سرعة المحرك أو المضخة، وفيه إعدادات تستحق النسخ الاحتياطي.","level":0,"backup":true,"otcc":["2-8-1-2"],"p2i":[],"sis":false,"boundary":false},{"id":"Remote I/O","en":"Remote I/O","ar":"وحدة إدخال وإخراج بعيدة (Remote I/O)","desc_en":"Connects field signals to a controller over the network.","desc_ar":"تربط إشارات الأجهزة الميدانية بالمتحكم عبر الشبكة.","level":1,"backup":false,"otcc":[],"p2i":["Field device / remote I/O"],"sis":false,"boundary":false},{"id":"PLC","en":"Programmable logic controller (PLC)","ar":"متحكم منطقي قابل للبرمجة (PLC)","desc_en":"Runs the control logic of a machine or process step.","desc_ar":"يشغّل منطق التحكم لآلة أو مرحلة من العملية.","level":1,"backup":true,"otcc":["2-8-1-2","2-11-1-5","2-13-1-4"],"p2i":["Controller (PLC / RTU / IED)"],"sis":false,"boundary":false},{"id":"RTU","en":"Remote terminal unit (RTU)","ar":"وحدة طرفية بعيدة (RTU)","desc_en":"Controller at a remote site (well, pumping station, substation), often on radio or cellular links.","desc_ar":"متحكم في موقع بعيد مثل بئر أو محطة ضخ، وغالباً يتصل عبر الراديو أو الشبكة الخلوية.","level":1,"backup":true,"otcc":["2-8-1-2","2-11-1-5","2-13-1-4"],"p2i":[],"sis":false,"boundary":false},{"id":"DCS controller","en":"Distributed control system (DCS) controller","ar":"متحكم نظام التحكم الموزع (DCS)","desc_en":"Controller of a distributed control system, usually managed from the DCS engineering station.","desc_ar":"متحكم ضمن نظام تحكم موزع، ويُدار غالباً من محطة هندسة النظام.","level":1,"backup":true,"otcc":["2-8-1-2","2-11-1-5","2-13-1-4"],"p2i":[],"sis":false,"boundary":false},{"id":"SIS controller","en":"Safety instrumented system (SIS) controller","ar":"متحكم نظام السلامة (SIS)","desc_en":"Takes the process to a safe state when limits are exceeded. Must be kept separate from other control networks.","desc_ar":"يأخذ العملية إلى وضع آمن عند تجاوز الحدود، ويجب فصله عن شبكات التحكم الأخرى.","level":1,"backup":true,"sis":true,"otcc":["2-4-1-3","2-3-1-5","2-8-1-2","2-11-1-5","2-13-1-4"],"p2i":[],"boundary":false},{"id":"IED / relay","en":"Intelligent electronic device or protection relay","ar":"جهاز إلكتروني ذكي (IED) أو مرحّل حماية","desc_en":"Protects and controls electrical equipment (switchgear, transformers, motors).","desc_ar":"يحمي المعدات الكهربائية ويتحكم فيها مثل لوحات التوزيع والمحولات والمحركات.","level":1,"backup":true,"otcc":["2-8-1-2","2-13-1-4"],"p2i":[],"sis":false,"boundary":false},{"id":"Machine / robot controller","en":"Robot, machine or motion controller","ar":"متحكم روبوت أو آلة أو حركة","desc_en":"Controller supplied with a machine or robot cell, often maintained by the machine builder.","desc_ar":"متحكم يأتي مع الآلة أو خلية الروبوت، وغالباً يصونه مورّد الآلة.","level":1,"backup":true,"otcc":["2-8-1-2"],"p2i":[],"sis":false,"boundary":false},{"id":"BMS controller","en":"Building management controller","ar":"متحكم نظام إدارة المبنى (BMS)","desc_en":"Controls HVAC, lighting, fire or access systems of the building.","desc_ar":"يتحكم في التكييف والإنارة وأنظمة الحريق أو الدخول في المبنى.","level":1,"backup":true,"otcc":["2-8-1-2"],"p2i":["Building automation controller"],"sis":false,"boundary":false},{"id":"HMI","en":"Human-machine interface (HMI)","ar":"واجهة التشغيل (HMI)","desc_en":"Screen that operators use to watch and change the process. Panel or PC.","desc_ar":"الشاشة التي يراقب منها المشغّل العملية ويغيّرها، سواء لوحة أو جهاز كمبيوتر.","level":2,"backup":true,"otcc":["2-3-1-7","2-3-1-6","2-8-1-2"],"p2i":["HMI / SCADA server"],"sis":false,"boundary":false},{"id":"SCADA server","en":"SCADA or control server","ar":"خادم SCADA أو خادم التحكم","desc_en":"Collects data from controllers and serves the HMIs.","desc_ar":"يجمع البيانات من المتحكمات ويخدم شاشات التشغيل.","level":2,"backup":true,"otcc":["2-3-1-6","2-8-1-2"],"p2i":[],"sis":false,"boundary":false},{"id":"Engineering workstation","en":"Engineering workstation (EWS)","ar":"محطة الهندسة (EWS)","desc_en":"Computer with the programming software for controllers. The most powerful asset an attacker can use.","desc_ar":"كمبيوتر فيه برامج برمجة المتحكمات، وهو أخطر أصل لو وصل له مهاجم.","level":2,"backup":true,"otcc":["2-3-1-7","2-3-1-6","2-8-1-2"],"p2i":["Engineering workstation","Building automation workstation"],"sis":false,"boundary":false},{"id":"Historian","en":"Historian or process database","ar":"خادم البيانات التاريخية (Historian)","desc_en":"Stores process data over time, and is often shared with business users.","desc_ar":"يخزّن بيانات العملية عبر الزمن، وغالباً تطّلع عليها إدارات الأعمال.","level":3,"backup":true,"otcc":["2-8-1-1"],"p2i":["Historian / database server"],"sis":false,"boundary":false},{"id":"OPC / data server","en":"OPC or data exchange server","ar":"خادم OPC أو تبادل البيانات","desc_en":"Translates and shares data between control systems and applications.","desc_ar":"يترجم البيانات ويشاركها بين أنظمة التحكم والتطبيقات.","level":3,"backup":true,"otcc":["2-8-1-1"],"p2i":["OPC UA / data server"],"sis":false,"boundary":false},{"id":"MES / application server","en":"MES or production application server","ar":"خادم MES أو تطبيقات الإنتاج","desc_en":"Plans and tracks production (orders, batches, quality).","desc_ar":"يخطط الإنتاج ويتابعه مثل أوامر التشغيل والدفعات والجودة.","level":3,"backup":true,"otcc":["2-8-1-1"],"p2i":[],"sis":false,"boundary":false},{"id":"Infrastructure server","en":"Infrastructure server (directory, DNS, NTP)","ar":"خادم بنية تحتية (الدليل أو DNS أو الوقت)","desc_en":"Provides logins, names or time to other OT systems.","desc_ar":"يقدّم تسجيل الدخول أو أسماء الأجهزة أو التوقيت لأنظمة OT الأخرى.","level":3,"backup":true,"otcc":["2-8-1-1"],"p2i":["Infrastructure server (DNS / NTP / directory)"],"sis":false,"boundary":false},{"id":"Security server","en":"Security server (patch, antivirus, monitoring)","ar":"خادم أمني (تحديثات أو مضاد فيروسات أو مراقبة)","desc_en":"Patch management, antivirus console, log collector or OT monitoring sensor.","desc_ar":"إدارة التحديثات، أو لوحة مضاد الفيروسات، أو جامع السجلات، أو حساس مراقبة OT.","level":3,"backup":true,"otcc":["2-8-1-1","2-11-1-1"],"p2i":[],"sis":false,"boundary":false},{"id":"Jump host","en":"Jump host or remote access server","ar":"خادم عبور (Jump host) أو خادم وصول عن بعد","desc_en":"The one controlled way in for remote users and vendors. Should use MFA and record sessions.","desc_ar":"المدخل الوحيد المضبوط للمستخدمين والمورّدين عن بعد، ويجب أن يستخدم التحقق متعدد العوامل ويسجّل الجلسات.","level":3.5,"backup":true,"otcc":["2-2-1-7","2-4-1-10","2-8-1-1"],"p2i":[],"sis":false,"boundary":false},{"id":"Firewall","en":"Firewall","ar":"جدار حماية (Firewall)","desc_en":"Controls traffic between zones. Its rule set is evidence for segmentation.","desc_ar":"يتحكم في الحركة بين المناطق، وقواعده دليل على الفصل بين الشبكات.","level":3.5,"backup":true,"boundary":true,"otcc":["2-4-1-1","2-4-1-6","2-8-1-2"],"p2i":[],"sis":false},{"id":"Network switch / router","en":"Network switch or router","ar":"مبدّل شبكة (Switch) أو موجّه (Router)","desc_en":"Connects devices in a zone. Managed switches hold a configuration and logs.","desc_ar":"يربط الأجهزة داخل المنطقة، والمبدّلات المُدارة فيها إعدادات وسجلات.","level":2,"backup":true,"otcc":["2-8-1-2","2-11-1-1"],"p2i":["Network device","Router / gateway"],"sis":false,"boundary":false},{"id":"Wireless access point","en":"Wireless access point or bridge","ar":"نقطة وصول لاسلكية","desc_en":"Wi-Fi or radio link. Must be secured and kept in its own segment.","desc_ar":"شبكة Wi-Fi أو ربط راديو، ويجب تأمينها وعزلها في قطاع خاص.","level":2,"backup":true,"otcc":["2-4-1-4","2-4-1-5"],"p2i":[],"sis":false,"boundary":false},{"id":"Gateway / modem","en":"Protocol gateway, cellular router or modem","ar":"بوابة بروتوكولات أو موجّه خلوي أو مودم","desc_en":"Converts protocols or links a remote site. A cellular modem is often a hidden way in from the internet.","desc_ar":"يحوّل البروتوكولات أو يربط موقعاً بعيداً، والمودم الخلوي غالباً مدخل خفي من الإنترنت.","level":1,"backup":true,"otcc":["2-4-1-1","2-4-1-7","2-8-1-2"],"p2i":[],"sis":false,"boundary":false},{"id":"Portable device","en":"Laptop, tablet or other portable device","ar":"لابتوب أو جهاز لوحي أو جهاز محمول آخر","desc_en":"Includes vendor laptops that connect only during maintenance. List them as temporary assets.","desc_ar":"يشمل لابتوبات المورّدين التي تتصل وقت الصيانة فقط، وتُسجل كأصول مؤقتة.","level":2,"backup":false,"otcc":["2-5-1-2","2-3-1-8"],"p2i":[],"sis":false,"boundary":false},{"id":"IT host","en":"IT computer or server","ar":"جهاز أو خادم تقنية معلومات (IT)","desc_en":"Business computer that talks to OT. Listed so that IT-to-OT paths are visible.","desc_ar":"جهاز أعمال يتصل بـ OT، ويُسجل حتى تظهر مسارات الاتصال من IT إلى OT.","level":4,"backup":false,"otcc":["2-4-1-1"],"p2i":["IT host"],"sis":false,"boundary":false},{"id":"Other","en":"Other or not yet known","ar":"أخرى أو غير معروف بعد","desc_en":"Use this until you know what the device is. The register still counts it.","desc_ar":"استخدمه إلى أن تعرف نوع الجهاز، ويبقى محسوباً في السجل.","level":null,"backup":false,"otcc":[],"p2i":["Unrecognised industrial client","External / internet host","Unknown"],"sis":false,"boundary":false}],"otcc":{"1-3-1-6":{"t":"Document and approve justification for requirements that cannot be implemented","ar":"توثيق واعتماد مبررات المتطلبات التي يتعذر تطبيقها","lv":[1,2,3]},"1-5-3-5":{"t":"Detect configuration and asset changes automatically","ar":"اكتشاف تغييرات الإعدادات والأصول آلياً","lv":[1,2]},"2-1-1-1":{"t":"Maintain an electronic OT/ICS asset inventory and review it periodically","ar":"سجل أصول إلكتروني لأنظمة التحكم الصناعي ومراجعته دورياً","lv":[1,2,3]},"2-1-1-2":{"t":"Collect asset inventory information automatically","ar":"جمع بيانات سجل الأصول آلياً","lv":[1]},"2-1-1-3":{"t":"Store the asset inventory securely","ar":"حفظ سجل الأصول بطريقة آمنة","lv":[1]},"2-1-1-4":{"t":"Identify asset owners and involve them across the inventory lifecycle","ar":"تحديد ملّاك الأصول وإشراكهم في دورة حياة السجل","lv":[1,2]},"2-1-1-5":{"t":"Document and approve a criticality rating for every asset","ar":"توثيق واعتماد تصنيف حساسية لكل أصل","lv":[1,2]},"2-2-1-3":{"t":"Change, disable or remove default credentials","ar":"تغيير بيانات الدخول الافتراضية أو تعطيلها أو حذفها","lv":[1,2,3]},"2-2-1-7":{"t":"Restrict, risk-assess, protect with MFA and monitor remote access","ar":"تقييد الوصول عن بعد وتقييم مخاطره وحمايته بالتحقق متعدد العوامل ومراقبته","lv":[1,2]},"2-3-1-3":{"t":"Apply patches and upgrades periodically per vendor guidance","ar":"تطبيق التحديثات والإصلاحات دورياً حسب إرشادات المورّد","lv":[1]},"2-3-1-5":{"t":"Keep SIS controllers in the correct, tamper-resistant operating mode","ar":"إبقاء متحكمات أنظمة السلامة (SIS) في وضع التشغيل الصحيح المقاوم للعبث","lv":[1,2]},"2-3-1-6":{"t":"Use application allowlisting or equivalent controls","ar":"استخدام القوائم البيضاء للتطبيقات أو ضوابط مكافئة","lv":[1,2]},"2-3-1-7":{"t":"Dedicate, segment and harden engineering workstations and HMIs","ar":"تخصيص محطات الهندسة وشاشات التحكم (HMI) وعزلها وتقويتها","lv":[1]},"2-3-1-8":{"t":"Scan external media in an isolated environment before use","ar":"فحص وسائط التخزين الخارجية في بيئة معزولة قبل استخدامها","lv":[1,2]},"2-4-1-1":{"t":"Segment the OT/ICS environment logically or physically from other networks","ar":"فصل بيئة التحكم الصناعي منطقياً أو مادياً عن الشبكات الأخرى","lv":[1,2,3]},"2-4-1-2":{"t":"Segment zones by level and route traffic through choke points","ar":"تقسيم المناطق حسب المستوى وتمرير الحركة عبر نقاط عبور محددة","lv":[1]},"2-4-1-3":{"t":"Segment Safety Instrumented Systems from other OT/ICS networks","ar":"فصل أنظمة السلامة (SIS) عن شبكات التحكم الصناعي الأخرى","lv":[1,2,3]},"2-4-1-4":{"t":"Restrict wireless and use it only when secured","ar":"تقييد الشبكات اللاسلكية واستخدامها فقط عند تأمينها","lv":[1,2]},"2-4-1-5":{"t":"Segment wireless networks from OT/ICS networks","ar":"فصل الشبكات اللاسلكية عن شبكات التحكم الصناعي","lv":[1,2]},"2-4-1-6":{"t":"Minimize communications, services and connections between zones","ar":"تقليل الاتصالات والخدمات والروابط بين المناطق إلى الحد الأدنى","lv":[1,2,3]},"2-4-1-7":{"t":"Do not expose remote authentication or access services on external-facing hosts","ar":"عدم إتاحة خدمات المصادقة أو الوصول عن بعد على الأجهزة المكشوفة للخارج","lv":[1,2,3]},"2-4-1-10":{"t":"Connect DMZ remote access only when needed, with MFA and session recording","ar":"تفعيل الوصول عن بعد عبر DMZ عند الحاجة فقط مع تحقق متعدد العوامل وتسجيل الجلسات","lv":[1,2]},"2-5-1-2":{"t":"Harden, patch and scan mobile devices; use them only as intended","ar":"تقوية الأجهزة المحمولة وتحديثها وفحصها واستخدامها للغرض المحدد فقط","lv":[1,2]},"2-6-1-3":{"t":"Securely wipe OT asset data before decommissioning","ar":"مسح بيانات الأصول بأمان قبل إخراجها من الخدمة","lv":[1,2]},"2-8-1-1":{"t":"Back up all OT assets to central and offline storage","ar":"نسخ احتياطي لجميع الأصول على وسائط مركزية وغير متصلة (Offline)","lv":[1,2,3]},"2-8-1-2":{"t":"Include critical configurations and engineering files in backups","ar":"تضمين الإعدادات الحساسة والملفات الهندسية في النسخ الاحتياطية","lv":[1,2,3]},"2-8-1-3":{"t":"Set backup frequency by asset classification and risk","ar":"تحديد تكرار النسخ الاحتياطي حسب تصنيف الأصل ومخاطره","lv":[1,2,3]},"2-9-1-2":{"t":"Remediate critical, high-risk vulnerabilities in a timely way","ar":"معالجة الثغرات الحرجة وعالية الخطورة في وقت مناسب","lv":[1]},"2-11-1-1":{"t":"Enable event logs and audit trails on all OT assets","ar":"تفعيل سجلات الأحداث وسجلات التدقيق على جميع الأصول","lv":[1,2,3]},"2-11-1-5":{"t":"Detect program uploads and downloads on OT assets, including SIS","ar":"اكتشاف رفع البرامج وتنزيلها على الأصول بما فيها أنظمة السلامة (SIS)","lv":[1]},"2-13-1-4":{"t":"Lock cabinets that contain control systems or sensitive assets","ar":"قفل الخزائن التي تحتوي أنظمة تحكم أو أصولاً حساسة","lv":[1,2,3]}},"glossary":[{"term":"OT (Operational Technology)","ar":"التقنية التشغيلية","en":"Hardware and software that monitor and control physical equipment: pumps, valves, machines, power.","ar_desc":"الأجهزة والبرامج التي تراقب المعدات الفيزيائية وتتحكم فيها: المضخات والصمامات والآلات والكهرباء."},{"term":"ICS (Industrial Control System)","ar":"نظام التحكم الصناعي","en":"The OT systems that run an industrial process: PLCs, SCADA, DCS, SIS.","ar_desc":"أنظمة OT التي تشغّل العملية الصناعية مثل PLC و SCADA و DCS و SIS."},{"term":"Asset","ar":"أصل","en":"Any device or software in the OT environment that you need to protect or that could be used against you.","ar_desc":"أي جهاز أو برنامج في بيئة OT تحتاج تحميه أو ممكن يُستخدم ضدك."},{"term":"Asset register / inventory","ar":"سجل الأصول","en":"The list of every asset with the facts you need to protect it. OTCC 2-1-1-1 asks for an electronic one, reviewed periodically.","ar_desc":"قائمة بكل الأصول مع المعلومات اللازمة لحمايتها، وOTCC 2-1-1-1 تطلبه إلكترونياً ومراجَعاً دورياً."},{"term":"Purdue model","ar":"نموذج Purdue","en":"A way to describe OT networks in levels, from the physical process (0) up to enterprise IT (4) and the internet (5).","ar_desc":"طريقة لوصف شبكات OT على شكل مستويات، من العملية الفيزيائية (0) إلى شبكة الأعمال (4) والإنترنت (5)."},{"term":"Zone","ar":"منطقة","en":"A group of assets with the same security needs, protected together (IEC 62443).","ar_desc":"مجموعة أصول لها نفس متطلبات الأمن وتُحمى مع بعض (حسب IEC 62443)."},{"term":"Conduit","ar":"قناة اتصال (Conduit)","en":"The allowed communication path between two zones, usually through a firewall.","ar_desc":"مسار الاتصال المسموح بين منطقتين، وغالباً يمر عبر جدار حماية."},{"term":"DMZ (level 3.5)","ar":"المنطقة المعزولة","en":"A buffer network between IT and OT. Traffic stops there instead of passing straight through.","ar_desc":"شبكة عازلة بين IT و OT، والحركة تتوقف فيها بدل ما تعبر مباشرة."},{"term":"PLC","ar":"متحكم منطقي قابل للبرمجة","en":"A rugged computer that runs control logic for machines and processes.","ar_desc":"كمبيوتر صناعي متين يشغّل منطق التحكم للآلات والعمليات."},{"term":"HMI","ar":"واجهة التشغيل","en":"The screen operators use to see and control the process.","ar_desc":"الشاشة التي يستخدمها المشغّل لرؤية العملية والتحكم فيها."},{"term":"SCADA","ar":"نظام الإشراف والتحكم وجمع البيانات","en":"Software that collects data from controllers across a site or a wide area and lets operators control them.","ar_desc":"برنامج يجمع البيانات من المتحكمات في موقع أو منطقة واسعة ويسمح للمشغّل بالتحكم فيها."},{"term":"SIS","ar":"نظام السلامة الآلي","en":"Safety instrumented system: shuts the process down safely when something goes wrong. Kept separate from normal control.","ar_desc":"نظام يوقف العملية بأمان عند حدوث خلل، ويُفصل عن نظام التحكم العادي."},{"term":"Engineering workstation (EWS)","ar":"محطة الهندسة","en":"The computer used to program controllers. Protect it like the keys to the plant.","ar_desc":"الكمبيوتر الذي تُبرمج منه المتحكمات، احمه كأنه مفاتيح المنشأة."},{"term":"Historian","ar":"خادم البيانات التاريخية","en":"A database that stores process values over time for reports and analysis.","ar_desc":"قاعدة بيانات تخزّن قيم العملية عبر الزمن للتقارير والتحليل."},{"term":"Jump host","ar":"خادم العبور","en":"The one controlled computer that remote users connect to before reaching OT, with MFA and session recording.","ar_desc":"الجهاز المضبوط الوحيد الذي يتصل به المستخدم البعيد قبل الوصول لـ OT، مع تحقق متعدد العوامل وتسجيل الجلسات."},{"term":"Criticality","ar":"درجة الحساسية","en":"How bad it would be if the asset failed or was misused: for people, environment, production and service.","ar_desc":"مدى سوء الأثر لو تعطّل الأصل أو أُسيء استخدامه، على الأشخاص والبيئة والإنتاج والخدمة."},{"term":"Walkdown","ar":"جولة ميدانية","en":"Walking the site with drawings to check devices in person. Finds serial and silent devices that network tools miss.","ar_desc":"المرور على الموقع مع المخططات للتأكد من الأجهزة بنفسك، وتلقى الأجهزة التسلسلية والصامتة التي لا تراها أدوات الشبكة."},{"term":"Passive monitoring","ar":"المراقبة السلبية","en":"Listening to a copy of network traffic (SPAN or TAP) to find assets, without sending anything to them.","ar_desc":"الاستماع لنسخة من حركة الشبكة (SPAN أو TAP) لاكتشاف الأصول بدون إرسال أي شيء لها."},{"term":"OTCC","ar":"ضوابط الأمن السيبراني للأنظمة التشغيلية","en":"The NCA Operational Technology Cybersecurity Controls (OTCC-1:2022), required for Saudi organizations that run OT.","ar_desc":"ضوابط الأمن السيبراني للأنظمة التشغيلية من الهيئة الوطنية للأمن السيبراني (OTCC-1:2022)، وتلتزم بها الجهات السعودية التي لديها OT."},{"term":"End of support","ar":"انتهاء الدعم","en":"The vendor no longer releases fixes. Common for old Windows HMIs and older PLC firmware.","ar_desc":"المورّد لم يعد يصدر تحديثات، وهذا شائع في شاشات Windows القديمة وإصدارات PLC القديمة."},{"term":"Offline backup","ar":"نسخة احتياطية غير متصلة","en":"A copy kept where ransomware on the network cannot reach it: removable media in a safe, or a disconnected store.","ar_desc":"نسخة محفوظة في مكان لا يصله برنامج الفدية من الشبكة، مثل وسائط في خزنة أو تخزين غير متصل."}],"p2i_roles":{"Field device / remote I/O":"Remote I/O","Controller (PLC / RTU / IED)":"PLC","Building automation controller":"BMS controller","HMI / SCADA server":"HMI","Engineering workstation":"Engineering workstation","Building automation workstation":"Engineering workstation","Historian / database server":"Historian","OPC UA / data server":"OPC / data server","Infrastructure server (DNS / NTP / directory)":"Infrastructure server","Network device":"Network switch / router","Router / gateway":"Network switch / router","IT host":"IT host","Unrecognised industrial client":"Other","External / internet host":"Other","Unknown":"Other"},"examples":{"water-plant":{"settings":{"organization":"Example Water Company (fictional)","site":"Wadi Noor water treatment plant","facility_level":2,"register_owner":"OT security lead","asof":"2026-12-20","review_days":365,"backup_days":180,"lang":"en"},"zones":[{"id":"Z1","name":"Treatment control","level_from":0,"level_to":1,"sis":"No","target_sl":2,"owner":"Operations manager","purpose":"PLCs, drives and instruments for intake, filtration and chemical dosing."},{"id":"Z2","name":"Chlorine safety system","level_from":0,"level_to":1,"sis":"Yes","target_sl":3,"owner":"Process safety engineer","purpose":"Chlorine gas leak detection and emergency shutdown."},{"id":"Z3","name":"Supervisory control","level_from":2,"level_to":2,"sis":"No","target_sl":2,"owner":"Control systems engineer","purpose":"SCADA servers, operator HMIs and the engineering workstation."},{"id":"Z4","name":"Site operations","level_from":3,"level_to":3,"sis":"No","target_sl":2,"owner":"OT security lead","purpose":"Historian, OT domain controller, patch and monitoring servers."},{"id":"Z5","name":"IT/OT DMZ","level_from":3.5,"level_to":3.5,"sis":"No","target_sl":2,"owner":"OT security lead","purpose":"Jump host and historian mirror for business users."},{"id":"Z6","name":"Enterprise IT","level_from":4,"level_to":4,"sis":"No","owner":"IT infrastructure manager","purpose":"Corporate network."},{"id":"Z7","name":"Remote wells","level_from":0,"level_to":1,"sis":"No","target_sl":2,"owner":"Operations manager","purpose":"Three well-field RTUs linked by cellular routers."},{"id":"Z8","name":"Internet and cellular carrier","level_from":5,"level_to":5,"sis":"No","purpose":"Public networks outside the company."}],"conduits":[{"id":"C1","zone_a":"Z3","zone_b":"Z1","protocols":"S7comm 102, EtherNet/IP 44818, Modbus/TCP 502","path":"Firewall","remote":"None","purpose":"HMIs and SCADA read and control the treatment PLCs; EWS programs them."},{"id":"C2","zone_a":"Z3","zone_b":"Z2","protocols":"Modbus/TCP 502 (read only)","path":"Firewall","remote":"None","purpose":"HMIs show chlorine safety status. Writes blocked at the firewall."},{"id":"C3","zone_a":"Z4","zone_b":"Z3","protocols":"OPC UA 4840, NTP 123, Kerberos/LDAP","path":"Firewall","remote":"None","purpose":"Historian collects process data; servers get time and logins."},{"id":"C4","zone_a":"Z5","zone_b":"Z4","protocols":"Historian replication, RDP 3389 from jump host","path":"Firewall","remote":"Via jump host (MFA)","purpose":"Historian mirror and the only remote support path into OT."},{"id":"C5","zone_a":"Z6","zone_b":"Z5","protocols":"HTTPS 443, RDP gateway 443","path":"Firewall","remote":"Via jump host (MFA)","purpose":"Business users read trends; staff and vendors start remote sessions."},{"id":"C6","zone_a":"Z7","zone_b":"Z3","protocols":"DNP3 20000 over private APN","path":"Firewall","remote":"None","purpose":"SCADA polls the well RTUs."},{"id":"C7","zone_a":"Z8","zone_b":"Z7","protocols":"HTTPS 443, SSH 22 to the cellular routers","path":"None","remote":"Direct vendor access","purpose":"RTU vendor logs in to the routers directly over the internet."},{"id":"C8","zone_a":"Z6","zone_b":"Z3","protocols":"RDP 3389","path":"None","remote":"None","purpose":"","notes":"Found by pcap2inventory. Nobody has claimed it yet."}],"assets":[{"id":"PLC-INT-01","name":"plc-intake","type":"PLC","status":null,"function":"Raw water intake pumps and screens","vendor":"Siemens","model":"S7-1500 CPU 1516-3 PN/DP","firmware":"V3.1","ip":"192.168.10.10","mac":"28:63:36:10:00:10","protocols":"S7comm, Profinet","level":1,"zone":"Z1","location":"Intake building, MCC room, cabinet IC-01","criticality":"High","safety":"No","owner":"Operations manager","maintainer":"In-house controls team","support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-10-02","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"PLC-FLT-01","name":"plc-filter","type":"PLC","status":null,"function":"Filter beds and backwash sequence","vendor":"Rockwell Automation","model":"CompactLogix 5380","firmware":"33.011","ip":"192.168.10.11","mac":"00:1d:9c:10:00:11","protocols":"EtherNet/IP, Modbus/TCP","level":1,"zone":"Z1","location":"Filter gallery, cabinet FG-02","criticality":"High","safety":"No","owner":"Operations manager","maintainer":"In-house controls team","support":"Supported","remote":"None","passwords":"N/A","logs":"Yes","backup":"Offline copy","backup_date":"2026-03-01","vulns":2,"source":"Passive monitoring","verified":"2026-11-18","notes":"Two advisories open; firmware upgrade planned for the January shutdown."},{"id":"PLC-CHM-01","name":"plc-dosing","type":"PLC","status":null,"function":"Coagulant and fluoride dosing pumps","vendor":"Schneider Electric","model":"Modicon M580","firmware":"4.10","ip":"192.168.10.12","mac":"00:80:f4:10:00:12","protocols":"Modbus/TCP","level":1,"zone":"Z1","location":"Chemical building, cabinet CH-01","criticality":"High","safety":"Yes","owner":"","maintainer":"In-house controls team","support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-09-15","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":"Operations and chemistry both say the other team owns it."},{"id":"RIO-FLT-01","name":"rio-filter","type":"Remote I/O","status":null,"function":"Filter valve and level signals","vendor":"Rockwell Automation","model":"FLEX 5000 I/O","firmware":"2.011","ip":"192.168.10.20","mac":"00:1d:9c:10:00:20","protocols":"EtherNet/IP","level":1,"zone":"Z1","location":"Filter gallery, cabinet FG-02","criticality":"Medium","safety":"No","owner":"Operations manager","maintainer":null,"support":"Supported","remote":"None","passwords":"N/A","logs":"N/A","backup":"N/A","backup_date":null,"vulns":null,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"VFD-HLP-01","name":"vfd-highlift-1","type":"Drive (VFD)","status":null,"function":"High-lift pump 1 speed control","vendor":"ABB","model":"ACS880","firmware":"3.4","ip":"192.168.10.31","mac":null,"protocols":"Profinet","level":0,"zone":"Z1","location":"High-lift pump station, MCC-2","criticality":"High","safety":"No","owner":"Operations manager","maintainer":"Electrical maintenance","support":"Supported","remote":"None","passwords":"N/A","logs":"N/A","backup":"Offline copy","backup_date":"2026-08-20","vulns":0,"source":"Walkdown","verified":"2026-10-05","notes":null},{"id":"VFD-HLP-02","name":"vfd-highlift-2","type":"Drive (VFD)","status":null,"function":"High-lift pump 2 speed control","vendor":"ABB","model":"ACS880","firmware":"3.4","ip":"192.168.10.32","mac":null,"protocols":"Profinet","level":0,"zone":"Z1","location":"High-lift pump station, MCC-2","criticality":"High","safety":"No","owner":"Operations manager","maintainer":"Electrical maintenance","support":"Supported","remote":"None","passwords":"N/A","logs":"N/A","backup":"None","backup_date":null,"vulns":0,"source":"Walkdown","verified":"2026-10-05","notes":"Parameters never saved after commissioning."},{"id":"FIT-101","name":"Raw water flow meter","type":"Field instrument","status":null,"function":"Measures raw water flow (4-20 mA to PLC-INT-01)","vendor":"Endress+Hauser","model":"Promag W 400","firmware":null,"ip":null,"mac":null,"protocols":null,"level":0,"zone":"Z1","location":"Intake header","criticality":"Medium","safety":"No","owner":"Operations manager","maintainer":null,"support":"Supported","remote":"None","passwords":"N/A","logs":"N/A","backup":"N/A","backup_date":null,"vulns":null,"source":"Walkdown","verified":"2026-10-05","notes":"Not on the network. Found only on the walkdown."},{"id":"SW-Z1-01","name":"sw-treatment-01","type":"Network switch / router","status":null,"function":"Treatment control network switch","vendor":"Hirschmann","model":"RSP35","firmware":"09.0","ip":"192.168.10.2","mac":null,"protocols":"SNMP, HTTPS","level":1,"zone":"Z1","location":"Control building, rack CR-1","criticality":"High","safety":"No","owner":"Control systems engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-01","vulns":0,"source":"Config export","verified":"2026-11-01","notes":null},{"id":"SIS-CL2-01","name":"sis-chlorine","type":"SIS controller","status":null,"function":"Chlorine leak detection and emergency shutdown","vendor":"HIMA","model":"HIMax","firmware":"V7","ip":"192.168.50.10","mac":null,"protocols":"safeethernet, Modbus/TCP (read)","level":1,"zone":"Z2","location":"Chlorine building, safety cabinet SC-01","criticality":"High","safety":"Yes","owner":"Process safety engineer","maintainer":"SIS vendor under contract","support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-07-30","vulns":0,"source":"Vendor documents","verified":"2026-09-12","notes":null},{"id":"SIS-SCR-01","name":"sis-scrubber","type":"SIS controller","status":null,"function":"Chlorine scrubber fan and caustic pump trips","vendor":"HIMA","model":"HIMatrix","firmware":"V12","ip":"192.168.10.50","mac":null,"protocols":"safeethernet, Modbus/TCP","level":1,"zone":"Z1","location":"Chlorine building, cabinet SC-02","criticality":"High","safety":"Yes","owner":"Process safety engineer","maintainer":"SIS vendor under contract","support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-07-30","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":"Wired into the treatment network during the 2024 upgrade."},{"id":"AIT-201","name":"Chlorine gas detector","type":"Field instrument","status":null,"function":"Chlorine gas in air (to SIS-CL2-01)","vendor":"Draeger","model":"Polytron 7000","firmware":null,"ip":null,"mac":null,"protocols":null,"level":0,"zone":"Z2","location":"Chlorine store","criticality":"High","safety":"Yes","owner":"Process safety engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"N/A","logs":"N/A","backup":"N/A","backup_date":null,"vulns":null,"source":"Walkdown","verified":"2026-09-12","notes":null},{"id":"SCADA-01","name":"scada-01","type":"SCADA server","status":null,"function":"Primary SCADA server","vendor":"Dell","model":"PowerEdge R650","firmware":"Windows Server 2019","ip":"192.168.20.10","mac":null,"protocols":"OPC UA, DNP3, RDP","level":2,"zone":"Z3","location":"Control building, rack CR-2","criticality":"High","safety":"No","owner":"Control systems engineer","maintainer":"SCADA integrator","support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-10","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"SCADA-02","name":"scada-02","type":"SCADA server","status":null,"function":"Standby SCADA server","vendor":"Dell","model":"PowerEdge R650","firmware":"Windows Server 2019","ip":"192.168.20.11","mac":null,"protocols":"OPC UA, DNP3, RDP","level":2,"zone":"Z3","location":"Control building, rack CR-2","criticality":"High","safety":"No","owner":"Control systems engineer","maintainer":"SCADA integrator","support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Online only","backup_date":"2026-11-10","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"HMI-01","name":"hmi-01","type":"HMI","status":null,"function":"Control room operator station 1","vendor":"HP","model":"Z2 G9","firmware":"Windows 10 IoT LTSC 2021","ip":"192.168.20.21","mac":null,"protocols":"OPC UA, RDP","level":2,"zone":"Z3","location":"Control room desk 1","criticality":"High","safety":"No","owner":"Operations manager","maintainer":"SCADA integrator","support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-10","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"HMI-02","name":"hmi-02","type":"HMI","status":null,"function":"Control room operator station 2","vendor":"HP","model":"Z240","firmware":"Windows 7 SP1","ip":"192.168.20.22","mac":null,"protocols":"OPC UA, RDP, SMB","level":2,"zone":"Z3","location":"Control room desk 2","criticality":"High","safety":"No","owner":"Operations manager","maintainer":"SCADA integrator","support":"End of support","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-11-10","vulns":4,"source":"Passive monitoring","verified":"2026-11-18","notes":"Replacement is in the 2027 budget. Exception EX-2026-04 approved until 2027-06-30."},{"id":"HMI-03","name":"hmi-spare","type":"HMI","status":"Spare","function":"Spare operator station (kept powered for tests)","vendor":"HP","model":"Z240","firmware":"Windows 10 IoT LTSC 2019","ip":"192.168.20.22","mac":null,"protocols":null,"level":2,"zone":"Z3","location":"Control room store","criticality":"Low","safety":"No","owner":"Operations manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"N/A","backup_date":null,"vulns":null,"source":"Walkdown","verified":"2026-10-05","notes":"Same IP as HMI-02. Connected to the switch during tests."},{"id":"EWS-01","name":"ews-01","type":"Engineering workstation","status":null,"function":"Programs the treatment PLCs and SCADA","vendor":"Dell","model":"Precision 3660","firmware":"Windows 10 Enterprise LTSC 2021","ip":"192.168.20.30","mac":null,"protocols":"S7comm, EtherNet/IP, Modbus/TCP, RDP","level":2,"zone":"Z3","location":"Engineering office","criticality":"High","safety":"No","owner":"Control systems engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"None","backup_date":null,"vulns":1,"source":"Passive monitoring","verified":"2025-06-10","notes":null},{"id":"OPC-01","name":"opc-01","type":"OPC / data server","status":null,"function":"OPC UA server for the historian","vendor":"Dell","model":"PowerEdge R450","firmware":"Windows Server 2019","ip":"192.168.20.40","mac":null,"protocols":"OPC UA","level":3,"zone":"Z3","location":"Control building, rack CR-2","criticality":"Medium","safety":"No","owner":"Control systems engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-10","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"SW-Z3-01","name":"sw-supervisory-01","type":"Network switch / router","status":null,"function":"Supervisory network switch","vendor":"Cisco","model":"IE-4000","firmware":"15.2","ip":"192.168.20.2","mac":null,"protocols":"SNMP, SSH","level":2,"zone":"Z3","location":"Control building, rack CR-2","criticality":"High","safety":"No","owner":"Control systems engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-01","vulns":0,"source":"Config export","verified":"2026-11-01","notes":null},{"id":"FW-OT-01","name":"fw-ot-01","type":"Firewall","status":null,"function":"Separates treatment, safety, supervisory and site operations zones","vendor":"Fortinet","model":"FortiGate 100F","firmware":"FortiOS 7.4","ip":"172.16.30.1","mac":null,"protocols":"HTTPS, SSH","level":3,"zone":"Z4","location":"Control building, rack CR-1","criticality":"High","safety":"No","owner":"OT security lead","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-01","notes":null},{"id":"HIST-01","name":"hist-01","type":"Historian","status":null,"function":"Process historian","vendor":"Dell","model":"PowerEdge R650","firmware":"Windows Server 2022","ip":"172.16.30.10","mac":null,"protocols":"OPC UA, MS-SQL","level":3,"zone":"Z4","location":"Control building, rack CR-3","criticality":"Medium","safety":"No","owner":"Control systems engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"DC-OT-01","name":"dc-ot-01","type":"Infrastructure server","status":null,"function":"OT domain controller, DNS and time","vendor":"Dell","model":"PowerEdge R450","firmware":"Windows Server 2022","ip":"172.16.30.5","mac":null,"protocols":"Kerberos, LDAP, DNS, NTP","level":3,"zone":"Z4","location":"Control building, rack CR-3","criticality":"High","safety":"No","owner":"OT security lead","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Passive monitoring","verified":"2026-11-18","notes":null},{"id":"SEC-01","name":"sec-01","type":"Security server","status":null,"function":"Patch and antivirus server","vendor":"Dell","model":"PowerEdge R350","firmware":"Windows Server 2022","ip":"172.16.30.20","mac":null,"protocols":"HTTPS, SMB","level":3,"zone":"Z4","location":"Control building, rack CR-3","criticality":"Medium","safety":"No","owner":"OT security lead","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-01","notes":null},{"id":"NSM-01","name":"ot-monitor-01","type":"Security server","status":null,"function":"Passive OT network monitoring sensor (SPAN from SW-Z1-01 and SW-Z3-01)","vendor":"Dell","model":"PowerEdge R350","firmware":"Linux appliance","ip":"172.16.30.25","mac":null,"protocols":"HTTPS","level":3,"zone":"Z4","location":"Control building, rack CR-3","criticality":"Medium","safety":"No","owner":"OT security lead","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-01","notes":null},{"id":"FW-DMZ-01","name":"fw-dmz-01","type":"Firewall","status":null,"function":"Separates the DMZ from enterprise IT and site operations","vendor":"Palo Alto Networks","model":"PA-440","firmware":"PAN-OS 11.1","ip":"10.200.0.1","mac":null,"protocols":"HTTPS, SSH","level":3.5,"zone":"Z5","location":"Control building, rack CR-1","criticality":"High","safety":"No","owner":"OT security lead","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-01","notes":null},{"id":"JH-01","name":"jump-01","type":"Jump host","status":null,"function":"Remote access for staff and vendors (MFA, session recording)","vendor":"Dell","model":"PowerEdge R350","firmware":"Windows Server 2022","ip":"10.200.0.10","mac":null,"protocols":"RDP, HTTPS","level":3.5,"zone":"Z5","location":"Control building, rack CR-3","criticality":"High","safety":"No","owner":"OT security lead","maintainer":null,"support":"Supported","remote":"Via jump host (MFA)","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-01","notes":null},{"id":"HIST-DMZ-01","name":"hist-mirror-01","type":"Historian","status":null,"function":"Read-only historian mirror for business users","vendor":"Dell","model":"PowerEdge R350","firmware":"Windows Server 2022","ip":"10.200.0.20","mac":null,"protocols":"HTTPS","level":3.5,"zone":"Z5","location":"Control building, rack CR-3","criticality":"Low","safety":"No","owner":"OT security lead","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Online only","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-01","notes":null},{"id":"RTU-W01","name":"rtu-well-01","type":"RTU","status":null,"function":"Well 1 pump and level","vendor":"Schneider Electric","model":"SCADAPack 470","firmware":"9.8","ip":"10.50.1.10","mac":null,"protocols":"DNP3","level":1,"zone":"Z7","location":"Well 1 kiosk","criticality":"Medium","safety":"No","owner":"Operations manager","maintainer":"RTU vendor under contract","support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-04-14","vulns":0,"source":"Vendor documents","verified":"2026-04-14","notes":null},{"id":"RTU-W02","name":"rtu-well-02","type":"RTU","status":null,"function":"Well 2 pump and level","vendor":"Schneider Electric","model":"SCADAPack 470","firmware":"9.8","ip":"10.50.2.10","mac":null,"protocols":"DNP3","level":1,"zone":"Z7","location":"Well 2 kiosk","criticality":"Medium","safety":"No","owner":"Operations manager","maintainer":"RTU vendor under contract","support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-04-14","vulns":0,"source":"Vendor documents","verified":"2026-04-14","notes":null},{"id":"RTU-W03","name":"rtu-well-03","type":"RTU","status":null,"function":"Well 3 pump and level (new well)","vendor":"Schneider Electric","model":"SCADAPack 470","firmware":null,"ip":"10.50.3.10","mac":null,"protocols":"DNP3","level":1,"zone":"Z7","location":"Well 3 kiosk","criticality":null,"safety":null,"owner":"Operations manager","maintainer":"RTU vendor under contract","support":null,"remote":"None","passwords":null,"logs":null,"backup":null,"backup_date":null,"vulns":null,"source":"Drawings","verified":null,"notes":"Commissioned in November. Not yet visited."},{"id":"MDM-W01","name":"cell-router-wells","type":"Gateway / modem","status":null,"function":"Cellular routers for the three wells","vendor":"Generic","model":"4G industrial router","firmware":null,"ip":"10.50.0.1","mac":null,"protocols":"HTTPS, SSH","level":1,"zone":"Z7","location":"Well kiosks","criticality":"High","safety":"No","owner":"Operations manager","maintainer":"RTU vendor under contract","support":"Unknown","remote":"Direct vendor access","passwords":"No","logs":"No","backup":"Unknown","backup_date":null,"vulns":null,"source":"Vendor documents","verified":"2026-04-14","notes":"Vendor manages these over the internet with a shared login."},{"id":"LT-VND-01","name":"vendor-laptop-scada","type":"Portable device","status":"Temporary","function":"SCADA integrator's laptop for maintenance visits","vendor":"Lenovo","model":"ThinkPad T14","firmware":"Windows 11","ip":"192.168.20.99","mac":null,"protocols":null,"level":2,"zone":"Z3","location":"Brought on site by the vendor","criticality":"Medium","safety":"No","owner":"Control systems engineer","maintainer":"SCADA integrator","support":"Supported","remote":"None","passwords":"Unknown","logs":"No","backup":"N/A","backup_date":null,"vulns":null,"source":"Passive monitoring","verified":"2026-11-18","notes":"Scanned at the security desk before each visit."},{"id":"IT-FIN-07","name":"LAPTOP-OPS07","type":"IT host","status":null,"function":"Operations office laptop that opens RDP to the EWS","vendor":"HP","model":"EliteBook 840","firmware":"Windows 11","ip":"10.0.50.23","mac":null,"protocols":"RDP, HTTPS","level":4,"zone":"Z6","location":"Operations office","criticality":"Low","safety":null,"owner":"IT infrastructure manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"N/A","backup_date":null,"vulns":null,"source":"pcap2inventory","verified":"2026-11-18","notes":"Its RDP path to the EWS is conduit C8."},{"id":"BMS-01","name":"bms-hvac-01","type":"BMS controller","status":null,"function":"Control building air conditioning","vendor":"Johnson Controls","model":"Metasys SNC","firmware":null,"ip":"192.168.40.10","mac":null,"protocols":"BACnet/IP","level":1,"zone":"Z9","location":"Control building plant room","criticality":"Medium","safety":"No","owner":"Facilities supervisor","maintainer":null,"support":"Supported","remote":"None","passwords":"Unknown","logs":"No","backup":"Offline copy","backup_date":"2026-09-01","vulns":null,"source":"pcap2inventory","verified":"2026-11-18","notes":"Zone Z9 is in the network drawings but not yet on the Zones sheet."},{"id":"PLC-OLD-01","name":"plc-intake-old","type":"PLC","status":"Decommissioned","function":"Old intake PLC, replaced by PLC-INT-01","vendor":"Siemens","model":"S7-300","firmware":null,"ip":null,"mac":null,"protocols":null,"level":1,"zone":"Z1","location":"Store room","criticality":"Low","safety":null,"owner":"Operations manager","maintainer":null,"support":"End of support","remote":null,"passwords":null,"logs":null,"backup":"N/A","backup_date":null,"vulns":null,"source":"Walkdown","verified":"2026-05-12","notes":"Memory card wiped 2026-05-12 under change CR-2026-031."}],"changes":[{"date":"2026-05-12","asset":"PLC-OLD-01","change":"Marked Decommissioned; memory card wiped","why":"CR-2026-031","by":"Control systems engineer","approved":"Operations manager"},{"date":"2026-11-01","asset":"SW-Z1-01","change":"Firmware upgraded to 09.0; configuration exported","why":"CR-2026-077","by":"Control systems engineer","approved":"OT security lead"},{"date":"2026-11-18","asset":"(all)","change":"Rows checked against the OT monitoring sensor","why":"Quarterly review","by":"OT security lead","approved":"OT security lead"},{"date":"2026-12-01","asset":"FW-OT-01","change":"Rule set reviewed and backed up","why":"Quarterly review","by":"OT security lead","approved":"OT security lead"}]},"factory":{"settings":{"organization":"Example Beverages Co. (fictional)","site":"Bottling plant, lines 1 and 2","facility_level":3,"register_owner":"Plant engineering manager","asof":"2026-12-20","review_days":365,"backup_days":180,"lang":"ar"},"zones":[{"id":"F1","name":"Line 1 control","level_from":0,"level_to":1,"sis":"No","target_sl":2,"owner":"Line 1 production supervisor","purpose":"Filler, capper and labeler of line 1."},{"id":"F2","name":"Line 2 control","level_from":0,"level_to":1,"sis":"No","target_sl":2,"owner":"Line 2 production supervisor","purpose":"Line 2 machines and the palletizer robot cell."},{"id":"F3","name":"Utilities","level_from":0,"level_to":1,"sis":"No","target_sl":2,"owner":"Utilities supervisor","purpose":"Steam boiler, air compressors and chillers."},{"id":"F4","name":"Supervisory control","level_from":2,"level_to":2,"sis":"No","target_sl":2,"owner":"Automation engineer","purpose":"SCADA, engineering workstations and line switches."},{"id":"F5","name":"Plant wireless","level_from":2,"level_to":2,"sis":"No","target_sl":1,"owner":"Automation engineer","purpose":"Wi-Fi for the AGV fleet and handheld scanners."},{"id":"F6","name":"Site operations","level_from":3,"level_to":3,"sis":"No","target_sl":2,"owner":"Plant engineering manager","purpose":"MES, historian, OT directory and patch server."},{"id":"F7","name":"IT/OT DMZ","level_from":3.5,"level_to":3.5,"sis":"No","target_sl":2,"owner":"Plant engineering manager","purpose":"Jump host and file transfer."},{"id":"F8","name":"Enterprise IT","level_from":4,"level_to":4,"sis":"No","owner":"IT manager","purpose":"Corporate network, ERP and quality lab."},{"id":"F9","name":"Machine builder cloud","level_from":5,"level_to":5,"sis":"No","purpose":"Remote service portal of the line 2 machine builder."}],"conduits":[{"id":"C1","zone_a":"F4","zone_b":"F1","protocols":"S7comm 102, Profinet","path":"Firewall","remote":"None","purpose":"SCADA and EWS to line 1 PLC."},{"id":"C2","zone_a":"F4","zone_b":"F2","protocols":"EtherNet/IP 44818","path":"Firewall","remote":"None","purpose":"SCADA and EWS to line 2 PLC."},{"id":"C3","zone_a":"F4","zone_b":"F3","protocols":"Modbus/TCP 502","path":"Firewall","remote":"None","purpose":"SCADA reads utilities status."},{"id":"C4","zone_a":"F5","zone_b":"F4","protocols":"HTTPS 443, MQTT 8883","path":"Firewall","remote":"None","purpose":"AGV fleet manager and scanners."},{"id":"C5","zone_a":"F6","zone_b":"F4","protocols":"OPC UA 4840, NTP 123, LDAP","path":"Firewall","remote":"None","purpose":"MES and historian collect line data."},{"id":"C6","zone_a":"F7","zone_b":"F6","protocols":"RDP 3389 from jump host, SFTP 22","path":"Firewall","remote":"Via jump host (MFA)","purpose":"Remote support and file transfer."},{"id":"C7","zone_a":"F8","zone_b":"F7","protocols":"HTTPS 443","path":"Firewall","remote":"Via jump host (MFA)","purpose":"Staff and vendors start remote sessions."},{"id":"C8","zone_a":"F9","zone_b":"F2","protocols":"HTTPS 443 outbound VPN","path":"None","remote":"Direct vendor access","purpose":"Machine builder's remote service gateway on line 2."},{"id":"C9","zone_a":"F8","zone_b":"F6","protocols":"HTTPS 443","path":"None","remote":"None","purpose":"ERP sends production orders to MES."}],"assets":[{"id":"PLC-L1-01","name":"plc-line1","type":"PLC","status":null,"function":"Line 1 filler and capper","vendor":"Siemens","model":"S7-1500 CPU 1515-2 PN","firmware":"V3.0","ip":"10.10.1.10","mac":null,"protocols":"S7comm, Profinet","level":1,"zone":"F1","location":"Line 1, main cabinet L1-CP1","criticality":"High","safety":"No","owner":"Line 1 production supervisor","maintainer":"In-house automation team","support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"HMI-L1-01","name":"hmi-line1-filler","type":"HMI","status":null,"function":"Filler operator panel","vendor":"Siemens","model":"TP1200 Comfort","firmware":"WinCC V17","ip":"10.10.1.20","mac":null,"protocols":"S7comm, HTTP","level":1,"zone":"F1","location":"Line 1 filler","criticality":"Medium","safety":"No","owner":"Line 1 production supervisor","maintainer":"In-house automation team","support":"Supported","remote":"None","passwords":"No","logs":"N/A","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":"Panel still uses the factory admin password."},{"id":"HMI-L1-01","name":"hmi-line1-labeler","type":"HMI","status":null,"function":"Labeler operator panel","vendor":"Siemens","model":"KTP700 Basic","firmware":null,"ip":"10.10.1.21","mac":null,"protocols":"S7comm","level":1,"zone":"F1","location":"Line 1 labeler","criticality":"Low","safety":"No","owner":"Line 1 production supervisor","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"N/A","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":"Entered with the filler panel's ID by mistake; should be HMI-L1-02."},{"id":"LBL-L1-01","name":"labeler-line1","type":"Machine / robot controller","status":null,"function":"Labeling machine controller (machine builder supplied)","vendor":"Krones","model":"Labeling machine controller","firmware":null,"ip":"10.10.1.30","mac":null,"protocols":"Profinet","level":1,"zone":"F1","location":"Line 1 labeler","criticality":"Medium","safety":"No","owner":"Line 1 production supervisor","maintainer":"Machine builder","support":"Supported","remote":"None","passwords":"Unknown","logs":"No","backup":"Unknown","backup_date":null,"vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"VFD-L1-01","name":"vfd-conveyor-l1","type":"Drive (VFD)","status":null,"function":"Line 1 bottle conveyor","vendor":"Danfoss","model":"VLT FC 302","firmware":null,"ip":"10.10.1.40","mac":null,"protocols":"Profinet","level":0,"zone":"F1","location":"Line 1 conveyor MCC","criticality":"Medium","safety":"No","owner":"Line 1 production supervisor","maintainer":"Electrical maintenance","support":"Supported","remote":"None","passwords":"N/A","logs":"N/A","backup":"Offline copy","backup_date":"2026-02-10","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"VIS-L1-01","name":"vision-l1","type":"Field instrument","status":null,"function":"Fill level and cap inspection camera","vendor":"Cognex","model":"In-Sight 3800","firmware":null,"ip":"10.10.1.50","mac":null,"protocols":"Profinet, HTTP","level":0,"zone":"F1","location":"Line 1 after capper","criticality":"Medium","safety":"No","owner":"Quality manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"N/A","backup":"N/A","backup_date":null,"vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"SW-L1-01","name":"sw-line1","type":"Network switch / router","status":null,"function":"Line 1 machine network switch","vendor":"Siemens","model":"SCALANCE XC208","firmware":"4.5","ip":"10.10.1.2","mac":null,"protocols":"SNMP, HTTPS","level":1,"zone":"F1","location":"Line 1, main cabinet L1-CP1","criticality":"High","safety":"No","owner":"Automation engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"Config export","verified":"2026-11-20","notes":null},{"id":"PLC-L2-01","name":"plc-line2","type":"PLC","status":null,"function":"Line 2 filler, capper and conveyors","vendor":"Rockwell Automation","model":"ControlLogix 5580","firmware":"34.011","ip":"10.10.2.10","mac":null,"protocols":"EtherNet/IP","level":1,"zone":"F2","location":"Line 2, main cabinet L2-CP1","criticality":"High","safety":"No","owner":"Line 2 production supervisor","maintainer":"In-house automation team","support":"Supported","remote":"None","passwords":"N/A","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-20","vulns":1,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"HMI-L2-01","name":"hmi-line2","type":"HMI","status":null,"function":"Line 2 operator panel","vendor":"Rockwell Automation","model":"PanelView 5510","firmware":null,"ip":"10.10.2.20","mac":null,"protocols":"EtherNet/IP","level":1,"zone":"F2","location":"Line 2 filler","criticality":"Medium","safety":"No","owner":"Line 2 production supervisor","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"N/A","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"ROB-L2-01","name":"palletizer-robot","type":"Machine / robot controller","status":null,"function":"Palletizer robot controller","vendor":"FANUC","model":"R-30iB Plus","firmware":null,"ip":"10.10.2.30","mac":null,"protocols":"EtherNet/IP","level":1,"zone":"F2","location":"Line 2 end of line, robot cell","criticality":"High","safety":"Yes","owner":"Line 2 production supervisor","maintainer":"Machine builder","support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-06-01","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"SAF-L2-01","name":"safety-plc-robotcell","type":"Machine / robot controller","status":null,"function":"Robot cell safety PLC (doors, light curtains, e-stops)","vendor":"Pilz","model":"PSSuniversal 2","firmware":null,"ip":"10.10.2.31","mac":null,"protocols":"SafetyNET p","level":1,"zone":"F2","location":"Line 2 robot cell cabinet","criticality":"High","safety":"Yes","owner":"Line 2 production supervisor","maintainer":"Machine builder","support":"Supported","remote":"None","passwords":"Yes","logs":"N/A","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"Walkdown","verified":"2026-12-03","notes":null},{"id":"GW-L2-01","name":"remote-service-gw","type":"Gateway / modem","status":null,"function":"Machine builder's remote service gateway","vendor":"Generic","model":"Industrial VPN router","firmware":null,"ip":"10.10.2.250","mac":null,"protocols":"HTTPS, OpenVPN","level":1,"zone":"F2","location":"Line 2, main cabinet L2-CP1","criticality":"High","safety":"No","owner":"Line 2 production supervisor","maintainer":"Machine builder","support":"Unknown","remote":"Direct vendor access","passwords":"No","logs":"No","backup":"Unknown","backup_date":null,"vulns":null,"source":"Walkdown","verified":"2026-12-03","notes":"Always connected; the vendor can reach the whole line 2 network."},{"id":"VFD-L2-01","name":"vfd-conveyor-l2","type":"Drive (VFD)","status":null,"function":"Line 2 bottle conveyor","vendor":"Rockwell Automation","model":"PowerFlex 755","firmware":null,"ip":"10.10.2.40","mac":null,"protocols":"EtherNet/IP","level":0,"zone":"F2","location":"Line 2 conveyor MCC","criticality":"Medium","safety":"No","owner":"Line 2 production supervisor","maintainer":"Electrical maintenance","support":"Supported","remote":"None","passwords":"N/A","logs":"N/A","backup":"None","backup_date":null,"vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"BMS-UT-01","name":"boiler-bms","type":"SIS controller","status":null,"function":"Boiler burner management system (flame safeguard and trips)","vendor":"Honeywell","model":"Burner management controller","firmware":null,"ip":"10.10.3.10","mac":null,"protocols":"Modbus/TCP","level":1,"zone":"F3","location":"Boiler house","criticality":"High","safety":"Yes","owner":"Utilities supervisor","maintainer":"Boiler vendor","support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-01-15","vulns":0,"source":"Walkdown","verified":"2026-12-03","notes":"Shares the utilities network with compressors and chillers."},{"id":"CMP-UT-01","name":"compressor-ctrl","type":"Machine / robot controller","status":null,"function":"Air compressor sequencer","vendor":"Atlas Copco","model":"Compressor sequencer","firmware":null,"ip":"10.10.3.20","mac":null,"protocols":"Modbus/TCP","level":1,"zone":"F3","location":"Compressor room","criticality":"Medium","safety":"No","owner":"Utilities supervisor","maintainer":"Compressor vendor","support":"Supported","remote":"None","passwords":"Unknown","logs":"N/A","backup":"N/A","backup_date":null,"vulns":null,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"CHL-UT-01","name":"chiller-ctrl","type":"BMS controller","status":null,"function":"Process water chillers","vendor":"Carrier","model":"Chiller plant controller","firmware":null,"ip":"10.10.3.30","mac":null,"protocols":"BACnet/IP, Modbus/TCP","level":1,"zone":"F3","location":"Chiller yard","criticality":"Medium","safety":"No","owner":"Utilities supervisor","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-09-10","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"SCADA-01","name":"scada-01","type":"SCADA server","status":null,"function":"Plant SCADA server","vendor":"Dell","model":"PowerEdge R550","firmware":"Windows Server 2016","ip":"10.10.4.10","mac":null,"protocols":"OPC UA, S7comm, EtherNet/IP, RDP","level":2,"zone":"F4","location":"Server room, rack SR-1","criticality":"High","safety":"No","owner":"Automation engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"EWS-01","name":"ews-01","type":"Engineering workstation","status":null,"function":"Programs line 1 and line 2 PLCs","vendor":"Dell","model":"Precision 3660","firmware":"Windows 10 Enterprise LTSC 2021","ip":"10.10.4.30","mac":null,"protocols":"S7comm, EtherNet/IP, RDP","level":2,"zone":"F4","location":"Automation office","criticality":"High","safety":"No","owner":"Automation engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"EWS-02","name":"ews-legacy","type":"Engineering workstation","status":null,"function":"Old software for the labeler and compressors","vendor":"Dell","model":"OptiPlex 7010","firmware":"Windows 7 SP1","ip":"10.10.4.31","mac":null,"protocols":"RDP, SMB","level":2,"zone":"F4","location":"Automation office","criticality":"Medium","safety":"No","owner":"Automation engineer","maintainer":null,"support":"End of support","remote":"None","passwords":"Yes","logs":"No","backup":"Offline copy","backup_date":"2025-11-02","vulns":3,"source":"pcap2inventory","verified":"2026-12-03","notes":"Kept only for the labeler's old programming software."},{"id":"SW-F4-01","name":"sw-supervisory","type":"Network switch / router","status":null,"function":"Supervisory core switch","vendor":"Cisco","model":"IE-5000","firmware":"17.9","ip":"10.10.4.2","mac":null,"protocols":"SNMP, SSH","level":2,"zone":"F4","location":"Server room, rack SR-1","criticality":"High","safety":"No","owner":"Automation engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"Config export","verified":"2026-11-20","notes":null},{"id":"FW-OT-01","name":"fw-ot","type":"Firewall","status":null,"function":"Separates line, utilities, supervisory and site zones","vendor":"Fortinet","model":"FortiGate 60F rugged","firmware":"FortiOS 7.4","ip":"10.10.6.1","mac":null,"protocols":"HTTPS, SSH","level":3,"zone":"F6","location":"Server room, rack SR-1","criticality":"High","safety":"No","owner":"Plant engineering manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"Config export","verified":"2026-11-20","notes":null},{"id":"AP-F5-01","name":"wifi-ap-warehouse","type":"Wireless access point","status":null,"function":"Warehouse Wi-Fi for AGVs and scanners (WPA2-Enterprise)","vendor":"Cisco","model":"IW9167","firmware":null,"ip":"10.10.5.2","mac":null,"protocols":"CAPWAP, HTTPS","level":2,"zone":"F5","location":"Warehouse ceiling","criticality":"Medium","safety":"No","owner":"Automation engineer","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"Config export","verified":"2026-11-20","notes":null},{"id":"AGV-FM-01","name":"agv-fleet","type":"MES / application server","status":null,"function":"AGV fleet manager","vendor":"Generic","model":"AGV fleet server","firmware":null,"ip":"10.10.5.10","mac":null,"protocols":"HTTPS, MQTT","level":3,"zone":"F5","location":"Server room, rack SR-2","criticality":"Medium","safety":"No","owner":"Warehouse supervisor","maintainer":"AGV vendor","support":"Supported","remote":"None","passwords":"Unknown","logs":"No","backup":"Online only","backup_date":"2026-12-01","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":"Placed on the wireless network by the AGV vendor."},{"id":"MES-01","name":"mes-01","type":"MES / application server","status":null,"function":"Production orders, batches and quality","vendor":"Dell","model":"PowerEdge R650","firmware":"Windows Server 2022","ip":"10.10.6.10","mac":null,"protocols":"HTTPS, MS-SQL, OPC UA","level":3,"zone":"F6","location":"Server room, rack SR-2","criticality":"High","safety":"No","owner":"Plant engineering manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"HIST-01","name":"hist-01","type":"Historian","status":null,"function":"Line and utilities historian","vendor":"Dell","model":"PowerEdge R450","firmware":"Windows Server 2022","ip":"10.10.6.11","mac":null,"protocols":"OPC UA, MS-SQL","level":3,"zone":"F6","location":"Server room, rack SR-2","criticality":"Medium","safety":"No","owner":"Plant engineering manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"DC-OT-01","name":"dc-ot","type":"Infrastructure server","status":null,"function":"OT directory, DNS and time","vendor":"Dell","model":"PowerEdge R350","firmware":"Windows Server 2022","ip":"10.10.6.5","mac":null,"protocols":"LDAP, DNS, NTP","level":3,"zone":"F6","location":"Server room, rack SR-2","criticality":"High","safety":"No","owner":"Plant engineering manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"SEC-01","name":"patch-av","type":"Security server","status":null,"function":"Patch and antivirus server","vendor":"Dell","model":"PowerEdge R350","firmware":"Windows Server 2022","ip":"10.10.6.20","mac":null,"protocols":"HTTPS, SMB","level":3,"zone":"F6","location":"Server room, rack SR-2","criticality":"Medium","safety":"No","owner":"Plant engineering manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-03","notes":null},{"id":"FW-DMZ-01","name":"fw-dmz","type":"Firewall","status":null,"function":"Separates the DMZ from enterprise IT and site operations","vendor":"Palo Alto Networks","model":"PA-445","firmware":"PAN-OS 11.1","ip":"10.10.7.1","mac":null,"protocols":"HTTPS, SSH","level":3.5,"zone":"F7","location":"Server room, rack SR-1","criticality":"High","safety":"No","owner":"Plant engineering manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-11-20","vulns":0,"source":"Config export","verified":"2026-11-20","notes":null},{"id":"JH-01","name":"jump-01","type":"Jump host","status":null,"function":"Remote access (MFA, session recording)","vendor":"Dell","model":"PowerEdge R350","firmware":"Windows Server 2022","ip":"10.10.7.10","mac":null,"protocols":"RDP, HTTPS","level":3.5,"zone":"F7","location":"Server room, rack SR-1","criticality":"High","safety":"No","owner":"Plant engineering manager","maintainer":null,"support":"Supported","remote":"Via jump host (MFA)","passwords":"Yes","logs":"Yes","backup":"Offline copy","backup_date":"2026-12-01","vulns":0,"source":"Config export","verified":"2026-12-03","notes":null},{"id":"QA-LAB-01","name":"qa-lab-pc","type":"IT host","status":null,"function":"Quality lab PC that reads MES results","vendor":"HP","model":"EliteDesk 800","firmware":"Windows 11","ip":"10.20.8.40","mac":null,"protocols":"HTTPS","level":4,"zone":"F8","location":"Quality lab","criticality":"Low","safety":"No","owner":"Quality manager","maintainer":null,"support":"Supported","remote":"None","passwords":"Yes","logs":"Yes","backup":"N/A","backup_date":null,"vulns":null,"source":"pcap2inventory","verified":"2026-12-03","notes":null},{"id":"UNK-01","name":"","type":"Other","status":null,"function":"Unknown device that sends Modbus writes to the compressor controller","vendor":"Raspberry Pi Trading","model":null,"firmware":null,"ip":"10.10.3.77","mac":"dc:a6:32:03:00:77","protocols":"Modbus/TCP","level":null,"zone":null,"location":null,"criticality":null,"safety":null,"owner":null,"maintainer":null,"support":null,"remote":null,"passwords":null,"logs":null,"backup":null,"backup_date":null,"vulns":null,"source":"pcap2inventory","verified":"2026-12-03","notes":"Found by pcap2inventory. Nobody has claimed it. Do not unplug it alone: ask operations first."}]}}};</script>
+<script>/* ot-asset-register-kit viewer. One file, no libraries, works offline.
+   The checks below follow tools/checks.py exactly; the tests compare both. */
+(function () {
+  'use strict';
+  var K = window.KIT;
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var LEVELS = [0, 1, 2, 3, 3.5, 4, 5];
+  var ASSET_CHECKS = K.checks.map(function (c) { return c.code; });
+  var CONDUIT_CHECKS = K.conduit_checks.map(function (c) { return c.code; });
+  var LABEL = {};
+  K.checks.concat(K.conduit_checks).forEach(function (c) { LABEL[c.code] = c; });
+  var TYPES = {};
+  K.types.forEach(function (t) { TYPES[t.id.toLowerCase()] = t; });
+
+  var T = {
+    en: {
+      title: 'OT asset register viewer', tagline: 'Open your register and see what to fix. Nothing leaves your computer.',
+      open: 'Open register', exWater: 'Example: water plant', exFactory: 'Example: factory',
+      emptyTitle: 'What this page does',
+      emptyText: "Open the Excel register from this kit (filled in), a register CSV, or pcap2inventory's assets.csv. The page checks every asset, draws your zones on the Purdue model, and shows which OTCC controls the register supports.",
+      step1: "Click Open register and pick your .xlsx or .csv file. You can pick pcap2inventory's assets.csv, zones.csv and conduits.csv together.",
+      step2: 'Read the overview, then the fix list: the most critical assets come first.',
+      step3: 'Print or save as PDF for your team, or download the assets as a CSV to paste into the Excel template.',
+      privacy: 'The file is read inside your browser. Nothing is uploaded or saved.',
+      csv: 'Download assets CSV', print: 'Print or save as PDF',
+      tOverview: 'Overview', tDiagram: 'Zone diagram', tFix: 'Fix list', tAssets: 'Assets', tOtcc: 'OTCC evidence',
+      footer: 'ot-asset-register-kit',
+      unofficial: 'Unofficial. Not affiliated with the NCA. OTCC titles are short summaries; the official Arabic text is binding.',
+      asOf: 'as of {d}', kAssets: 'Assets in register', kIssues: 'Assets with issues', kHigh: 'High criticality',
+      kHighIssues: 'High with issues', kComplete: 'Basic data complete', kVerified: 'Verified within review period',
+      kZones: 'Zones', kConduits: 'Conduits with issues',
+      byLevel: 'Assets by Purdue level', byCrit: 'Assets by criticality', all: 'All', high: 'High criticality',
+      noLevel: 'No level yet', notRated: 'Not rated yet', checksTitle: 'Check results',
+      checksHelp: 'Each check looks for one thing OTCC asks for. 0 is good.',
+      fixTitle: 'Fix list', fixHelp: 'Every asset with at least one issue, High criticality first.',
+      noIssues: 'No issues found. Well done.', id: 'Asset ID', name: 'Name', type: 'Type', level: 'Level', zone: 'Zone',
+      crit: 'Criticality', owner: 'Owner', issues: 'Check results', what: 'What to do',
+      search: 'Search assets', onlyIssues: 'Only assets with issues', shown: '{n} of {m} assets',
+      otccHelp: 'OTCC-1:2022 controls this register helps you show, and how far along you are.',
+      control: 'Control', summary: 'Summary (unofficial)', how: 'How the register helps', indicator: 'Indicator',
+      applies: 'Applies at your level', yes: 'Yes', no: 'No', countGood: 'found (0 is good)', none: '—',
+      diagramHelp: 'Zones drawn on the Purdue model. Red lines and red numbers have issues. Hover a box or line for details.',
+      zonesTitle: 'Zones', conduitsTitle: 'Conduits', assetsN: 'Assets', assetsCount: 'Assets: {n}', from: 'Zone A', to: 'Zone B',
+      protocols: 'Protocols', purpose: 'Purpose', path: 'Path', remote: 'Remote access',
+      p2iNotice: 'Loaded from pcap2inventory: types, levels and zones are guesses from network traffic. Owner, criticality, backups and support status are not in a capture, so those checks show up until you fill them in the Excel template. Download the assets CSV to paste them in.',
+      loaded: 'Loaded {n} assets', failed: 'Could not read the file: {e}', decom: 'decommissioned, not checked',
+      xlsxNoAssets: 'no "Assets" sheet; use the workbook from this kit',
+      csvUnknown: 'this CSV is not a register or pcap2inventory file',
+      levelNames: {}
+    },
+    ar: {
+      title: 'عارض سجل أصول OT', tagline: 'افتح سجلك وشوف وش تحتاج تصلّح. ولا شيء يطلع من جهازك.',
+      open: 'افتح السجل', exWater: 'مثال: محطة مياه', exFactory: 'مثال: مصنع',
+      emptyTitle: 'وش تسوي هذي الصفحة',
+      emptyText: 'افتح ملف Excel من هذي العدة بعد تعبئته، أو ملف CSV للسجل، أو ملف assets.csv من pcap2inventory. الصفحة تفحص كل أصل، وترسم مناطقك على نموذج Purdue، وتوضح أي ضوابط OTCC يثبتها السجل.',
+      step1: 'اضغط افتح السجل واختر ملف xlsx أو csv. تقدر تختار assets.csv و zones.csv و conduits.csv من pcap2inventory مع بعض.',
+      step2: 'اقرأ النظرة العامة، وبعدها قائمة الإصلاح: الأصول الأعلى حساسية تجي أول.',
+      step3: 'اطبعها أو احفظها PDF لفريقك، أو نزّل الأصول كملف CSV والصقها في قالب Excel.',
+      privacy: 'الملف يُقرأ داخل متصفحك فقط، وما يُرفع ولا يُحفظ.',
+      csv: 'تنزيل الأصول CSV', print: 'طباعة أو حفظ PDF',
+      tOverview: 'نظرة عامة', tDiagram: 'مخطط المناطق', tFix: 'قائمة الإصلاح', tAssets: 'الأصول', tOtcc: 'أدلة OTCC',
+      footer: 'ot-asset-register-kit',
+      unofficial: 'غير رسمي ولا يتبع الهيئة الوطنية للأمن السيبراني. عناوين الضوابط ملخصات، والنص العربي الرسمي هو المرجع.',
+      asOf: 'بتاريخ {d}', kAssets: 'أصول في السجل', kIssues: 'أصول عليها ملاحظات', kHigh: 'حساسية عالية',
+      kHighIssues: 'عالية وعليها ملاحظات', kComplete: 'اكتمال البيانات الأساسية', kVerified: 'تم التحقق خلال فترة المراجعة',
+      kZones: 'المناطق', kConduits: 'اتصالات عليها ملاحظات',
+      byLevel: 'الأصول حسب مستوى Purdue', byCrit: 'الأصول حسب الحساسية', all: 'الكل', high: 'حساسية عالية',
+      noLevel: 'بدون مستوى', notRated: 'غير محددة', checksTitle: 'نتائج الفحص',
+      checksHelp: 'كل فحص يدوّر على شيء واحد تطلبه OTCC، والصفر أفضل.',
+      fixTitle: 'قائمة الإصلاح', fixHelp: 'كل أصل عليه ملاحظة، والأعلى حساسية أول.',
+      noIssues: 'ما فيه ملاحظات. عمل ممتاز.', id: 'رقم الأصل', name: 'الاسم', type: 'النوع', level: 'المستوى', zone: 'المنطقة',
+      crit: 'الحساسية', owner: 'المالك', issues: 'نتائج الفحص', what: 'وش تسوي',
+      search: 'ابحث في الأصول', onlyIssues: 'الأصول اللي عليها ملاحظات فقط', shown: '{n} من {m} أصل',
+      otccHelp: 'ضوابط OTCC-1:2022 اللي يساعدك السجل تثبتها، ووين وصلت فيها.',
+      control: 'الضابط', summary: 'الملخص (غير رسمي)', how: 'كيف يساعدك السجل', indicator: 'المؤشر',
+      applies: 'ينطبق على مستواك', yes: 'نعم', no: 'لا', countGood: 'ملاحظة (الصفر أفضل)', none: '—',
+      diagramHelp: 'المناطق مرسومة على نموذج Purdue. الخطوط والأرقام الحمراء عليها ملاحظات. مرّر الماوس على أي مربع أو خط للتفاصيل.',
+      zonesTitle: 'المناطق', conduitsTitle: 'الاتصالات بين المناطق', assetsN: 'الأصول', assetsCount: 'الأصول: {n}', from: 'المنطقة أ', to: 'المنطقة ب',
+      protocols: 'البروتوكولات', purpose: 'الغرض', path: 'المسار', remote: 'الوصول عن بعد',
+      p2iNotice: 'البيانات من pcap2inventory: النوع والمستوى والمنطقة تخمين من حركة الشبكة. المالك والحساسية والنسخ الاحتياطي وحالة الدعم ما تظهر في الالتقاط، فبتطلع فحوصاتها إلى أن تعبّيها في قالب Excel. نزّل الأصول CSV والصقها فيه.',
+      loaded: 'تم تحميل {n} أصل', failed: 'تعذرت قراءة الملف: {e}', decom: 'خارج الخدمة، لا يُفحص',
+      xlsxNoAssets: 'ما فيه ورقة Assets، استخدم ملف Excel من هذي العدة',
+      csvUnknown: 'ملف CSV هذا ليس سجلاً ولا ملف pcap2inventory'
+    }
+  };
+  var state = { lang: 'en', reg: null, res: null, tab: 'overview', q: '', only: false, p2i: false };
+  try { state.lang = localStorage.getItem('oarLang') || (/^ar/i.test(navigator.language || '') ? 'ar' : 'en'); } catch (e) { /* storage off */ }
+
+  function t(k, vars) {
+    var s = (T[state.lang][k] != null ? T[state.lang][k] : T.en[k]) || k;
+    if (vars) Object.keys(vars).forEach(function (v) { s = s.replace('{' + v + '}', vars[v]); });
+    return s;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(msg) {
+    var el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast.h); toast.h = setTimeout(function () { el.classList.remove('show'); }, 3500);
+  }
+
+  // ------------------------------------------------------------ values
+  function str(v) {
+    if (v == null) return '';
+    if (typeof v === 'number' && Math.floor(v) === v) return String(v);
+    return String(v);
+  }
+  function key(v) { var s = str(v).trim(); return s ? s.toLowerCase() : ''; }
+  function blank(v) { return str(v) === ''; }
+  function toLevel(v) {
+    if (v == null || v === '' || typeof v === 'boolean') return null;
+    if (typeof v === 'number') return v;
+    var n = Number(String(v).trim());
+    return String(v).trim() !== '' && isFinite(n) ? n : null;
+  }
+  function toDay(v) { // days since 1970-01-01 (UTC), or null
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return v > 20000 && v < 80000 ? Math.round(v) - 25569 : null; // Excel serial
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));
+    return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null;
+  }
+  function dayIso(d) { return d == null ? '' : new Date(d * 864e5).toISOString().slice(0, 10); }
+  function levelLabel(l) { return l == null ? '' : (l === 3.5 ? '3.5' : String(l)); }
+  function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+
+  // ------------------------------------------------------------ checks (mirror of tools/checks.py)
+  function settingsOf(reg) {
+    var s = reg.settings || {};
+    var today = Math.floor(Date.now() / 864e5);
+    var lang = String(s.lang || '').trim();
+    return {
+      asof: toDay(s.asof) != null ? toDay(s.asof) : today,
+      review_days: parseInt(s.review_days, 10) > 0 ? parseInt(s.review_days, 10) : 365,
+      backup_days: parseInt(s.backup_days, 10) > 0 ? parseInt(s.backup_days, 10) : 180,
+      lang: (lang === 'ar' || lang === 'العربية' || lang === 'Arabic') ? 'ar' : 'en',
+      facility_level: s.facility_level, organization: s.organization || '', site: s.site || ''
+    };
+  }
+  function evaluate(reg) {
+    var st = settingsOf(reg), asof = st.asof;
+    var zones = reg.zones || [], zoneBy = {};
+    zones.forEach(function (z) { if (!blank(z.id) && !zoneBy[key(z.id)]) zoneBy[key(z.id)] = z; });
+    var assets = reg.assets || [], idCount = {}, ipCount = {};
+    assets.forEach(function (a) {
+      if (!blank(a.id)) idCount[key(a.id)] = (idCount[key(a.id)] || 0) + 1;
+      if (!blank(a.ip)) ipCount[key(a.ip)] = (ipCount[key(a.ip)] || 0) + 1;
+    });
+    var rows = assets.map(function (a, i) {
+      var hasAny = !(blank(a.id) && blank(a.name) && blank(a.type));
+      var active = hasAny && key(a.status) !== 'decommissioned';
+      var ty = TYPES[key(a.type)] || {};
+      var z = zoneBy[key(a.zone)] || null;
+      var zf = z ? toLevel(z.level_from) : null, zt = z ? toLevel(z.level_to) : null;
+      var zsis = z ? key(z.sis) === 'yes' : false;
+      var lvl = toLevel(a.level), ver = toDay(a.verified), bd = toDay(a.backup_date);
+      var f = {};
+      ASSET_CHECKS.forEach(function (c) { f[c] = false; });
+      if (active) {
+        f.D1 = ['id', 'name', 'type', 'level', 'zone'].some(function (k) { return blank(a[k]); });
+        f.D2 = !blank(a.id) && idCount[key(a.id)] > 1;
+        f.D3 = !blank(a.ip) && ipCount[key(a.ip)] > 1;
+        f.O1 = blank(a.owner);
+        f.C1 = blank(a.criticality);
+        f.V1 = ver == null || ver < asof - st.review_days;
+        f.S1 = key(a.support) === 'end of support';
+        f.P1 = key(a.passwords) === 'no';
+        f.R1 = key(a.remote) === 'direct vendor access';
+        var nb = !!ty.backup, b = key(a.backup);
+        f.B1 = nb && b !== 'offline copy' && b !== 'n/a';
+        f.B2 = nb && b === 'offline copy' && (bd == null || bd < asof - st.backup_days);
+        f.L1 = key(a.logs) === 'no';
+        f.U1 = num(a.vulns) > 0;
+        f.Z1 = lvl != null && !!z && !ty.boundary && zf != null && zt != null && (lvl < zf || lvl > zt);
+        f.Z2 = !!ty.sis && !blank(a.zone) && !zsis;
+        f.Z3 = !blank(a.zone) && !z;
+      }
+      var codes = ASSET_CHECKS.filter(function (c) { return f[c]; });
+      var cr = { high: 1, medium: 2, low: 3 }[key(a.criticality)] || 4;
+      return { asset: a, index: i, active: active, flags: f, codes: codes, issues: codes.length, zone: z,
+               crit_rank: cr, review_due: ver != null ? ver + st.review_days : null };
+    });
+    var crows = (reg.conduits || []).map(function (c) {
+      var za = zoneBy[key(c.zone_a)], zb = zoneBy[key(c.zone_b)], f = {};
+      CONDUIT_CHECKS.forEach(function (k) { f[k] = false; });
+      var hasAny = !(blank(c.id) && blank(c.zone_a) && blank(c.zone_b));
+      function idx(v) { var l = toLevel(v); var i = LEVELS.indexOf(l); return l == null || i < 0 ? null : i; }
+      if (hasAny) {
+        if (za && zb) {
+          var a1 = idx(za.level_from), a2 = idx(za.level_to), b1 = idx(zb.level_from), b2 = idx(zb.level_to);
+          if ([a1, a2, b1, b2].every(function (x) { return x != null; })) {
+            var gap = Math.max(b1 - a2, a1 - b2), p = key(c.path);
+            f.K1 = gap > 1 && (p === '' || p === 'none' || p === 'unknown');
+          }
+        }
+        f.K2 = key(c.remote) === 'direct vendor access';
+        f.K3 = blank(c.purpose);
+        var fa = za ? toLevel(za.level_from) : null, fb = zb ? toLevel(zb.level_from) : null;
+        if (fa != null && fb != null) f.K4 = (fa === 5 && fb <= 3) || (fb === 5 && fa <= 3);
+      }
+      var codes = CONDUIT_CHECKS.filter(function (k) { return f[k]; });
+      return { conduit: c, flags: f, codes: codes, issues: codes.length, active: hasAny, za: za, zb: zb };
+    });
+    var active = rows.filter(function (r) { return r.active; }), n = active.length;
+    function pct(x) { return n ? x / n : 0; }
+    var count = {};
+    ASSET_CHECKS.forEach(function (c) { count[c] = rows.filter(function (r) { return r.flags[c]; }).length; });
+    CONDUIT_CHECKS.forEach(function (k) { count[k] = crows.filter(function (r) { return r.flags[k]; }).length; });
+    var auto = K.automatic_sources.map(function (s) { return s.toLowerCase(); });
+    var totals = {
+      assets: n,
+      decommissioned: assets.filter(function (a) { return key(a.status) === 'decommissioned'; }).length,
+      with_issues: active.filter(function (r) { return r.issues > 0; }).length,
+      high: active.filter(function (r) { return key(r.asset.criticality) === 'high'; }).length,
+      high_with_issues: active.filter(function (r) { return r.issues > 0 && key(r.asset.criticality) === 'high'; }).length,
+      complete_pct: pct(active.filter(function (r) { return !(r.flags.D1 || r.flags.O1 || r.flags.C1); }).length),
+      verified_pct: pct(n - count.V1), owner_pct: pct(n - count.O1), criticality_pct: pct(n - count.C1),
+      automatic_pct: pct(active.filter(function (r) { return auto.indexOf(key(r.asset.source)) >= 0; }).length),
+      zones: zones.filter(function (z) { return !blank(z.id); }).length,
+      conduits: crows.filter(function (c) { return c.active; }).length,
+      conduits_with_issues: crows.filter(function (c) { return c.issues > 0; }).length,
+      count: count
+    };
+    var action = active.filter(function (r) { return r.issues > 0; })
+      .sort(function (x, y) { return x.crit_rank - y.crit_rank || x.index - y.index; });
+    var zrows = zones.map(function (z) {
+      var mine = active.filter(function (r) { return !blank(z.id) && key(r.asset.zone) === key(z.id); });
+      return { zone: z, assets: mine.length, high: mine.filter(function (r) { return key(r.asset.criticality) === 'high'; }).length,
+               with_issues: mine.filter(function (r) { return r.issues > 0; }).length };
+    });
+    return { settings: st, assets: rows, zones: zrows, conduits: crows, totals: totals, action: action };
+  }
+  function measure(res, name) {
+    if (!name) return null;
+    if (/_pct$/.test(name)) return res.totals[name];
+    return name.replace(/^count_/, '').split('_').reduce(function (s, c) { return s + res.totals.count[c]; }, 0);
+  }
+  window.__oarEvaluate = function (reg) {
+    var r = evaluate(reg);
+    return { totals: r.totals, assets: r.assets.map(function (x) { return { codes: x.codes, active: x.active }; }),
+             conduits: r.conduits.map(function (x) { return x.codes; }),
+             zones: r.zones.map(function (x) { return [x.assets, x.high, x.with_issues]; }),
+             action: r.action.map(function (x) { return x.index; }) };
+  };
+
+  // ------------------------------------------------------------ pcap2inventory
+  function p2iAsset(row) {
+    var role = (row.suggested_role || '').trim(), zone = (row.suggested_zone || '').trim();
+    var lv = (row.level || '').trim(), last = (row.last_seen || '').trim();
+    return {
+      id: (row.id || '').trim(), name: (row.name || '').trim() || (row.ip || '').trim(),
+      type: K.p2i_roles[role] || 'Other', vendor: (row.mac_vendor || '').trim(), ip: (row.ip || '').trim(),
+      mac: (row.mac || '').trim(),
+      protocols: (row.protocols_served || '').trim() || (row.protocols_used || '').trim(),
+      level: /^\d+(\.\d+)?$/.test(lv) ? Number(lv) : null, zone: zone ? zone.split(' ')[0] : '',
+      source: 'pcap2inventory', verified: /^\d{4}-\d{2}-\d{2}/.test(last) ? last.slice(0, 10) : null,
+      notes: 'pcap2inventory: ' + role + ' (' + (row.confidence || '').trim() + ' confidence). ' + (row.role_meaning || '').trim()
+    };
+  }
+  window.__oarP2i = p2iAsset;
+  function p2iZone(row) {
+    var lv = toLevel(row.level);
+    return { id: (row.id || '').trim(), name: (row.name || '').trim(), level_from: lv === 1 ? 0 : lv, level_to: lv,
+             sis: 'No', purpose: (row.purpose || '').trim() };
+  }
+  function p2iConduit(row) {
+    var first = function (s) { return String(s || '').trim().split(' ')[0]; };
+    return { id: (row.id || '').trim(), zone_a: first(row.zone_a), zone_b: first(row.zone_b),
+             protocols: (row.protocols || '').trim(), purpose: '', path: '', remote: '',
+             notes: row.remote_access ? 'Remote access protocols seen: ' + row.remote_access : '' };
+  }
+
+  // ------------------------------------------------------------ CSV
+  function parseCsv(text) {
+    text = text.replace(/^\ufeff/, '');
+    var rows = [], row = [], cur = '', q = false, i, ch;
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); rows.push(row); row = []; cur = '';
+      } else cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+  }
+  function csvObjects(text) {
+    var rows = parseCsv(text);
+    if (!rows.length) return { head: [], items: [] };
+    var head = rows[0].map(function (h) { return h.trim(); });
+    return { head: head, items: rows.slice(1).map(function (r) {
+      var o = {}; head.forEach(function (h, i) { o[h] = r[i] != null ? r[i] : ''; }); return o;
+    }) };
+  }
+  function headerKey(h) {
+    var s = String(h || '').replace(/\s*\*$/, '').trim().toLowerCase();
+    var hit = null;
+    K.columns.forEach(function (c) { if (c.en.toLowerCase() === s || c.key === s || c.ar === s) hit = c.key; });
+    return hit;
+  }
+  function registerFromCsv(o) {
+    return o.items.map(function (it) {
+      var a = {};
+      o.head.forEach(function (h) {
+        var k = headerKey(h); if (!k) return;
+        var v = String(it[h] || '').trim();
+        if (v.charAt(0) === "'" && /^'[=+\-@]/.test(v)) v = v.slice(1);
+        if ((k === 'level' || k === 'vulns') && v !== '' && isFinite(Number(v))) a[k] = Number(v); else a[k] = v;
+      });
+      return a;
+    }).filter(function (a) { return !blank(a.id) || !blank(a.name) || !blank(a.type); });
+  }
+  function toCsv(reg) {
+    var lines = [K.columns.map(function (c) { return c.en; })];
+    reg.assets.forEach(function (a) {
+      lines.push(K.columns.map(function (c) {
+        var v = a[c.key];
+        if (c.kind === 'date') v = toDay(v) != null ? dayIso(toDay(v)) : (v || '');
+        v = str(v);
+        if (/^[=+\-@]/.test(v) && c.key !== 'level' && c.key !== 'vulns') v = "'" + v;
+        return v;
+      }));
+    });
+    return '\ufeff' + lines.map(function (r) {
+      return r.map(function (v) { return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',');
+    }).join('\r\n') + '\r\n';
+  }
+
+  // ------------------------------------------------------------ XLSX reader (zip + XML, no libraries)
+  function readStream(stream) {
+    var reader = stream.getReader(), chunks = [], len = 0;
+    return (function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) {
+          var out = new Uint8Array(len), o = 0;
+          chunks.forEach(function (c) { out.set(c, o); o += c.length; });
+          return out;
+        }
+        chunks.push(r.value); len += r.value.length; return pump();
+      });
+    })();
+  }
+  function inflate(bytes) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('this browser cannot open .xlsx files; use a current Chrome, Edge, Firefox or Safari'));
+    var src = new ReadableStream({ start: function (c) { c.enqueue(bytes); c.close(); } });
+    return readStream(src.pipeThrough(new DecompressionStream('deflate-raw')));
+  }
+  function unzip(buf) {
+    var dv = new DataView(buf), i = buf.byteLength - 22;
+    while (i >= 0 && dv.getUint32(i, true) !== 0x06054b50) i--;
+    if (i < 0) throw new Error('not a zip / xlsx file');
+    var count = dv.getUint16(i + 10, true), off = dv.getUint32(i + 16, true), files = {};
+    var dec = new TextDecoder('utf-8');
+    for (var k = 0; k < count; k++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) throw new Error('damaged xlsx file');
+      var method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
+      var nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
+      var lho = dv.getUint32(off + 42, true);
+      files[dec.decode(new Uint8Array(buf, off + 46, nlen))] = { method: method, csize: csize, lho: lho };
+      off += 46 + nlen + elen + clen;
+    }
+    return function read(fname) {
+      var f = files[fname];
+      if (!f) return Promise.resolve(null);
+      var start = f.lho + 30 + dv.getUint16(f.lho + 26, true) + dv.getUint16(f.lho + 28, true);
+      var data = new Uint8Array(buf, start, f.csize);
+      var p = f.method === 0 ? Promise.resolve(data) : f.method === 8 ? inflate(data) : Promise.reject(new Error('unsupported compression'));
+      return p.then(function (b) { return new DOMParser().parseFromString(dec.decode(b), 'application/xml'); });
+    };
+  }
+  function els(node, tag) { return Array.prototype.slice.call(node.getElementsByTagNameNS('*', tag)); }
+  function textOf(node) {
+    return els(node, 't').filter(function (x) { return !(x.parentNode && x.parentNode.localName === 'rPh'); })
+      .map(function (x) { return x.textContent; }).join('');
+  }
+  function readSheet(doc, shared) {
+    var cells = {};
+    els(doc, 'c').forEach(function (c) {
+      var ref = c.getAttribute('r'), typ = c.getAttribute('t'), v = els(c, 'v')[0], val = null;
+      if (c.getElementsByTagNameNS('*', 'f').length && typ !== 's' && typ !== 'inlineStr') return; // skip formulas
+      if (typ === 's' && v) val = shared[Number(v.textContent)];
+      else if (typ === 'inlineStr') val = textOf(c);
+      else if (v) val = (typ === 'str' || typ === 'e' || typ === 'b') ? v.textContent : Number(v.textContent);
+      if (val !== null && val !== '') cells[ref] = val;
+    });
+    return cells;
+  }
+  function colName(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function importXlsx(buf) {
+    var read = unzip(buf), shared = [], rels = {}, sheets = {};
+    return read('xl/sharedStrings.xml').then(function (doc) {
+      if (doc) shared = els(doc, 'si').map(textOf);
+      return read('xl/_rels/workbook.xml.rels');
+    }).then(function (doc) {
+      els(doc, 'Relationship').forEach(function (r) {
+        var tg = r.getAttribute('Target');
+        rels[r.getAttribute('Id')] = tg.charAt(0) === '/' ? tg.slice(1) : 'xl/' + tg;
+      });
+      return read('xl/workbook.xml');
+    }).then(function (doc) {
+      els(doc, 'sheet').forEach(function (s) {
+        var rid = s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || s.getAttribute('r:id');
+        sheets[s.getAttribute('name')] = rels[rid];
+      });
+      if (!sheets.Assets) throw new Error(t('xlsxNoAssets'));
+      return Promise.all(['Assets', 'Zones', 'Conduits', 'Start'].map(function (n) { return sheets[n] ? read(sheets[n]) : null; }));
+    }).then(function (docs) {
+      var a = readSheet(docs[0], shared), z = docs[1] ? readSheet(docs[1], shared) : {};
+      var c = docs[2] ? readSheet(docs[2], shared) : {}, st = docs[3] ? readSheet(docs[3], shared) : {};
+      // find columns by the English header in row 3
+      var colOf = {};
+      for (var ci = 0; ci < 60; ci++) { var k = headerKey(a[colName(ci) + '3']); if (k && !colOf[k]) colOf[k] = colName(ci); }
+      var assets = [], emptyRun = 0;
+      for (var r = 5; r < 5005 && emptyRun < 200; r++) {
+        var o = {}, any = false;
+        K.columns.forEach(function (col) {
+          var cn = colOf[col.key]; if (!cn) return;
+          var v = a[cn + r];
+          if (v != null && v !== '') { any = true; o[col.key] = typeof v === 'string' ? v.trim() : v; }
+        });
+        if (!any) { emptyRun++; continue; }
+        emptyRun = 0;
+        ['verified', 'backup_date'].forEach(function (dk) { if (typeof o[dk] === 'number') o[dk] = dayIso(toDay(o[dk])); });
+        assets.push(o);
+      }
+      function rowsOf(cells, keys, maxRows) {
+        var out = [];
+        for (var r = 5; r < 5 + maxRows; r++) {
+          var o = {}, any = false;
+          keys.forEach(function (k, i) { var v = cells[colName(i) + r]; if (v != null && v !== '') { any = true; o[k] = typeof v === 'string' ? v.trim() : v; } });
+          if (any) out.push(o);
+        }
+        return out;
+      }
+      var zones = rowsOf(z, ['id', 'name', 'level_from', 'level_to', 'sis', 'purpose', 'target_sl', 'owner', 'notes'], 100);
+      var conduits = rowsOf(c, ['id', 'zone_a', 'zone_b', 'protocols', 'purpose', 'path', 'remote', 'notes'], 200);
+      return { settings: { organization: st.C4 || '', site: st.C5 || '', facility_level: st.C6,
+                           asof: typeof st.C8 === 'number' ? dayIso(toDay(st.C8)) : (st.C8 || ''),
+                           review_days: st.C9, backup_days: st.C10, lang: st.C11 === 'العربية' ? 'ar' : 'en' },
+               assets: assets, zones: zones, conduits: conduits };
+    });
+  }
+  window.__oarImportXlsx = importXlsx;
+
+  function loadFiles(files) {
+    var list = Array.prototype.slice.call(files);
+    var x = list.filter(function (f) { return /\.xlsx$/i.test(f.name); })[0];
+    if (x) {
+      return readAs(x, 'buffer').then(importXlsx).then(function (reg) { show(reg, false); })
+        .catch(function (e) { toast(t('failed', { e: e.message })); });
+    }
+    return Promise.all(list.map(function (f) { return readAs(f, 'text').then(function (txt) { return { name: f.name, o: csvObjects(txt) }; }); }))
+      .then(function (parts) {
+        var reg = { settings: {}, assets: [], zones: [], conduits: [] }, p2i = false, ok = false;
+        parts.forEach(function (p) {
+          var h = p.o.head;
+          if (h.indexOf('suggested_role') >= 0) { reg.assets = reg.assets.concat(p.o.items.filter(function (r) { return (r.id || '').trim(); }).map(p2iAsset)); p2i = ok = true; }
+          else if (h.indexOf('target_sl') >= 0 && h.indexOf('subnets') >= 0) { reg.zones = p.o.items.map(p2iZone); ok = true; }
+          else if (h.indexOf('zone_a') >= 0 && h.indexOf('cleartext_admin') >= 0) { reg.conduits = p.o.items.map(p2iConduit); ok = true; }
+          else if (h.some(function (x) { return headerKey(x) === 'id'; })) { reg.assets = reg.assets.concat(registerFromCsv(p.o)); ok = true; }
+        });
+        if (!ok) throw new Error(t('csvUnknown'));
+        show(reg, p2i);
+      }).catch(function (e) { toast(t('failed', { e: e.message })); });
+  }
+  function readAs(file, how) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(new Error('read error')); };
+      if (how === 'buffer') fr.readAsArrayBuffer(file); else fr.readAsText(file);
+    });
+  }
+
+  // ------------------------------------------------------------ rendering
+  function show(reg, fromP2i) {
+    state.reg = reg; state.p2i = !!fromP2i; state.res = evaluate(reg);
+    $('#empty').hidden = true; $('#app').hidden = false;
+    renderAll();
+    toast(t('loaded', { n: state.res.totals.assets }));
+  }
+  function crit(v) { return '<span class="crit-' + esc(str(v)) + '">' + esc(critName(v)) + '</span>'; }
+  function critName(v) {
+    if (blank(v)) return t('notRated');
+    if (state.lang === 'ar') { var it = K.lists.criticality.filter(function (c) { return key(c.value) === key(v); })[0]; return it ? it.ar : str(v); }
+    return str(v);
+  }
+  function typeName(v) {
+    var ty = TYPES[key(v)];
+    if (!ty) return str(v);
+    return state.lang === 'ar' ? ty.ar : ty.id;
+  }
+  function chip(code) {
+    var c = LABEL[code];
+    return '<span class="chip" title="' + esc(state.lang === 'ar' ? c.fix_ar : c.fix_en) + '">' + code + ' ' + esc(state.lang === 'ar' ? c.ar : c.en) + '</span>';
+  }
+  function levelName(l) {
+    var it = K.levels.filter(function (x) { return x.level === l; })[0];
+    return it ? (state.lang === 'ar' ? it.ar : it.en) : '';
+  }
+  function bars(items, max) {
+    return '<div class="bars">' + items.map(function (it) {
+      var w1 = max ? (100 * it.hi / max) : 0, w2 = max ? (100 * (it.n - it.hi) / max) : 0;
+      return '<div class="bar"><span>' + esc(it.label) + '</span><span class="track"><span class="fill hi" style="width:' + w1 +
+        '%"></span><span class="fill' + (it.warn ? ' warn' : '') + '" style="width:' + w2 + '%"></span></span><span class="v">' + it.n + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function renderAll() {
+    var L = state.lang;
+    document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('title');
+    $('#lang').textContent = L === 'ar' ? 'English' : 'العربية';
+    $$('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+    if (!state.res) return;
+    var st = state.res.settings;
+    $('#siteName').textContent = [st.organization, st.site].filter(Boolean).join(' · ') || t('title');
+    $('#asOf').innerHTML = esc(t('asOf', { d: '\u0000' })).replace('\u0000', '<bdi dir="ltr">' + dayIso(st.asof) + '</bdi>');
+    var n = $('#notice'); n.hidden = !state.p2i; n.textContent = state.p2i ? t('p2iNotice') : '';
+    renderOverview(); renderDiagram(); renderFix(); renderAssets(); renderOtcc();
+    labelTables();
+    $$('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === state.tab); });
+    $$('.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + state.tab; });
+  }
+  function renderOverview() {
+    var res = state.res, tt = res.totals, active = res.assets.filter(function (r) { return r.active; });
+    function pc(x) { return Math.round(x * 100) + '%'; }
+    var k = [[t('kAssets'), tt.assets], [t('kIssues'), tt.with_issues, tt.with_issues > 0], [t('kHigh'), tt.high],
+      [t('kHighIssues'), tt.high_with_issues, tt.high_with_issues > 0], [t('kComplete'), pc(tt.complete_pct)],
+      [t('kVerified'), pc(tt.verified_pct)], [t('kZones'), tt.zones], [t('kConduits'), tt.conduits_with_issues, tt.conduits_with_issues > 0]];
+    var html = '<div class="kpis">' + k.map(function (x) {
+      return '<div class="kpi' + (x[2] ? ' bad' : '') + '"><div class="n">' + x[1] + '</div><div class="l">' + esc(x[0]) + '</div></div>';
+    }).join('') + '</div>';
+    var lv = K.levels.map(function (l) {
+      var mine = active.filter(function (r) { return toLevel(r.asset.level) === l.level; });
+      return { label: levelLabel(l.level) + ' · ' + levelName(l.level), n: mine.length,
+               hi: mine.filter(function (r) { return key(r.asset.criticality) === 'high'; }).length };
+    }).reverse();
+    var nol = active.filter(function (r) { return toLevel(r.asset.level) == null; });
+    if (nol.length) lv.push({ label: t('noLevel'), n: nol.length, hi: nol.filter(function (r) { return key(r.asset.criticality) === 'high'; }).length });
+    var max = Math.max.apply(null, lv.map(function (x) { return x.n; }).concat([1]));
+    var cr = K.lists.criticality.map(function (c) { return c.value; }).concat(['']).map(function (c) {
+      var mine = active.filter(function (r) { return key(r.asset.criticality) === key(c); });
+      return { label: critName(c), n: mine.length, hi: c === 'High' ? mine.length : 0 };
+    });
+    var maxc = Math.max.apply(null, cr.map(function (x) { return x.n; }).concat([1]));
+    html += '<div class="grid2"><div class="card"><h3>' + esc(t('byLevel')) + '</h3>' + bars(lv, max) +
+      '<div class="legend"><span><i style="background:#1f3864"></i>' + esc(t('high')) + '</span><span><i style="background:#8ea9db"></i>' + esc(t('all')) + '</span></div></div>' +
+      '<div class="card"><h3>' + esc(t('byCrit')) + '</h3>' + bars(cr, maxc) + '</div></div>';
+    html += '<div class="card"><h3>' + esc(t('checksTitle')) + '</h3><p class="muted">' + esc(t('checksHelp')) + '</p><div class="checklist">' +
+      K.checks.concat(K.conduit_checks).map(function (c) {
+        var v = tt.count[c.code];
+        return '<div class="check' + (v ? '' : ' zero') + '"><span class="code">' + c.code + '</span><div><strong>' +
+          esc(state.lang === 'ar' ? c.ar : c.en) + '</strong><small>' + esc(state.lang === 'ar' ? c.fix_ar : c.fix_en) +
+          '</small><small>OTCC ' + esc(c.otcc.join(', ')) + '</small></div><span class="count' + (v ? ' has' : '') + '">' + v + '</span></div>';
+      }).join('') + '</div></div>';
+    $('#tab-overview').innerHTML = html;
+  }
+  function renderFix() {
+    var rows = state.res.action;
+    var html = '<div class="card"><h2>' + esc(t('fixTitle')) + '</h2><p class="muted">' + esc(t('fixHelp')) + '</p>';
+    if (!rows.length && !state.res.conduits.some(function (c) { return c.issues; })) html += '<p>' + esc(t('noIssues')) + '</p>';
+    else {
+      html += '<div class="tablewrap"><table><thead><tr><th>#</th><th>' + [t('id'), t('name'), t('type'), t('zone'), t('crit'), t('issues'), t('owner')].map(esc).join('</th><th>') +
+        '</th></tr></thead><tbody>' + rows.map(function (r, i) {
+          var a = r.asset;
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.id) + '</td><td>' + esc(a.name) + '</td><td>' + esc(typeName(a.type)) + '</td><td>' + esc(a.zone) +
+            '</td><td>' + crit(a.criticality) + '</td><td>' + r.codes.map(chip).join('') + '</td><td>' + esc(a.owner) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      var cs = state.res.conduits.filter(function (c) { return c.issues; });
+      if (cs.length) {
+        html += '<h3 style="margin-top:16px">' + esc(t('conduitsTitle')) + '</h3><div class="tablewrap"><table><thead><tr><th>ID</th><th>' +
+          [t('from'), t('to'), t('protocols'), t('issues')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>' + cs.map(function (c) {
+            return '<tr><td>' + esc(c.conduit.id) + '</td><td>' + esc(c.conduit.zone_a) + '</td><td>' + esc(c.conduit.zone_b) + '</td><td>' +
+              esc(c.conduit.protocols) + '</td><td>' + c.codes.map(chip).join('') + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+    }
+    $('#tab-fix').innerHTML = html + '</div>';
+  }
+  function renderAssets() {
+    var q = state.q.toLowerCase(), all = state.res.assets.filter(function (r) { return !(blank(r.asset.id) && blank(r.asset.name) && blank(r.asset.type)); });
+    var rows = all.filter(function (r) {
+      if (state.only && !r.issues) return false;
+      if (!q) return true;
+      var a = r.asset;
+      return [a.id, a.name, a.type, a.zone, a.vendor, a.model, a.ip, a.owner, a.function].some(function (v) { return str(v).toLowerCase().indexOf(q) >= 0; });
+    });
+    var html = '<div class="filters"><input type="search" id="q" placeholder="' + esc(t('search')) + '" value="' + esc(state.q) + '">' +
+      '<label><input type="checkbox" id="only"' + (state.only ? ' checked' : '') + '> ' + esc(t('onlyIssues')) + '</label><span class="muted">' +
+      esc(t('shown', { n: rows.length, m: all.length })) + '</span></div>';
+    html += '<div class="tablewrap"><table><thead><tr><th>' + [t('id'), t('name'), t('type'), t('level'), t('zone'), t('crit'), t('owner'), t('issues')].map(esc).join('</th><th>') +
+      '</th></tr></thead><tbody>' + rows.map(function (r) {
+        var a = r.asset;
+        var res = r.active ? (r.codes.length ? r.codes.map(chip).join('') : '<span class="chip ok">OK</span>') : '<span class="muted">' + esc(t('decom')) + '</span>';
+        return '<tr><td>' + esc(a.id) + '</td><td>' + esc(a.name) + '<br><small class="muted">' + esc(a.function) + '</small></td><td>' + esc(typeName(a.type)) +
+          '</td><td>' + esc(levelLabel(toLevel(a.level))) + '</td><td>' + esc(a.zone) + '</td><td>' + crit(a.criticality) + '</td><td>' + esc(a.owner) + '</td><td>' + res + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    $('#tab-assets').innerHTML = html;
+    $('#q').addEventListener('input', function (e) { state.q = e.target.value; var pos = e.target.selectionStart; renderAssets(); labelTables(); var el = $('#q'); el.focus(); el.setSelectionRange(pos, pos); });
+    $('#only').addEventListener('change', function (e) { state.only = e.target.checked; renderAssets(); labelTables(); });
+  }
+  function renderOtcc() {
+    var res = state.res, fl = res.settings.facility_level;
+    var html = '<div class="card"><h2>' + esc(t('tOtcc')) + '</h2><p class="muted">' + esc(t('otccHelp')) + '</p><div class="tablewrap"><table><thead><tr><th>' +
+      [t('control'), t('summary'), t('applies'), t('how'), t('indicator')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>';
+    html += K.otcc_links.map(function (l) {
+      var c = K.otcc[l.id], m = measure(res, l.measure), ind;
+      if (l.measure && /_pct$/.test(l.measure)) ind = '<span class="pct">' + Math.round(m * 100) + '%</span>';
+      else if (l.measure) ind = '<span class="pct" style="color:' + (m ? '#b42318' : '#006c35') + '">' + m + '</span> <small class="muted">' + esc(t('countGood')) + '</small>';
+      else ind = t('none');
+      var applies = (fl == null || fl === '') ? t('none') : (c.lv.indexOf(Number(fl)) >= 0 ? t('yes') : t('no'));
+      return '<tr><td class="otccid">' + esc(l.id) + '</td><td>' + esc(state.lang === 'ar' ? c.ar : c.t) + '<br><small class="muted">L' + c.lv.join(', ') +
+        '</small></td><td>' + esc(applies) + '</td><td>' + esc(state.lang === 'ar' ? l.how_ar : l.how_en) + '</td><td>' + ind + '</td></tr>';
+    }).join('');
+    $('#tab-otcc').innerHTML = html + '</tbody></table></div></div>';
+  }
+
+  function labelTables() { // phone layout: each cell shows its column name (see .tablewrap CSS)
+    $$('.tablewrap table').forEach(function (tb) {
+      var heads = Array.prototype.map.call(tb.querySelectorAll('thead th'), function (th) { return th.textContent; });
+      Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'), function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) { td.setAttribute('data-label', heads[i] || ''); });
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ diagram
+  function renderDiagram() {
+    var res = state.res, zr = res.zones.filter(function (z) { return !blank(z.zone.id); });
+    var bands = [5, 4, 3.5, 3, 2, 1, 0], BH = 74, LW = 150, ZW = 170, GAP = 18, TOP = 10;
+    var placed = [], slots = [];
+    zr.forEach(function (z) {
+      var f = toLevel(z.zone.level_from), to = toLevel(z.zone.level_to);
+      if (f == null && to == null) return;
+      if (f == null) f = to; if (to == null) to = f;
+      var lo = Math.min(f, to), hi = Math.max(f, to);
+      var i1 = bands.indexOf(hi), i2 = bands.indexOf(lo);
+      if (i1 < 0 || i2 < 0) return;
+      var s = 0;
+      while (slots[s] && slots[s].some(function (p) { return !(i2 < p[0] || i1 > p[1]); })) s++;
+      (slots[s] = slots[s] || []).push([i1, i2]);
+      placed.push({ z: z, i1: i1, i2: i2, slot: s });
+    });
+    var nSlots = Math.max(slots.length, 1), W = LW + nSlots * (ZW + GAP) + GAP, H = TOP + bands.length * BH + 10;
+    var pos = {};
+    var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(t('tDiagram')) + '" font-family="Tahoma, Arial, sans-serif">'];
+    bands.forEach(function (b, i) {
+      var y = TOP + i * BH;
+      svg.push('<rect x="0" y="' + y + '" width="' + W + '" height="' + BH + '" fill="' + (b === 3.5 ? '#fff7e6' : (i % 2 ? '#f6f8fc' : '#ffffff')) + '"/>');
+      svg.push('<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#dde3ee"/>');
+      svg.push('<text x="10" y="' + (y + 28) + '" font-size="15" font-weight="700" fill="#1f3864">L' + levelLabel(b) + '</text>');
+      svg.push('<text x="10" y="' + (y + 48) + '" font-size="11" fill="#5d6779">' + esc(levelName(b)) + '</text>');
+    });
+    placed.forEach(function (p) {
+      var x = LW + GAP + p.slot * (ZW + GAP), y = TOP + p.i1 * BH + 8, h = (p.i2 - p.i1 + 1) * BH - 16;
+      pos[key(p.z.zone.id)] = { x: x, y: y, w: ZW, h: h };
+    });
+    res.conduits.forEach(function (c) {
+      var a = pos[key(c.conduit.zone_a)], b = pos[key(c.conduit.zone_b)];
+      if (!a || !b) return;
+      var ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
+      var mx = (ax + bx) / 2 + (ax === bx ? 60 : 0), my = (ay + by) / 2;
+      var bad = c.issues > 0, tip = esc(c.conduit.id + ': ' + (c.conduit.protocols || '') + (bad ? ' · ' + c.codes.join(', ') : ''));
+      svg.push('<path d="M' + ax + ' ' + ay + ' Q ' + mx + ' ' + my + ' ' + bx + ' ' + by + '" fill="none" stroke="' + (bad ? '#b42318' : '#7f8ea8') +
+        '" stroke-width="' + (bad ? 3 : 2) + '"' + (bad ? ' stroke-dasharray="7 4"' : '') + '><title>' + tip + '</title></path>');
+    });
+    placed.forEach(function (p) {
+      var q = pos[key(p.z.zone.id)], z = p.z, sis = key(z.zone.sis) === 'yes';
+      var tip = esc(z.zone.id + ' ' + (z.zone.name || '') + ' · ' + t('assetsCount', { n: z.assets }) + (z.zone.purpose ? ' · ' + z.zone.purpose : ''));
+      svg.push('<g><title>' + tip + '</title><rect x="' + q.x + '" y="' + q.y + '" width="' + q.w + '" height="' + q.h + '" rx="10" fill="' + (sis ? '#fdecea' : '#eaf0fa') +
+        '" stroke="' + (sis ? '#b42318' : '#1f3864') + '" stroke-width="1.5"/>');
+      svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 20) + '" font-size="13" font-weight="700" fill="#1f3864">' + esc(z.zone.id) + (sis ? ' · SIS' : '') + '</text>');
+      var nm = str(z.zone.name); if (nm.length > 24) nm = nm.slice(0, 23) + '…';
+      svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 37) + '" font-size="12" fill="#1b2333">' + esc(nm) + '</text>');
+      svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 54) + '" font-size="11" fill="#5d6779">' + esc(t('assetsCount', { n: z.assets })) + '</text>');
+      if (z.with_issues) {
+        svg.push('<circle cx="' + (q.x + q.w - 16) + '" cy="' + (q.y + 16) + '" r="11" fill="#b42318"/><text x="' + (q.x + q.w - 16) + '" y="' + (q.y + 20) +
+          '" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">' + z.with_issues + '</text>');
+      }
+      svg.push('</g>');
+    });
+    svg.push('</svg>');
+    var html = '<div class="card"><h2>' + esc(t('tDiagram')) + '</h2><p class="muted">' + esc(t('diagramHelp')) + '</p><div class="diagram">' + svg.join('') + '</div></div>';
+    html += '<div class="grid2"><div class="card"><h3>' + esc(t('zonesTitle')) + '</h3><div class="tablewrap"><table class="zone-list"><thead><tr><th>ID</th><th>' +
+      [t('name'), t('level'), t('assetsN')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>' + zr.map(function (z) {
+        var f = levelLabel(toLevel(z.zone.level_from)), to = levelLabel(toLevel(z.zone.level_to));
+        return '<tr><td>' + esc(z.zone.id) + '</td><td>' + esc(z.zone.name) + '</td><td>' + esc(f === to ? f : f + '–' + to) + '</td><td>' + z.assets +
+          (z.with_issues ? ' <span class="chip">' + z.with_issues + '</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    html += '<div class="card"><h3>' + esc(t('conduitsTitle')) + '</h3><div class="tablewrap"><table><thead><tr><th>ID</th><th>' +
+      [t('from'), t('to'), t('path'), t('issues')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>' + res.conduits.filter(function (c) { return c.active; }).map(function (c) {
+        return '<tr><td>' + esc(c.conduit.id) + '</td><td>' + esc(c.conduit.zone_a) + '</td><td>' + esc(c.conduit.zone_b) + '</td><td>' + esc(c.conduit.path) + '</td><td>' +
+          (c.codes.length ? c.codes.map(chip).join('') : '<span class="chip ok">OK</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div></div>';
+    $('#tab-diagram').innerHTML = html;
+  }
+
+  // ------------------------------------------------------------ events
+  $('#lang').addEventListener('click', function () {
+    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem('oarLang', state.lang); } catch (e) { /* storage off */ }
+    renderAll();
+  });
+  $$('.tabs button').forEach(function (b) { b.addEventListener('click', function () { state.tab = b.dataset.tab; renderAll(); }); });
+  $('#file').addEventListener('change', function (e) { if (e.target.files.length) loadFiles(e.target.files); e.target.value = ''; });
+  $('#exWater').addEventListener('click', function () { show(JSON.parse(JSON.stringify(K.examples['water-plant'])), false); });
+  $('#exFactory').addEventListener('click', function () { show(JSON.parse(JSON.stringify(K.examples.factory)), false); });
+  $('#print').addEventListener('click', function () { window.print(); });
+  $('#csv').addEventListener('click', function () {
+    var blob = new Blob([toCsv(state.reg)], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ot-asset-register-assets.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  window.__oarShow = function (name, lang, tab) {
+    if (lang) state.lang = lang; if (tab) state.tab = tab;
+    show(JSON.parse(JSON.stringify(K.examples[name])), false);
+  };
+  var hash = /example=(water-plant|factory)/.exec(location.hash || '');
+  renderAll();
+  if (hash) show(JSON.parse(JSON.stringify(K.examples[hash[1]])), false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+# Short explanations for beginners. Written for this project (CC BY 4.0).
+terms:
+  - {term: OT (Operational Technology), ar: التقنية التشغيلية,
+     en: "Hardware and software that monitor and control physical equipment: pumps, valves, machines, power.",
+     ar_desc: "الأجهزة والبرامج التي تراقب المعدات الفيزيائية وتتحكم فيها: المضخات والصمامات والآلات والكهرباء."}
+  - {term: ICS (Industrial Control System), ar: نظام التحكم الصناعي,
+     en: "The OT systems that run an industrial process: PLCs, SCADA, DCS, SIS.",
+     ar_desc: "أنظمة OT التي تشغّل العملية الصناعية مثل PLC و SCADA و DCS و SIS."}
+  - {term: Asset, ar: أصل,
+     en: "Any device or software in the OT environment that you need to protect or that could be used against you.",
+     ar_desc: "أي جهاز أو برنامج في بيئة OT تحتاج تحميه أو ممكن يُستخدم ضدك."}
+  - {term: Asset register / inventory, ar: سجل الأصول,
+     en: "The list of every asset with the facts you need to protect it. OTCC 2-1-1-1 asks for an electronic one, reviewed periodically.",
+     ar_desc: "قائمة بكل الأصول مع المعلومات اللازمة لحمايتها، وOTCC 2-1-1-1 تطلبه إلكترونياً ومراجَعاً دورياً."}
+  - {term: Purdue model, ar: نموذج Purdue,
+     en: "A way to describe OT networks in levels, from the physical process (0) up to enterprise IT (4) and the internet (5).",
+     ar_desc: "طريقة لوصف شبكات OT على شكل مستويات، من العملية الفيزيائية (0) إلى شبكة الأعمال (4) والإنترنت (5)."}
+  - {term: Zone, ar: منطقة,
+     en: "A group of assets with the same security needs, protected together (IEC 62443).",
+     ar_desc: "مجموعة أصول لها نفس متطلبات الأمن وتُحمى مع بعض (حسب IEC 62443)."}
+  - {term: Conduit, ar: قناة اتصال (Conduit),
+     en: "The allowed communication path between two zones, usually through a firewall.",
+     ar_desc: "مسار الاتصال المسموح بين منطقتين، وغالباً يمر عبر جدار حماية."}
+  - {term: DMZ (level 3.5), ar: المنطقة المعزولة,
+     en: "A buffer network between IT and OT. Traffic stops there instead of passing straight through.",
+     ar_desc: "شبكة عازلة بين IT و OT، والحركة تتوقف فيها بدل ما تعبر مباشرة."}
+  - {term: PLC, ar: متحكم منطقي قابل للبرمجة,
+     en: "A rugged computer that runs control logic for machines and processes.",
+     ar_desc: "كمبيوتر صناعي متين يشغّل منطق التحكم للآلات والعمليات."}
+  - {term: HMI, ar: واجهة التشغيل,
+     en: "The screen operators use to see and control the process.",
+     ar_desc: "الشاشة التي يستخدمها المشغّل لرؤية العملية والتحكم فيها."}
+  - {term: SCADA, ar: نظام الإشراف والتحكم وجمع البيانات,
+     en: "Software that collects data from controllers across a site or a wide area and lets operators control them.",
+     ar_desc: "برنامج يجمع البيانات من المتحكمات في موقع أو منطقة واسعة ويسمح للمشغّل بالتحكم فيها."}
+  - {term: SIS, ar: نظام السلامة الآلي,
+     en: "Safety instrumented system: shuts the process down safely when something goes wrong. Kept separate from normal control.",
+     ar_desc: "نظام يوقف العملية بأمان عند حدوث خلل، ويُفصل عن نظام التحكم العادي."}
+  - {term: Engineering workstation (EWS), ar: محطة الهندسة,
+     en: "The computer used to program controllers. Protect it like the keys to the plant.",
+     ar_desc: "الكمبيوتر الذي تُبرمج منه المتحكمات، احمه كأنه مفاتيح المنشأة."}
+  - {term: Historian, ar: خادم البيانات التاريخية,
+     en: "A database that stores process values over time for reports and analysis.",
+     ar_desc: "قاعدة بيانات تخزّن قيم العملية عبر الزمن للتقارير والتحليل."}
+  - {term: Jump host, ar: خادم العبور,
+     en: "The one controlled computer that remote users connect to before reaching OT, with MFA and session recording.",
+     ar_desc: "الجهاز المضبوط الوحيد الذي يتصل به المستخدم البعيد قبل الوصول لـ OT، مع تحقق متعدد العوامل وتسجيل الجلسات."}
+  - {term: Criticality, ar: درجة الحساسية,
+     en: "How bad it would be if the asset failed or was misused: for people, environment, production and service.",
+     ar_desc: "مدى سوء الأثر لو تعطّل الأصل أو أُسيء استخدامه، على الأشخاص والبيئة والإنتاج والخدمة."}
+  - {term: Walkdown, ar: جولة ميدانية,
+     en: "Walking the site with drawings to check devices in person. Finds serial and silent devices that network tools miss.",
+     ar_desc: "المرور على الموقع مع المخططات للتأكد من الأجهزة بنفسك، وتلقى الأجهزة التسلسلية والصامتة التي لا تراها أدوات الشبكة."}
+  - {term: Passive monitoring, ar: المراقبة السلبية,
+     en: "Listening to a copy of network traffic (SPAN or TAP) to find assets, without sending anything to them.",
+     ar_desc: "الاستماع لنسخة من حركة الشبكة (SPAN أو TAP) لاكتشاف الأصول بدون إرسال أي شيء لها."}
+  - {term: OTCC, ar: ضوابط الأمن السيبراني للأنظمة التشغيلية,
+     en: "The NCA Operational Technology Cybersecurity Controls (OTCC-1:2022), required for Saudi organizations that run OT.",
+     ar_desc: "ضوابط الأمن السيبراني للأنظمة التشغيلية من الهيئة الوطنية للأمن السيبراني (OTCC-1:2022)، وتلتزم بها الجهات السعودية التي لديها OT."}
+  - {term: End of support, ar: انتهاء الدعم,
+     en: "The vendor no longer releases fixes. Common for old Windows HMIs and older PLC firmware.",
+     ar_desc: "المورّد لم يعد يصدر تحديثات، وهذا شائع في شاشات Windows القديمة وإصدارات PLC القديمة."}
+  - {term: Offline backup, ar: نسخة احتياطية غير متصلة,
+     en: "A copy kept where ransomware on the network cannot reach it: removable media in a safe, or a disconnected store.",
+     ar_desc: "نسخة محفوظة في مكان لا يصله برنامج الفدية من الشبكة، مثل وسائط في خزنة أو تخزين غير متصل."}

@@ -1,0 +1,12 @@
+{
+  "name": "ot-asset-register-kit-tests",
+  "private": true,
+  "description": "Only for testing kit/ot-asset-register.html in CI. Users of the kit never need Node.",
+  "license": "MIT",
+  "scripts": {
+    "test:web": "node tests/web/run_web.mjs kit/ot-asset-register.html examples/water-plant.xlsx examples/factory.xlsx tests/data/pcap2inventory-demo-assets.csv"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

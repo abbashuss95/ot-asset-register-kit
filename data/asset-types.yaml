@@ -1,0 +1,254 @@
+# Asset types offered in the "Asset type" drop-down.
+#
+# id      : the value people pick in the workbook (keep it short and in English,
+#           so filters, formulas and the web page work the same in any language)
+# en / ar : name shown in the Asset types sheet and the web page
+# level   : the Purdue level where this type usually sits (a hint, not a rule)
+# backup  : true if the asset holds a program, configuration or project file
+#           that must be backed up (OTCC 2-8-1-1, 2-8-1-2)
+# sis     : true for safety instrumented system parts (OTCC 2-4-1-3, 2-3-1-5)
+# boundary: true for devices that sit between zones (firewalls), so the
+#           "level differs from zone" check does not apply to them
+# otcc    : OTCC-1:2022 controls that apply in particular to this type of asset,
+#           in addition to the asset-management controls that apply to every asset
+# p2i     : pcap2inventory "suggested_role" values that map to this type
+#
+# Descriptions are written for this project (CC BY 4.0).
+
+types:
+  - id: Field instrument
+    en: Field instrument, sensor or actuator
+    ar: جهاز ميداني (حساس أو مشغّل)
+    desc_en: Measures or moves the process (flow meter, pressure transmitter, valve actuator, analyzer).
+    desc_ar: يقيس العملية أو يحركها، مثل عداد التدفق وحساس الضغط ومشغّل الصمام وجهاز التحليل.
+    level: 0
+    backup: false
+    otcc: []
+    p2i: []
+  - id: Drive (VFD)
+    en: Variable frequency drive
+    ar: محوّل تردد (VFD) للمحركات
+    desc_en: Controls the speed of a motor or pump. Holds parameters that are worth backing up.
+    desc_ar: يتحكم في سرعة المحرك أو المضخة، وفيه إعدادات تستحق النسخ الاحتياطي.
+    level: 0
+    backup: true
+    otcc: [2-8-1-2]
+    p2i: []
+  - id: Remote I/O
+    en: Remote I/O
+    ar: وحدة إدخال وإخراج بعيدة (Remote I/O)
+    desc_en: Connects field signals to a controller over the network.
+    desc_ar: تربط إشارات الأجهزة الميدانية بالمتحكم عبر الشبكة.
+    level: 1
+    backup: false
+    otcc: []
+    p2i: [Field device / remote I/O]
+  - id: PLC
+    en: Programmable logic controller (PLC)
+    ar: متحكم منطقي قابل للبرمجة (PLC)
+    desc_en: Runs the control logic of a machine or process step.
+    desc_ar: يشغّل منطق التحكم لآلة أو مرحلة من العملية.
+    level: 1
+    backup: true
+    otcc: [2-8-1-2, 2-11-1-5, 2-13-1-4]
+    p2i: [Controller (PLC / RTU / IED)]
+  - id: RTU
+    en: Remote terminal unit (RTU)
+    ar: وحدة طرفية بعيدة (RTU)
+    desc_en: Controller at a remote site (well, pumping station, substation), often on radio or cellular links.
+    desc_ar: متحكم في موقع بعيد مثل بئر أو محطة ضخ، وغالباً يتصل عبر الراديو أو الشبكة الخلوية.
+    level: 1
+    backup: true
+    otcc: [2-8-1-2, 2-11-1-5, 2-13-1-4]
+    p2i: []
+  - id: DCS controller
+    en: Distributed control system (DCS) controller
+    ar: متحكم نظام التحكم الموزع (DCS)
+    desc_en: Controller of a distributed control system, usually managed from the DCS engineering station.
+    desc_ar: متحكم ضمن نظام تحكم موزع، ويُدار غالباً من محطة هندسة النظام.
+    level: 1
+    backup: true
+    otcc: [2-8-1-2, 2-11-1-5, 2-13-1-4]
+    p2i: []
+  - id: SIS controller
+    en: Safety instrumented system (SIS) controller
+    ar: متحكم نظام السلامة (SIS)
+    desc_en: Takes the process to a safe state when limits are exceeded. Must be kept separate from other control networks.
+    desc_ar: يأخذ العملية إلى وضع آمن عند تجاوز الحدود، ويجب فصله عن شبكات التحكم الأخرى.
+    level: 1
+    backup: true
+    sis: true
+    otcc: [2-4-1-3, 2-3-1-5, 2-8-1-2, 2-11-1-5, 2-13-1-4]
+    p2i: []
+  - id: IED / relay
+    en: Intelligent electronic device or protection relay
+    ar: جهاز إلكتروني ذكي (IED) أو مرحّل حماية
+    desc_en: Protects and controls electrical equipment (switchgear, transformers, motors).
+    desc_ar: يحمي المعدات الكهربائية ويتحكم فيها مثل لوحات التوزيع والمحولات والمحركات.
+    level: 1
+    backup: true
+    otcc: [2-8-1-2, 2-13-1-4]
+    p2i: []
+  - id: Machine / robot controller
+    en: Robot, machine or motion controller
+    ar: متحكم روبوت أو آلة أو حركة
+    desc_en: Controller supplied with a machine or robot cell, often maintained by the machine builder.
+    desc_ar: متحكم يأتي مع الآلة أو خلية الروبوت، وغالباً يصونه مورّد الآلة.
+    level: 1
+    backup: true
+    otcc: [2-8-1-2]
+    p2i: []
+  - id: BMS controller
+    en: Building management controller
+    ar: متحكم نظام إدارة المبنى (BMS)
+    desc_en: Controls HVAC, lighting, fire or access systems of the building.
+    desc_ar: يتحكم في التكييف والإنارة وأنظمة الحريق أو الدخول في المبنى.
+    level: 1
+    backup: true
+    otcc: [2-8-1-2]
+    p2i: [Building automation controller]
+  - id: HMI
+    en: Human-machine interface (HMI)
+    ar: واجهة التشغيل (HMI)
+    desc_en: Screen that operators use to watch and change the process. Panel or PC.
+    desc_ar: الشاشة التي يراقب منها المشغّل العملية ويغيّرها، سواء لوحة أو جهاز كمبيوتر.
+    level: 2
+    backup: true
+    otcc: [2-3-1-7, 2-3-1-6, 2-8-1-2]
+    p2i: [HMI / SCADA server]
+  - id: SCADA server
+    en: SCADA or control server
+    ar: خادم SCADA أو خادم التحكم
+    desc_en: Collects data from controllers and serves the HMIs.
+    desc_ar: يجمع البيانات من المتحكمات ويخدم شاشات التشغيل.
+    level: 2
+    backup: true
+    otcc: [2-3-1-6, 2-8-1-2]
+    p2i: []
+  - id: Engineering workstation
+    en: Engineering workstation (EWS)
+    ar: محطة الهندسة (EWS)
+    desc_en: Computer with the programming software for controllers. The most powerful asset an attacker can use.
+    desc_ar: كمبيوتر فيه برامج برمجة المتحكمات، وهو أخطر أصل لو وصل له مهاجم.
+    level: 2
+    backup: true
+    otcc: [2-3-1-7, 2-3-1-6, 2-8-1-2]
+    p2i: [Engineering workstation, Building automation workstation]
+  - id: Historian
+    en: Historian or process database
+    ar: خادم البيانات التاريخية (Historian)
+    desc_en: Stores process data over time, and is often shared with business users.
+    desc_ar: يخزّن بيانات العملية عبر الزمن، وغالباً تطّلع عليها إدارات الأعمال.
+    level: 3
+    backup: true
+    otcc: [2-8-1-1]
+    p2i: [Historian / database server]
+  - id: OPC / data server
+    en: OPC or data exchange server
+    ar: خادم OPC أو تبادل البيانات
+    desc_en: Translates and shares data between control systems and applications.
+    desc_ar: يترجم البيانات ويشاركها بين أنظمة التحكم والتطبيقات.
+    level: 3
+    backup: true
+    otcc: [2-8-1-1]
+    p2i: [OPC UA / data server]
+  - id: MES / application server
+    en: MES or production application server
+    ar: خادم MES أو تطبيقات الإنتاج
+    desc_en: Plans and tracks production (orders, batches, quality).
+    desc_ar: يخطط الإنتاج ويتابعه مثل أوامر التشغيل والدفعات والجودة.
+    level: 3
+    backup: true
+    otcc: [2-8-1-1]
+    p2i: []
+  - id: Infrastructure server
+    en: Infrastructure server (directory, DNS, NTP)
+    ar: خادم بنية تحتية (الدليل أو DNS أو الوقت)
+    desc_en: Provides logins, names or time to other OT systems.
+    desc_ar: يقدّم تسجيل الدخول أو أسماء الأجهزة أو التوقيت لأنظمة OT الأخرى.
+    level: 3
+    backup: true
+    otcc: [2-8-1-1]
+    p2i: [Infrastructure server (DNS / NTP / directory)]
+  - id: Security server
+    en: Security server (patch, antivirus, monitoring)
+    ar: خادم أمني (تحديثات أو مضاد فيروسات أو مراقبة)
+    desc_en: Patch management, antivirus console, log collector or OT monitoring sensor.
+    desc_ar: إدارة التحديثات، أو لوحة مضاد الفيروسات، أو جامع السجلات، أو حساس مراقبة OT.
+    level: 3
+    backup: true
+    otcc: [2-8-1-1, 2-11-1-1]
+    p2i: []
+  - id: Jump host
+    en: Jump host or remote access server
+    ar: خادم عبور (Jump host) أو خادم وصول عن بعد
+    desc_en: The one controlled way in for remote users and vendors. Should use MFA and record sessions.
+    desc_ar: المدخل الوحيد المضبوط للمستخدمين والمورّدين عن بعد، ويجب أن يستخدم التحقق متعدد العوامل ويسجّل الجلسات.
+    level: 3.5
+    backup: true
+    otcc: [2-2-1-7, 2-4-1-10, 2-8-1-1]
+    p2i: []
+  - id: Firewall
+    en: Firewall
+    ar: جدار حماية (Firewall)
+    desc_en: Controls traffic between zones. Its rule set is evidence for segmentation.
+    desc_ar: يتحكم في الحركة بين المناطق، وقواعده دليل على الفصل بين الشبكات.
+    level: 3.5
+    backup: true
+    boundary: true
+    otcc: [2-4-1-1, 2-4-1-6, 2-8-1-2]
+    p2i: []
+  - id: Network switch / router
+    en: Network switch or router
+    ar: مبدّل شبكة (Switch) أو موجّه (Router)
+    desc_en: Connects devices in a zone. Managed switches hold a configuration and logs.
+    desc_ar: يربط الأجهزة داخل المنطقة، والمبدّلات المُدارة فيها إعدادات وسجلات.
+    level: 2
+    backup: true
+    otcc: [2-8-1-2, 2-11-1-1]
+    p2i: [Network device, Router / gateway]
+  - id: Wireless access point
+    en: Wireless access point or bridge
+    ar: نقطة وصول لاسلكية
+    desc_en: Wi-Fi or radio link. Must be secured and kept in its own segment.
+    desc_ar: شبكة Wi-Fi أو ربط راديو، ويجب تأمينها وعزلها في قطاع خاص.
+    level: 2
+    backup: true
+    otcc: [2-4-1-4, 2-4-1-5]
+    p2i: []
+  - id: Gateway / modem
+    en: Protocol gateway, cellular router or modem
+    ar: بوابة بروتوكولات أو موجّه خلوي أو مودم
+    desc_en: Converts protocols or links a remote site. A cellular modem is often a hidden way in from the internet.
+    desc_ar: يحوّل البروتوكولات أو يربط موقعاً بعيداً، والمودم الخلوي غالباً مدخل خفي من الإنترنت.
+    level: 1
+    backup: true
+    otcc: [2-4-1-1, 2-4-1-7, 2-8-1-2]
+    p2i: []
+  - id: Portable device
+    en: Laptop, tablet or other portable device
+    ar: لابتوب أو جهاز لوحي أو جهاز محمول آخر
+    desc_en: Includes vendor laptops that connect only during maintenance. List them as temporary assets.
+    desc_ar: يشمل لابتوبات المورّدين التي تتصل وقت الصيانة فقط، وتُسجل كأصول مؤقتة.
+    level: 2
+    backup: false
+    otcc: [2-5-1-2, 2-3-1-8]
+    p2i: []
+  - id: IT host
+    en: IT computer or server
+    ar: جهاز أو خادم تقنية معلومات (IT)
+    desc_en: Business computer that talks to OT. Listed so that IT-to-OT paths are visible.
+    desc_ar: جهاز أعمال يتصل بـ OT، ويُسجل حتى تظهر مسارات الاتصال من IT إلى OT.
+    level: 4
+    backup: false
+    otcc: [2-4-1-1]
+    p2i: [IT host]
+  - id: Other
+    en: Other or not yet known
+    ar: أخرى أو غير معروف بعد
+    desc_en: Use this until you know what the device is. The register still counts it.
+    desc_ar: استخدمه إلى أن تعرف نوع الجهاز، ويبقى محسوباً في السجل.
+    level: null
+    backup: false
+    otcc: []
+    p2i: [Unrecognised industrial client, External / internet host, Unknown]

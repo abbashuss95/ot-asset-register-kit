@@ -1,0 +1,200 @@
+# Example register: a FICTIONAL water treatment plant.
+# The site, addresses and findings are made up for training. Manufacturer and
+# model names are only there to look realistic; nothing here describes a real
+# site or a real product's security.
+settings:
+  organization: Example Water Company (fictional)
+  site: Wadi Noor water treatment plant
+  facility_level: 2
+  register_owner: OT security lead
+  asof: 2026-12-20
+  review_days: 365
+  backup_days: 180
+  lang: en
+
+zones:
+  - {id: Z1, name: Treatment control, level_from: 0, level_to: 1, sis: "No", target_sl: 2, owner: Operations manager,
+     purpose: "PLCs, drives and instruments for intake, filtration and chemical dosing."}
+  - {id: Z2, name: Chlorine safety system, level_from: 0, level_to: 1, sis: "Yes", target_sl: 3, owner: Process safety engineer,
+     purpose: "Chlorine gas leak detection and emergency shutdown."}
+  - {id: Z3, name: Supervisory control, level_from: 2, level_to: 2, sis: "No", target_sl: 2, owner: Control systems engineer,
+     purpose: "SCADA servers, operator HMIs and the engineering workstation."}
+  - {id: Z4, name: Site operations, level_from: 3, level_to: 3, sis: "No", target_sl: 2, owner: OT security lead,
+     purpose: "Historian, OT domain controller, patch and monitoring servers."}
+  - {id: Z5, name: IT/OT DMZ, level_from: 3.5, level_to: 3.5, sis: "No", target_sl: 2, owner: OT security lead,
+     purpose: "Jump host and historian mirror for business users."}
+  - {id: Z6, name: Enterprise IT, level_from: 4, level_to: 4, sis: "No", owner: IT infrastructure manager,
+     purpose: "Corporate network."}
+  - {id: Z7, name: Remote wells, level_from: 0, level_to: 1, sis: "No", target_sl: 2, owner: Operations manager,
+     purpose: "Three well-field RTUs linked by cellular routers."}
+  - {id: Z8, name: Internet and cellular carrier, level_from: 5, level_to: 5, sis: "No",
+     purpose: "Public networks outside the company."}
+
+conduits:
+  - {id: C1, zone_a: Z3, zone_b: Z1, protocols: "S7comm 102, EtherNet/IP 44818, Modbus/TCP 502", path: Firewall, remote: None,
+     purpose: "HMIs and SCADA read and control the treatment PLCs; EWS programs them."}
+  - {id: C2, zone_a: Z3, zone_b: Z2, protocols: "Modbus/TCP 502 (read only)", path: Firewall, remote: None,
+     purpose: "HMIs show chlorine safety status. Writes blocked at the firewall."}
+  - {id: C3, zone_a: Z4, zone_b: Z3, protocols: "OPC UA 4840, NTP 123, Kerberos/LDAP", path: Firewall, remote: None,
+     purpose: "Historian collects process data; servers get time and logins."}
+  - {id: C4, zone_a: Z5, zone_b: Z4, protocols: "Historian replication, RDP 3389 from jump host", path: Firewall, remote: Via jump host (MFA),
+     purpose: "Historian mirror and the only remote support path into OT."}
+  - {id: C5, zone_a: Z6, zone_b: Z5, protocols: "HTTPS 443, RDP gateway 443", path: Firewall, remote: Via jump host (MFA),
+     purpose: "Business users read trends; staff and vendors start remote sessions."}
+  - {id: C6, zone_a: Z7, zone_b: Z3, protocols: "DNP3 20000 over private APN", path: Firewall, remote: None,
+     purpose: "SCADA polls the well RTUs."}
+  - {id: C7, zone_a: Z8, zone_b: Z7, protocols: "HTTPS 443, SSH 22 to the cellular routers", path: None, remote: Direct vendor access,
+     purpose: "RTU vendor logs in to the routers directly over the internet."}
+  - {id: C8, zone_a: Z6, zone_b: Z3, protocols: "RDP 3389", path: None, remote: None, purpose: "",
+     notes: "Found by pcap2inventory. Nobody has claimed it yet."}
+
+assets:
+  - {id: PLC-INT-01, name: plc-intake, type: PLC, function: "Raw water intake pumps and screens", vendor: Siemens, model: S7-1500 CPU 1516-3 PN/DP,
+     firmware: V3.1, ip: 192.168.10.10, mac: "28:63:36:10:00:10", protocols: "S7comm, Profinet", level: 1, zone: Z1, location: "Intake building, MCC room, cabinet IC-01",
+     criticality: High, safety: "No", owner: Operations manager, maintainer: In-house controls team, support: Supported, remote: None, passwords: "Yes",
+     logs: "Yes", backup: Offline copy, backup_date: 2026-10-02, vulns: 0, source: Passive monitoring, verified: 2026-11-18}
+  - {id: PLC-FLT-01, name: plc-filter, type: PLC, function: "Filter beds and backwash sequence", vendor: Rockwell Automation, model: CompactLogix 5380,
+     firmware: "33.011", ip: 192.168.10.11, mac: "00:1d:9c:10:00:11", protocols: "EtherNet/IP, Modbus/TCP", level: 1, zone: Z1, location: "Filter gallery, cabinet FG-02",
+     criticality: High, safety: "No", owner: Operations manager, maintainer: In-house controls team, support: Supported, remote: None, passwords: N/A,
+     logs: "Yes", backup: Offline copy, backup_date: 2026-03-01, vulns: 2, source: Passive monitoring, verified: 2026-11-18,
+     notes: "Two advisories open; firmware upgrade planned for the January shutdown."}
+  - {id: PLC-CHM-01, name: plc-dosing, type: PLC, function: "Coagulant and fluoride dosing pumps", vendor: Schneider Electric, model: Modicon M580,
+     firmware: "4.10", ip: 192.168.10.12, mac: "00:80:f4:10:00:12", protocols: Modbus/TCP, level: 1, zone: Z1, location: "Chemical building, cabinet CH-01",
+     criticality: High, safety: "Yes", owner: "", maintainer: In-house controls team, support: Supported, remote: None, passwords: "Yes",
+     logs: "Yes", backup: Offline copy, backup_date: 2026-09-15, vulns: 0, source: Passive monitoring, verified: 2026-11-18,
+     notes: "Operations and chemistry both say the other team owns it."}
+  - {id: RIO-FLT-01, name: rio-filter, type: Remote I/O, function: "Filter valve and level signals", vendor: Rockwell Automation, model: FLEX 5000 I/O,
+     firmware: "2.011", ip: 192.168.10.20, mac: "00:1d:9c:10:00:20", protocols: EtherNet/IP, level: 1, zone: Z1, location: "Filter gallery, cabinet FG-02",
+     criticality: Medium, safety: "No", owner: Operations manager, support: Supported, remote: None, passwords: N/A, logs: N/A, backup: N/A,
+     source: Passive monitoring, verified: 2026-11-18}
+  - {id: VFD-HLP-01, name: vfd-highlift-1, type: Drive (VFD), function: "High-lift pump 1 speed control", vendor: ABB, model: ACS880,
+     firmware: "3.4", ip: 192.168.10.31, protocols: Profinet, level: 0, zone: Z1, location: "High-lift pump station, MCC-2",
+     criticality: High, safety: "No", owner: Operations manager, maintainer: Electrical maintenance, support: Supported, remote: None, passwords: N/A,
+     logs: N/A, backup: Offline copy, backup_date: 2026-08-20, vulns: 0, source: Walkdown, verified: 2026-10-05}
+  - {id: VFD-HLP-02, name: vfd-highlift-2, type: Drive (VFD), function: "High-lift pump 2 speed control", vendor: ABB, model: ACS880,
+     firmware: "3.4", ip: 192.168.10.32, protocols: Profinet, level: 0, zone: Z1, location: "High-lift pump station, MCC-2",
+     criticality: High, safety: "No", owner: Operations manager, maintainer: Electrical maintenance, support: Supported, remote: None, passwords: N/A,
+     logs: N/A, backup: None, vulns: 0, source: Walkdown, verified: 2026-10-05,
+     notes: "Parameters never saved after commissioning."}
+  - {id: FIT-101, name: Raw water flow meter, type: Field instrument, function: "Measures raw water flow (4-20 mA to PLC-INT-01)", vendor: Endress+Hauser, model: Promag W 400,
+     level: 0, zone: Z1, location: "Intake header", criticality: Medium, safety: "No", owner: Operations manager, support: Supported, remote: None,
+     passwords: N/A, logs: N/A, backup: N/A, source: Walkdown, verified: 2026-10-05, notes: "Not on the network. Found only on the walkdown."}
+  - {id: SW-Z1-01, name: sw-treatment-01, type: Network switch / router, function: "Treatment control network switch", vendor: Hirschmann, model: RSP35,
+     firmware: "09.0", ip: 192.168.10.2, protocols: "SNMP, HTTPS", level: 1, zone: Z1, location: "Control building, rack CR-1",
+     criticality: High, safety: "No", owner: Control systems engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-01, vulns: 0, source: Config export, verified: 2026-11-01}
+  - {id: SIS-CL2-01, name: sis-chlorine, type: SIS controller, function: "Chlorine leak detection and emergency shutdown", vendor: HIMA, model: HIMax,
+     firmware: "V7", ip: 192.168.50.10, protocols: "safeethernet, Modbus/TCP (read)", level: 1, zone: Z2, location: "Chlorine building, safety cabinet SC-01",
+     criticality: High, safety: "Yes", owner: Process safety engineer, maintainer: SIS vendor under contract, support: Supported, remote: None,
+     passwords: "Yes", logs: "Yes", backup: Offline copy, backup_date: 2026-07-30, vulns: 0, source: Vendor documents, verified: 2026-09-12}
+  - {id: SIS-SCR-01, name: sis-scrubber, type: SIS controller, function: "Chlorine scrubber fan and caustic pump trips", vendor: HIMA, model: HIMatrix,
+     firmware: "V12", ip: 192.168.10.50, protocols: "safeethernet, Modbus/TCP", level: 1, zone: Z1, location: "Chlorine building, cabinet SC-02",
+     criticality: High, safety: "Yes", owner: Process safety engineer, maintainer: SIS vendor under contract, support: Supported, remote: None,
+     passwords: "Yes", logs: "No", backup: Offline copy, backup_date: 2026-07-30, vulns: 0, source: Passive monitoring, verified: 2026-11-18,
+     notes: "Wired into the treatment network during the 2024 upgrade."}
+  - {id: AIT-201, name: Chlorine gas detector, type: Field instrument, function: "Chlorine gas in air (to SIS-CL2-01)", vendor: Draeger, model: Polytron 7000,
+     level: 0, zone: Z2, location: "Chlorine store", criticality: High, safety: "Yes", owner: Process safety engineer, support: Supported, remote: None,
+     passwords: N/A, logs: N/A, backup: N/A, source: Walkdown, verified: 2026-09-12}
+  - {id: SCADA-01, name: scada-01, type: SCADA server, function: "Primary SCADA server", vendor: Dell, model: PowerEdge R650,
+     firmware: Windows Server 2019, ip: 192.168.20.10, protocols: "OPC UA, DNP3, RDP", level: 2, zone: Z3, location: "Control building, rack CR-2",
+     criticality: High, safety: "No", owner: Control systems engineer, maintainer: SCADA integrator, support: Supported, remote: None, passwords: "Yes",
+     logs: "Yes", backup: Offline copy, backup_date: 2026-11-10, vulns: 0, source: Passive monitoring, verified: 2026-11-18}
+  - {id: SCADA-02, name: scada-02, type: SCADA server, function: "Standby SCADA server", vendor: Dell, model: PowerEdge R650,
+     firmware: Windows Server 2019, ip: 192.168.20.11, protocols: "OPC UA, DNP3, RDP", level: 2, zone: Z3, location: "Control building, rack CR-2",
+     criticality: High, safety: "No", owner: Control systems engineer, maintainer: SCADA integrator, support: Supported, remote: None, passwords: "Yes",
+     logs: "Yes", backup: Online only, backup_date: 2026-11-10, vulns: 0, source: Passive monitoring, verified: 2026-11-18}
+  - {id: HMI-01, name: hmi-01, type: HMI, function: "Control room operator station 1", vendor: HP, model: Z2 G9,
+     firmware: Windows 10 IoT LTSC 2021, ip: 192.168.20.21, protocols: "OPC UA, RDP", level: 2, zone: Z3, location: "Control room desk 1",
+     criticality: High, safety: "No", owner: Operations manager, maintainer: SCADA integrator, support: Supported, remote: None, passwords: "Yes",
+     logs: "Yes", backup: Offline copy, backup_date: 2026-11-10, vulns: 0, source: Passive monitoring, verified: 2026-11-18}
+  - {id: HMI-02, name: hmi-02, type: HMI, function: "Control room operator station 2", vendor: HP, model: Z240,
+     firmware: Windows 7 SP1, ip: 192.168.20.22, protocols: "OPC UA, RDP, SMB", level: 2, zone: Z3, location: "Control room desk 2",
+     criticality: High, safety: "No", owner: Operations manager, maintainer: SCADA integrator, support: End of support, remote: None, passwords: "Yes",
+     logs: "No", backup: Offline copy, backup_date: 2026-11-10, vulns: 4, source: Passive monitoring, verified: 2026-11-18,
+     notes: "Replacement is in the 2027 budget. Exception EX-2026-04 approved until 2027-06-30."}
+  - {id: HMI-03, name: hmi-spare, type: HMI, status: Spare, function: "Spare operator station (kept powered for tests)", vendor: HP, model: Z240,
+     firmware: Windows 10 IoT LTSC 2019, ip: 192.168.20.22, level: 2, zone: Z3, location: "Control room store",
+     criticality: Low, safety: "No", owner: Operations manager, support: Supported, remote: None, passwords: "Yes", logs: "No", backup: N/A,
+     source: Walkdown, verified: 2026-10-05, notes: "Same IP as HMI-02. Connected to the switch during tests."}
+  - {id: EWS-01, name: ews-01, type: Engineering workstation, function: "Programs the treatment PLCs and SCADA", vendor: Dell, model: Precision 3660,
+     firmware: Windows 10 Enterprise LTSC 2021, ip: 192.168.20.30, protocols: "S7comm, EtherNet/IP, Modbus/TCP, RDP", level: 2, zone: Z3, location: "Engineering office",
+     criticality: High, safety: "No", owner: Control systems engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: None, vulns: 1, source: Passive monitoring, verified: 2025-06-10}
+  - {id: OPC-01, name: opc-01, type: OPC / data server, function: "OPC UA server for the historian", vendor: Dell, model: PowerEdge R450,
+     firmware: Windows Server 2019, ip: 192.168.20.40, protocols: OPC UA, level: 3, zone: Z3, location: "Control building, rack CR-2",
+     criticality: Medium, safety: "No", owner: Control systems engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-10, vulns: 0, source: Passive monitoring, verified: 2026-11-18}
+  - {id: SW-Z3-01, name: sw-supervisory-01, type: Network switch / router, function: "Supervisory network switch", vendor: Cisco, model: IE-4000,
+     firmware: "15.2", ip: 192.168.20.2, protocols: "SNMP, SSH", level: 2, zone: Z3, location: "Control building, rack CR-2",
+     criticality: High, safety: "No", owner: Control systems engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-01, vulns: 0, source: Config export, verified: 2026-11-01}
+  - {id: FW-OT-01, name: fw-ot-01, type: Firewall, function: "Separates treatment, safety, supervisory and site operations zones", vendor: Fortinet, model: FortiGate 100F,
+     firmware: FortiOS 7.4, ip: 172.16.30.1, protocols: "HTTPS, SSH", level: 3, zone: Z4, location: "Control building, rack CR-1",
+     criticality: High, safety: "No", owner: OT security lead, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-01}
+  - {id: HIST-01, name: hist-01, type: Historian, function: "Process historian", vendor: Dell, model: PowerEdge R650,
+     firmware: Windows Server 2022, ip: 172.16.30.10, protocols: "OPC UA, MS-SQL", level: 3, zone: Z4, location: "Control building, rack CR-3",
+     criticality: Medium, safety: "No", owner: Control systems engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Passive monitoring, verified: 2026-11-18}
+  - {id: DC-OT-01, name: dc-ot-01, type: Infrastructure server, function: "OT domain controller, DNS and time", vendor: Dell, model: PowerEdge R450,
+     firmware: Windows Server 2022, ip: 172.16.30.5, protocols: "Kerberos, LDAP, DNS, NTP", level: 3, zone: Z4, location: "Control building, rack CR-3",
+     criticality: High, safety: "No", owner: OT security lead, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Passive monitoring, verified: 2026-11-18}
+  - {id: SEC-01, name: sec-01, type: Security server, function: "Patch and antivirus server", vendor: Dell, model: PowerEdge R350,
+     firmware: Windows Server 2022, ip: 172.16.30.20, protocols: "HTTPS, SMB", level: 3, zone: Z4, location: "Control building, rack CR-3",
+     criticality: Medium, safety: "No", owner: OT security lead, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-01}
+  - {id: NSM-01, name: ot-monitor-01, type: Security server, function: "Passive OT network monitoring sensor (SPAN from SW-Z1-01 and SW-Z3-01)", vendor: Dell, model: PowerEdge R350,
+     firmware: Linux appliance, ip: 172.16.30.25, protocols: HTTPS, level: 3, zone: Z4, location: "Control building, rack CR-3",
+     criticality: Medium, safety: "No", owner: OT security lead, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-01}
+  - {id: FW-DMZ-01, name: fw-dmz-01, type: Firewall, function: "Separates the DMZ from enterprise IT and site operations", vendor: Palo Alto Networks, model: PA-440,
+     firmware: PAN-OS 11.1, ip: 10.200.0.1, protocols: "HTTPS, SSH", level: 3.5, zone: Z5, location: "Control building, rack CR-1",
+     criticality: High, safety: "No", owner: OT security lead, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-01}
+  - {id: JH-01, name: jump-01, type: Jump host, function: "Remote access for staff and vendors (MFA, session recording)", vendor: Dell, model: PowerEdge R350,
+     firmware: Windows Server 2022, ip: 10.200.0.10, protocols: "RDP, HTTPS", level: 3.5, zone: Z5, location: "Control building, rack CR-3",
+     criticality: High, safety: "No", owner: OT security lead, support: Supported, remote: Via jump host (MFA), passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-01}
+  - {id: HIST-DMZ-01, name: hist-mirror-01, type: Historian, function: "Read-only historian mirror for business users", vendor: Dell, model: PowerEdge R350,
+     firmware: Windows Server 2022, ip: 10.200.0.20, protocols: HTTPS, level: 3.5, zone: Z5, location: "Control building, rack CR-3",
+     criticality: Low, safety: "No", owner: OT security lead, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Online only, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-01}
+  - {id: RTU-W01, name: rtu-well-01, type: RTU, function: "Well 1 pump and level", vendor: Schneider Electric, model: SCADAPack 470,
+     firmware: "9.8", ip: 10.50.1.10, protocols: DNP3, level: 1, zone: Z7, location: "Well 1 kiosk",
+     criticality: Medium, safety: "No", owner: Operations manager, maintainer: RTU vendor under contract, support: Supported, remote: None, passwords: "Yes",
+     logs: "No", backup: Offline copy, backup_date: 2026-04-14, vulns: 0, source: Vendor documents, verified: 2026-04-14}
+  - {id: RTU-W02, name: rtu-well-02, type: RTU, function: "Well 2 pump and level", vendor: Schneider Electric, model: SCADAPack 470,
+     firmware: "9.8", ip: 10.50.2.10, protocols: DNP3, level: 1, zone: Z7, location: "Well 2 kiosk",
+     criticality: Medium, safety: "No", owner: Operations manager, maintainer: RTU vendor under contract, support: Supported, remote: None, passwords: "Yes",
+     logs: "No", backup: Offline copy, backup_date: 2026-04-14, vulns: 0, source: Vendor documents, verified: 2026-04-14}
+  - {id: RTU-W03, name: rtu-well-03, type: RTU, function: "Well 3 pump and level (new well)", vendor: Schneider Electric, model: SCADAPack 470,
+     ip: 10.50.3.10, protocols: DNP3, level: 1, zone: Z7, location: "Well 3 kiosk", owner: Operations manager, maintainer: RTU vendor under contract,
+     remote: None, source: Drawings, notes: "Commissioned in November. Not yet visited."}
+  - {id: MDM-W01, name: cell-router-wells, type: Gateway / modem, function: "Cellular routers for the three wells", vendor: Generic, model: 4G industrial router,
+     ip: 10.50.0.1, protocols: "HTTPS, SSH", level: 1, zone: Z7, location: "Well kiosks",
+     criticality: High, safety: "No", owner: Operations manager, maintainer: RTU vendor under contract, support: Unknown, remote: Direct vendor access,
+     passwords: "No", logs: "No", backup: Unknown, source: Vendor documents, verified: 2026-04-14,
+     notes: "Vendor manages these over the internet with a shared login."}
+  - {id: LT-VND-01, name: vendor-laptop-scada, type: Portable device, status: Temporary, function: "SCADA integrator's laptop for maintenance visits",
+     vendor: Lenovo, model: ThinkPad T14, firmware: Windows 11, ip: 192.168.20.99, level: 2, zone: Z3, location: "Brought on site by the vendor",
+     criticality: Medium, safety: "No", owner: Control systems engineer, maintainer: SCADA integrator, support: Supported, remote: None, passwords: Unknown,
+     logs: "No", backup: N/A, source: Passive monitoring, verified: 2026-11-18, notes: "Scanned at the security desk before each visit."}
+  - {id: IT-FIN-07, name: LAPTOP-OPS07, type: IT host, function: "Operations office laptop that opens RDP to the EWS", vendor: HP, model: EliteBook 840,
+     firmware: Windows 11, ip: 10.0.50.23, protocols: "RDP, HTTPS", level: 4, zone: Z6, location: "Operations office",
+     criticality: Low, owner: IT infrastructure manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes", backup: N/A,
+     source: pcap2inventory, verified: 2026-11-18, notes: "Its RDP path to the EWS is conduit C8."}
+  - {id: BMS-01, name: bms-hvac-01, type: BMS controller, function: "Control building air conditioning", vendor: Johnson Controls, model: Metasys SNC,
+     ip: 192.168.40.10, protocols: BACnet/IP, level: 1, zone: Z9, location: "Control building plant room",
+     criticality: Medium, safety: "No", owner: Facilities supervisor, support: Supported, remote: None, passwords: Unknown, logs: "No",
+     backup: Offline copy, backup_date: 2026-09-01, source: pcap2inventory, verified: 2026-11-18,
+     notes: "Zone Z9 is in the network drawings but not yet on the Zones sheet."}
+  - {id: PLC-OLD-01, name: plc-intake-old, type: PLC, status: Decommissioned, function: "Old intake PLC, replaced by PLC-INT-01", vendor: Siemens, model: S7-300,
+     level: 1, zone: Z1, location: "Store room", criticality: Low, owner: Operations manager, support: End of support, backup: N/A,
+     source: Walkdown, verified: 2026-05-12, notes: "Memory card wiped 2026-05-12 under change CR-2026-031."}
+
+changes:
+  - {date: 2026-05-12, asset: PLC-OLD-01, change: "Marked Decommissioned; memory card wiped", why: CR-2026-031, by: Control systems engineer, approved: Operations manager}
+  - {date: 2026-11-01, asset: SW-Z1-01, change: "Firmware upgraded to 09.0; configuration exported", why: CR-2026-077, by: Control systems engineer, approved: OT security lead}
+  - {date: 2026-11-18, asset: "(all)", change: "Rows checked against the OT monitoring sensor", why: Quarterly review, by: OT security lead, approved: OT security lead}
+  - {date: 2026-12-01, asset: FW-OT-01, change: "Rule set reviewed and backed up", why: Quarterly review, by: OT security lead, approved: OT security lead}

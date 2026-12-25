@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OT asset register viewer</title>
+<meta name="description" content="Open an OT asset register (Excel or CSV) and see the dashboard, zone diagram, checks and OTCC evidence. Works offline.">
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">▦</div>
+    <div>
+      <h1 data-t="title">OT asset register viewer</h1>
+      <p class="tag" data-t="tagline">Open your register and see what to fix. Nothing leaves your computer.</p>
+    </div>
+  </div>
+  <div class="actions">
+    <label class="btn primary" for="file"><span data-t="open">Open register</span></label>
+    <input id="file" type="file" accept=".xlsx,.csv" multiple hidden>
+    <button class="btn" id="exWater" data-t="exWater">Example: water plant</button>
+    <button class="btn" id="exFactory" data-t="exFactory">Example: factory</button>
+    <button class="btn" id="lang" aria-label="Language">العربية</button>
+  </div>
+</header>
+
+<main>
+  <section id="empty" class="card">
+    <h2 data-t="emptyTitle">What this page does</h2>
+    <p data-t="emptyText">Open the Excel register from this kit (filled in), a register CSV, or pcap2inventory's assets.csv. The page checks every asset, draws your zones on the Purdue model, and shows which OTCC controls the register supports.</p>
+    <ol class="steps">
+      <li data-t="step1">Click Open register and pick your .xlsx or .csv file. You can pick pcap2inventory's assets.csv, zones.csv and conduits.csv together.</li>
+      <li data-t="step2">Read the overview, then the fix list: the most critical assets come first.</li>
+      <li data-t="step3">Print or save as PDF for your team, or download the assets as a CSV to paste into the Excel template.</li>
+    </ol>
+    <p class="muted" data-t="privacy">The file is read inside your browser. Nothing is uploaded or saved.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="sitebar">
+      <div><strong id="siteName"></strong> <span class="muted" id="asOf"></span></div>
+      <div class="actions">
+        <button class="btn" id="csv" data-t="csv">Download assets CSV</button>
+        <button class="btn" id="print" data-t="print">Print or save as PDF</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="overview" class="on" data-t="tOverview">Overview</button>
+      <button data-tab="diagram" data-t="tDiagram">Zone diagram</button>
+      <button data-tab="fix" data-t="tFix">Fix list</button>
+      <button data-tab="assets" data-t="tAssets">Assets</button>
+      <button data-tab="otcc" data-t="tOtcc">OTCC evidence</button>
+    </nav>
+    <div id="notice" class="notice" hidden></div>
+    <section class="tab" id="tab-overview"></section>
+    <section class="tab" id="tab-diagram" hidden></section>
+    <section class="tab" id="tab-fix" hidden></section>
+    <section class="tab" id="tab-assets" hidden></section>
+    <section class="tab" id="tab-otcc" hidden></section>
+  </section>
+</main>
+
+<footer>
+  <p><span data-t="footer">ot-asset-register-kit</span> __VERSION__ · <span data-t="unofficial">Unofficial. Not affiliated with the NCA. OTCC titles are short summaries; the official Arabic text is binding.</span></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>/*__DATA__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

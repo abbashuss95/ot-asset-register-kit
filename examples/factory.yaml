@@ -1,0 +1,176 @@
+# Example register: a FICTIONAL beverage bottling factory.
+# The site, addresses and findings are made up for training. Manufacturer and
+# model names are only there to look realistic; nothing here describes a real
+# site or a real product's security.
+settings:
+  organization: Example Beverages Co. (fictional)
+  site: Bottling plant, lines 1 and 2
+  facility_level: 3
+  register_owner: Plant engineering manager
+  asof: 2026-12-20
+  review_days: 365
+  backup_days: 180
+  lang: ar
+
+zones:
+  - {id: F1, name: Line 1 control, level_from: 0, level_to: 1, sis: "No", target_sl: 2, owner: Line 1 production supervisor,
+     purpose: "Filler, capper and labeler of line 1."}
+  - {id: F2, name: Line 2 control, level_from: 0, level_to: 1, sis: "No", target_sl: 2, owner: Line 2 production supervisor,
+     purpose: "Line 2 machines and the palletizer robot cell."}
+  - {id: F3, name: Utilities, level_from: 0, level_to: 1, sis: "No", target_sl: 2, owner: Utilities supervisor,
+     purpose: "Steam boiler, air compressors and chillers."}
+  - {id: F4, name: Supervisory control, level_from: 2, level_to: 2, sis: "No", target_sl: 2, owner: Automation engineer,
+     purpose: "SCADA, engineering workstations and line switches."}
+  - {id: F5, name: Plant wireless, level_from: 2, level_to: 2, sis: "No", target_sl: 1, owner: Automation engineer,
+     purpose: "Wi-Fi for the AGV fleet and handheld scanners."}
+  - {id: F6, name: Site operations, level_from: 3, level_to: 3, sis: "No", target_sl: 2, owner: Plant engineering manager,
+     purpose: "MES, historian, OT directory and patch server."}
+  - {id: F7, name: IT/OT DMZ, level_from: 3.5, level_to: 3.5, sis: "No", target_sl: 2, owner: Plant engineering manager,
+     purpose: "Jump host and file transfer."}
+  - {id: F8, name: Enterprise IT, level_from: 4, level_to: 4, sis: "No", owner: IT manager,
+     purpose: "Corporate network, ERP and quality lab."}
+  - {id: F9, name: Machine builder cloud, level_from: 5, level_to: 5, sis: "No",
+     purpose: "Remote service portal of the line 2 machine builder."}
+
+conduits:
+  - {id: C1, zone_a: F4, zone_b: F1, protocols: "S7comm 102, Profinet", path: Firewall, remote: None, purpose: "SCADA and EWS to line 1 PLC."}
+  - {id: C2, zone_a: F4, zone_b: F2, protocols: "EtherNet/IP 44818", path: Firewall, remote: None, purpose: "SCADA and EWS to line 2 PLC."}
+  - {id: C3, zone_a: F4, zone_b: F3, protocols: "Modbus/TCP 502", path: Firewall, remote: None, purpose: "SCADA reads utilities status."}
+  - {id: C4, zone_a: F5, zone_b: F4, protocols: "HTTPS 443, MQTT 8883", path: Firewall, remote: None, purpose: "AGV fleet manager and scanners."}
+  - {id: C5, zone_a: F6, zone_b: F4, protocols: "OPC UA 4840, NTP 123, LDAP", path: Firewall, remote: None, purpose: "MES and historian collect line data."}
+  - {id: C6, zone_a: F7, zone_b: F6, protocols: "RDP 3389 from jump host, SFTP 22", path: Firewall, remote: Via jump host (MFA), purpose: "Remote support and file transfer."}
+  - {id: C7, zone_a: F8, zone_b: F7, protocols: "HTTPS 443", path: Firewall, remote: Via jump host (MFA), purpose: "Staff and vendors start remote sessions."}
+  - {id: C8, zone_a: F9, zone_b: F2, protocols: "HTTPS 443 outbound VPN", path: None, remote: Direct vendor access,
+     purpose: "Machine builder's remote service gateway on line 2."}
+  - {id: C9, zone_a: F8, zone_b: F6, protocols: "HTTPS 443", path: None, remote: None, purpose: "ERP sends production orders to MES."}
+
+assets:
+  - {id: PLC-L1-01, name: plc-line1, type: PLC, function: "Line 1 filler and capper", vendor: Siemens, model: S7-1500 CPU 1515-2 PN,
+     firmware: V3.0, ip: 10.10.1.10, protocols: "S7comm, Profinet", level: 1, zone: F1, location: "Line 1, main cabinet L1-CP1",
+     criticality: High, safety: "No", owner: Line 1 production supervisor, maintainer: In-house automation team, support: Supported, remote: None,
+     passwords: "Yes", logs: "Yes", backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: HMI-L1-01, name: hmi-line1-filler, type: HMI, function: "Filler operator panel", vendor: Siemens, model: TP1200 Comfort,
+     firmware: WinCC V17, ip: 10.10.1.20, protocols: "S7comm, HTTP", level: 1, zone: F1, location: "Line 1 filler",
+     criticality: Medium, safety: "No", owner: Line 1 production supervisor, maintainer: In-house automation team, support: Supported, remote: None,
+     passwords: "No", logs: N/A, backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: pcap2inventory, verified: 2026-12-03,
+     notes: "Panel still uses the factory admin password."}
+  - {id: HMI-L1-01, name: hmi-line1-labeler, type: HMI, function: "Labeler operator panel", vendor: Siemens, model: KTP700 Basic,
+     ip: 10.10.1.21, protocols: S7comm, level: 1, zone: F1, location: "Line 1 labeler",
+     criticality: Low, safety: "No", owner: Line 1 production supervisor, support: Supported, remote: None, passwords: "Yes", logs: N/A,
+     backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: pcap2inventory, verified: 2026-12-03,
+     notes: "Entered with the filler panel's ID by mistake; should be HMI-L1-02."}
+  - {id: LBL-L1-01, name: labeler-line1, type: Machine / robot controller, function: "Labeling machine controller (machine builder supplied)", vendor: Krones, model: Labeling machine controller,
+     ip: 10.10.1.30, protocols: Profinet, level: 1, zone: F1, location: "Line 1 labeler",
+     criticality: Medium, safety: "No", owner: Line 1 production supervisor, maintainer: Machine builder, support: Supported, remote: None,
+     passwords: Unknown, logs: "No", backup: Unknown, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: VFD-L1-01, name: vfd-conveyor-l1, type: Drive (VFD), function: "Line 1 bottle conveyor", vendor: Danfoss, model: VLT FC 302,
+     ip: 10.10.1.40, protocols: Profinet, level: 0, zone: F1, location: "Line 1 conveyor MCC",
+     criticality: Medium, safety: "No", owner: Line 1 production supervisor, maintainer: Electrical maintenance, support: Supported, remote: None,
+     passwords: N/A, logs: N/A, backup: Offline copy, backup_date: 2026-02-10, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: VIS-L1-01, name: vision-l1, type: Field instrument, function: "Fill level and cap inspection camera", vendor: Cognex, model: In-Sight 3800,
+     ip: 10.10.1.50, protocols: "Profinet, HTTP", level: 0, zone: F1, location: "Line 1 after capper",
+     criticality: Medium, safety: "No", owner: Quality manager, support: Supported, remote: None, passwords: "Yes", logs: N/A, backup: N/A,
+     vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: SW-L1-01, name: sw-line1, type: Network switch / router, function: "Line 1 machine network switch", vendor: Siemens, model: SCALANCE XC208,
+     firmware: "4.5", ip: 10.10.1.2, protocols: "SNMP, HTTPS", level: 1, zone: F1, location: "Line 1, main cabinet L1-CP1",
+     criticality: High, safety: "No", owner: Automation engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: Config export, verified: 2026-11-20}
+  - {id: PLC-L2-01, name: plc-line2, type: PLC, function: "Line 2 filler, capper and conveyors", vendor: Rockwell Automation, model: ControlLogix 5580,
+     firmware: "34.011", ip: 10.10.2.10, protocols: EtherNet/IP, level: 1, zone: F2, location: "Line 2, main cabinet L2-CP1",
+     criticality: High, safety: "No", owner: Line 2 production supervisor, maintainer: In-house automation team, support: Supported, remote: None,
+     passwords: N/A, logs: "Yes", backup: Offline copy, backup_date: 2026-11-20, vulns: 1, source: pcap2inventory, verified: 2026-12-03}
+  - {id: HMI-L2-01, name: hmi-line2, type: HMI, function: "Line 2 operator panel", vendor: Rockwell Automation, model: PanelView 5510,
+     ip: 10.10.2.20, protocols: EtherNet/IP, level: 1, zone: F2, location: "Line 2 filler",
+     criticality: Medium, safety: "No", owner: Line 2 production supervisor, support: Supported, remote: None, passwords: "Yes", logs: N/A,
+     backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: ROB-L2-01, name: palletizer-robot, type: Machine / robot controller, function: "Palletizer robot controller", vendor: FANUC, model: R-30iB Plus,
+     ip: 10.10.2.30, protocols: EtherNet/IP, level: 1, zone: F2, location: "Line 2 end of line, robot cell",
+     criticality: High, safety: "Yes", owner: Line 2 production supervisor, maintainer: Machine builder, support: Supported, remote: None,
+     passwords: "Yes", logs: "No", backup: Offline copy, backup_date: 2026-06-01, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: SAF-L2-01, name: safety-plc-robotcell, type: Machine / robot controller, function: "Robot cell safety PLC (doors, light curtains, e-stops)", vendor: Pilz, model: PSSuniversal 2,
+     ip: 10.10.2.31, protocols: SafetyNET p, level: 1, zone: F2, location: "Line 2 robot cell cabinet",
+     criticality: High, safety: "Yes", owner: Line 2 production supervisor, maintainer: Machine builder, support: Supported, remote: None,
+     passwords: "Yes", logs: N/A, backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: Walkdown, verified: 2026-12-03}
+  - {id: GW-L2-01, name: remote-service-gw, type: Gateway / modem, function: "Machine builder's remote service gateway", vendor: Generic, model: Industrial VPN router,
+     ip: 10.10.2.250, protocols: "HTTPS, OpenVPN", level: 1, zone: F2, location: "Line 2, main cabinet L2-CP1",
+     criticality: High, safety: "No", owner: Line 2 production supervisor, maintainer: Machine builder, support: Unknown, remote: Direct vendor access,
+     passwords: "No", logs: "No", backup: Unknown, source: Walkdown, verified: 2026-12-03,
+     notes: "Always connected; the vendor can reach the whole line 2 network."}
+  - {id: VFD-L2-01, name: vfd-conveyor-l2, type: Drive (VFD), function: "Line 2 bottle conveyor", vendor: Rockwell Automation, model: PowerFlex 755,
+     ip: 10.10.2.40, protocols: EtherNet/IP, level: 0, zone: F2, location: "Line 2 conveyor MCC",
+     criticality: Medium, safety: "No", owner: Line 2 production supervisor, maintainer: Electrical maintenance, support: Supported, remote: None,
+     passwords: N/A, logs: N/A, backup: None, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: BMS-UT-01, name: boiler-bms, type: SIS controller, function: "Boiler burner management system (flame safeguard and trips)", vendor: Honeywell, model: Burner management controller,
+     ip: 10.10.3.10, protocols: Modbus/TCP, level: 1, zone: F3, location: "Boiler house",
+     criticality: High, safety: "Yes", owner: Utilities supervisor, maintainer: Boiler vendor, support: Supported, remote: None,
+     passwords: "Yes", logs: "No", backup: Offline copy, backup_date: 2026-01-15, vulns: 0, source: Walkdown, verified: 2026-12-03,
+     notes: "Shares the utilities network with compressors and chillers."}
+  - {id: CMP-UT-01, name: compressor-ctrl, type: Machine / robot controller, function: "Air compressor sequencer", vendor: Atlas Copco, model: Compressor sequencer,
+     ip: 10.10.3.20, protocols: Modbus/TCP, level: 1, zone: F3, location: "Compressor room",
+     criticality: Medium, safety: "No", owner: Utilities supervisor, maintainer: Compressor vendor, support: Supported, remote: None,
+     passwords: Unknown, logs: N/A, backup: N/A, source: pcap2inventory, verified: 2026-12-03}
+  - {id: CHL-UT-01, name: chiller-ctrl, type: BMS controller, function: "Process water chillers", vendor: Carrier, model: Chiller plant controller,
+     ip: 10.10.3.30, protocols: "BACnet/IP, Modbus/TCP", level: 1, zone: F3, location: "Chiller yard",
+     criticality: Medium, safety: "No", owner: Utilities supervisor, support: Supported, remote: None, passwords: "Yes", logs: "No",
+     backup: Offline copy, backup_date: 2026-09-10, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: SCADA-01, name: scada-01, type: SCADA server, function: "Plant SCADA server", vendor: Dell, model: PowerEdge R550,
+     firmware: Windows Server 2016, ip: 10.10.4.10, protocols: "OPC UA, S7comm, EtherNet/IP, RDP", level: 2, zone: F4, location: "Server room, rack SR-1",
+     criticality: High, safety: "No", owner: Automation engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: EWS-01, name: ews-01, type: Engineering workstation, function: "Programs line 1 and line 2 PLCs", vendor: Dell, model: Precision 3660,
+     firmware: Windows 10 Enterprise LTSC 2021, ip: 10.10.4.30, protocols: "S7comm, EtherNet/IP, RDP", level: 2, zone: F4, location: "Automation office",
+     criticality: High, safety: "No", owner: Automation engineer, support: Supported, remote: None, passwords: "Yes", logs: "No",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: EWS-02, name: ews-legacy, type: Engineering workstation, function: "Old software for the labeler and compressors", vendor: Dell, model: OptiPlex 7010,
+     firmware: Windows 7 SP1, ip: 10.10.4.31, protocols: "RDP, SMB", level: 2, zone: F4, location: "Automation office",
+     criticality: Medium, safety: "No", owner: Automation engineer, support: End of support, remote: None, passwords: "Yes", logs: "No",
+     backup: Offline copy, backup_date: 2025-11-02, vulns: 3, source: pcap2inventory, verified: 2026-12-03,
+     notes: "Kept only for the labeler's old programming software."}
+  - {id: SW-F4-01, name: sw-supervisory, type: Network switch / router, function: "Supervisory core switch", vendor: Cisco, model: IE-5000,
+     firmware: "17.9", ip: 10.10.4.2, protocols: "SNMP, SSH", level: 2, zone: F4, location: "Server room, rack SR-1",
+     criticality: High, safety: "No", owner: Automation engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: Config export, verified: 2026-11-20}
+  - {id: FW-OT-01, name: fw-ot, type: Firewall, function: "Separates line, utilities, supervisory and site zones", vendor: Fortinet, model: FortiGate 60F rugged,
+     firmware: FortiOS 7.4, ip: 10.10.6.1, protocols: "HTTPS, SSH", level: 3, zone: F6, location: "Server room, rack SR-1",
+     criticality: High, safety: "No", owner: Plant engineering manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: Config export, verified: 2026-11-20}
+  - {id: AP-F5-01, name: wifi-ap-warehouse, type: Wireless access point, function: "Warehouse Wi-Fi for AGVs and scanners (WPA2-Enterprise)", vendor: Cisco, model: IW9167,
+     ip: 10.10.5.2, protocols: "CAPWAP, HTTPS", level: 2, zone: F5, location: "Warehouse ceiling",
+     criticality: Medium, safety: "No", owner: Automation engineer, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: Config export, verified: 2026-11-20}
+  - {id: AGV-FM-01, name: agv-fleet, type: MES / application server, function: "AGV fleet manager", vendor: Generic, model: AGV fleet server,
+     ip: 10.10.5.10, protocols: "HTTPS, MQTT", level: 3, zone: F5, location: "Server room, rack SR-2",
+     criticality: Medium, safety: "No", owner: Warehouse supervisor, maintainer: AGV vendor, support: Supported, remote: None, passwords: Unknown,
+     logs: "No", backup: Online only, backup_date: 2026-12-01, vulns: 0, source: pcap2inventory, verified: 2026-12-03,
+     notes: "Placed on the wireless network by the AGV vendor."}
+  - {id: MES-01, name: mes-01, type: MES / application server, function: "Production orders, batches and quality", vendor: Dell, model: PowerEdge R650,
+     firmware: Windows Server 2022, ip: 10.10.6.10, protocols: "HTTPS, MS-SQL, OPC UA", level: 3, zone: F6, location: "Server room, rack SR-2",
+     criticality: High, safety: "No", owner: Plant engineering manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: HIST-01, name: hist-01, type: Historian, function: "Line and utilities historian", vendor: Dell, model: PowerEdge R450,
+     firmware: Windows Server 2022, ip: 10.10.6.11, protocols: "OPC UA, MS-SQL", level: 3, zone: F6, location: "Server room, rack SR-2",
+     criticality: Medium, safety: "No", owner: Plant engineering manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: DC-OT-01, name: dc-ot, type: Infrastructure server, function: "OT directory, DNS and time", vendor: Dell, model: PowerEdge R350,
+     firmware: Windows Server 2022, ip: 10.10.6.5, protocols: "LDAP, DNS, NTP", level: 3, zone: F6, location: "Server room, rack SR-2",
+     criticality: High, safety: "No", owner: Plant engineering manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: pcap2inventory, verified: 2026-12-03}
+  - {id: SEC-01, name: patch-av, type: Security server, function: "Patch and antivirus server", vendor: Dell, model: PowerEdge R350,
+     firmware: Windows Server 2022, ip: 10.10.6.20, protocols: "HTTPS, SMB", level: 3, zone: F6, location: "Server room, rack SR-2",
+     criticality: Medium, safety: "No", owner: Plant engineering manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-03}
+  - {id: FW-DMZ-01, name: fw-dmz, type: Firewall, function: "Separates the DMZ from enterprise IT and site operations", vendor: Palo Alto Networks, model: PA-445,
+     firmware: PAN-OS 11.1, ip: 10.10.7.1, protocols: "HTTPS, SSH", level: 3.5, zone: F7, location: "Server room, rack SR-1",
+     criticality: High, safety: "No", owner: Plant engineering manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-11-20, vulns: 0, source: Config export, verified: 2026-11-20}
+  - {id: JH-01, name: jump-01, type: Jump host, function: "Remote access (MFA, session recording)", vendor: Dell, model: PowerEdge R350,
+     firmware: Windows Server 2022, ip: 10.10.7.10, protocols: "RDP, HTTPS", level: 3.5, zone: F7, location: "Server room, rack SR-1",
+     criticality: High, safety: "No", owner: Plant engineering manager, support: Supported, remote: Via jump host (MFA), passwords: "Yes", logs: "Yes",
+     backup: Offline copy, backup_date: 2026-12-01, vulns: 0, source: Config export, verified: 2026-12-03}
+  - {id: QA-LAB-01, name: qa-lab-pc, type: IT host, function: "Quality lab PC that reads MES results", vendor: HP, model: EliteDesk 800,
+     firmware: Windows 11, ip: 10.20.8.40, protocols: HTTPS, level: 4, zone: F8, location: "Quality lab",
+     criticality: Low, safety: "No", owner: Quality manager, support: Supported, remote: None, passwords: "Yes", logs: "Yes", backup: N/A,
+     source: pcap2inventory, verified: 2026-12-03}
+  - {id: UNK-01, name: "", type: Other, function: "Unknown device that sends Modbus writes to the compressor controller", vendor: Raspberry Pi Trading,
+     ip: 10.10.3.77, mac: "dc:a6:32:03:00:77", protocols: Modbus/TCP, source: pcap2inventory, verified: 2026-12-03,
+     notes: "Found by pcap2inventory. Nobody has claimed it. Do not unplug it alone: ask operations first."}
