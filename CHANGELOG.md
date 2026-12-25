@@ -11,5 +11,7 @@ First release.
 - Two fictional examples: a water treatment plant (34 assets) and a bottling factory (31 assets), as workbooks and CSV.
 - Offline viewer page `kit/ot-asset-register.html`: opens the workbook, a register CSV or pcap2inventory files; overview,
   zone diagram on the Purdue model, fix list, assets search, OTCC evidence; print to PDF; English and Arabic.
+- Printing: the report and every workbook sheet keep a white margin on each page (checked by tests/check_pdf_margins.py);
+  sheets print only their filled rows.
 - Tests: every formula recalculated in LibreOffice and compared with the Python checks; the page's checks compared with
   Python in jsdom; real-browser checks in headless Chromium.

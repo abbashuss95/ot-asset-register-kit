@@ -77,10 +77,14 @@ footer{max-width:1200px;margin:10px auto 30px;padding:0 18px;color:var(--muted);
   h1{font-size:17px}
   .filters input[type=search]{min-width:0;width:100%}
 }
+@page{margin:14mm 12mm}
 @media print{
   .top .actions,.sitebar .actions,.tabs,#empty,.filters,footer .btn{display:none!important}
   body{background:#fff;font-size:12px}
-  .top{background:#fff;color:var(--navy);border-bottom:2px solid var(--navy)}
+  .top{background:#fff;color:var(--navy);border-bottom:2px solid var(--navy);padding:0 0 8px}
+  .top .tag{color:var(--muted)}
+  .logo{border:1px solid var(--navy)}
+  main{padding:0}
   .tab{display:block!important;break-inside:auto}
   .tab+.tab{break-before:page}
   .tablewrap{max-height:none;overflow:visible;border:0}
