@@ -1,0 +1,25 @@
+Template and data license
+
+The workbook template, data and texts written for this project are licensed under
+the Creative Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+This covers:
+  - kit/ot-asset-register.xlsx, kit/ot-asset-register-template.csv
+  - data/register.yaml, data/asset-types.yaml, data/glossary.yaml
+  - the examples in examples/ (fictional sites)
+  - the documentation and pictures in docs/
+
+Attribution: "ot-asset-register-kit by Abbas Alhamed, CC BY 4.0".
+
+Also used, and licensed separately:
+  - data/upstream/otcc.yaml and data/upstream/otcc-arabic.yaml come from the
+    otcc-mapping and otcc-assessment-kit projects (CC BY 4.0). The OTCC control
+    titles there are short paraphrases, not the official NCA text.
+
+Not covered, and not claimed by this project:
+  - The Operational Technology Cybersecurity Controls (OTCC-1:2022), their
+    structure and control identifiers, published by the National Cybersecurity
+    Authority (NCA) of the Kingdom of Saudi Arabia. The official Arabic text is binding.
+  - Manufacturer and product names in the examples, which belong to their owners
+    and are used only to make the fictional examples look realistic.

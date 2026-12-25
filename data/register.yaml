@@ -1,0 +1,347 @@
+# The OT asset register: columns, drop-down lists, Purdue levels and checks.
+# Everything in this file was written for this project (CC BY 4.0).
+#
+# The workbook, the web page and the tests are all built from this file, so a
+# change here changes all of them. Run `python tools/build_kit.py` after editing.
+
+# ---------------------------------------------------------------- columns
+# key      : internal name (used by the web page and the CSV file)
+# en / ar  : column header
+# need     : required (counted in "missing data"), recommended, or optional
+# list     : name of a drop-down list below (empty = free text)
+# kind     : text, date or number
+# help_en / help_ar : shown when you click the header cell
+columns:
+  - {key: id, en: Asset ID, ar: رقم الأصل, need: required, kind: text, width: 13,
+     help_en: "A unique ID you give each asset, for example PLC-001. Never reuse it.",
+     help_ar: "رقم فريد تعطيه لكل أصل، مثل PLC-001. لا تكرره أبداً."}
+  - {key: name, en: Name / hostname, ar: الاسم, need: required, kind: text, width: 20,
+     help_en: "The name people and the network use for it.",
+     help_ar: "الاسم الذي يستخدمه الفريق أو الشبكة للجهاز."}
+  - {key: type, en: Asset type, ar: نوع الأصل, need: required, list: types, kind: text, width: 22,
+     help_en: "Pick from the list. See the Asset types sheet for what each one means.",
+     help_ar: "اختر من القائمة، وورقة Asset types تشرح كل نوع."}
+  - {key: status, en: Lifecycle status, ar: حالة الأصل, need: optional, list: lifecycle, kind: text, width: 15,
+     help_en: "Leave empty for in service. Decommissioned assets are kept but not checked.",
+     help_ar: "اتركها فارغة إذا كان الأصل في الخدمة. الأصول المُخرجة من الخدمة تبقى في السجل ولا تُفحص."}
+  - {key: function, en: Function in the process, ar: وظيفته في العملية, need: recommended, kind: text, width: 28,
+     help_en: "What it does, in plain words: for example 'Controls the high-lift pumps'.",
+     help_ar: "ماذا يعمل بكلمات بسيطة، مثل: يتحكم في مضخات الرفع."}
+  - {key: vendor, en: Manufacturer, ar: الشركة المصنعة, need: recommended, kind: text, width: 15,
+     help_en: "Needed to match vendor security advisories and vulnerabilities.",
+     help_ar: "تحتاجه لمطابقة تنبيهات المصنع والثغرات."}
+  - {key: model, en: Model, ar: الموديل, need: recommended, kind: text, width: 18,
+     help_en: "Exact model or part number.",
+     help_ar: "الموديل أو رقم القطعة بالضبط."}
+  - {key: firmware, en: Firmware / OS version, ar: إصدار النظام أو البرنامج الثابت, need: recommended, kind: text, width: 16,
+     help_en: "Firmware for controllers, operating system for computers.",
+     help_ar: "إصدار البرنامج الثابت للمتحكمات، ونظام التشغيل لأجهزة الكمبيوتر."}
+  - {key: ip, en: IP address, ar: عنوان IP, need: optional, kind: text, width: 14,
+     help_en: "Leave empty for serial or non-networked devices.",
+     help_ar: "اتركه فارغاً للأجهزة التسلسلية (Serial) أو غير المتصلة بالشبكة."}
+  - {key: mac, en: MAC address, ar: عنوان MAC, need: optional, kind: text, width: 17,
+     help_en: "Helps you find the device on the switch.",
+     help_ar: "يساعدك تلقى الجهاز على المبدّل (Switch)."}
+  - {key: protocols, en: Protocols / services, ar: البروتوكولات والخدمات, need: optional, kind: text, width: 20,
+     help_en: "For example Modbus/TCP, S7comm, OPC UA, RDP.",
+     help_ar: "مثل Modbus/TCP و S7comm و OPC UA و RDP."}
+  - {key: level, en: Purdue level, ar: مستوى Purdue, need: required, list: levels, kind: number, width: 9,
+     help_en: "0 process, 1 control, 2 supervisory, 3 site operations, 3.5 DMZ, 4 IT, 5 internet or cloud. See the Purdue model sheet.",
+     help_ar: "0 العملية، 1 التحكم، 2 الإشراف، 3 عمليات الموقع، 3.5 المنطقة المعزولة DMZ، 4 تقنية المعلومات، 5 الإنترنت أو السحابة."}
+  - {key: zone, en: Zone, ar: المنطقة (Zone), need: required, list: zones, kind: text, width: 9,
+     help_en: "Zone ID from the Zones sheet.",
+     help_ar: "رقم المنطقة من ورقة Zones."}
+  - {key: location, en: Location, ar: الموقع, need: recommended, kind: text, width: 18,
+     help_en: "Building, room and cabinet. Helps the walkdown.",
+     help_ar: "المبنى والغرفة والخزانة، ويساعدك في الجولة الميدانية."}
+  - {key: criticality, en: Criticality, ar: درجة الحساسية, need: required, list: criticality, kind: text, width: 11,
+     help_en: "High, Medium or Low. See the Start sheet for what each one means.",
+     help_ar: "عالية أو متوسطة أو منخفضة، والشرح في ورقة Start."}
+  - {key: safety, en: Safety-related, ar: مرتبط بالسلامة, need: recommended, list: yesno, kind: text, width: 10,
+     help_en: "Yes if a failure could hurt people or the environment.",
+     help_ar: "نعم إذا كان تعطّله ممكن يضر الأشخاص أو البيئة."}
+  - {key: owner, en: Owner, ar: المالك, need: required, kind: text, width: 18,
+     help_en: "The role responsible for the asset, for example 'Operations supervisor'. Use roles, not personal names, if the file is shared.",
+     help_ar: "الدور المسؤول عن الأصل، مثل: مشرف التشغيل. استخدم المسميات الوظيفية بدل الأسماء إذا كان الملف مشتركاً."}
+  - {key: maintainer, en: Maintainer / vendor, ar: جهة الصيانة, need: optional, kind: text, width: 16,
+     help_en: "Who maintains it: in-house team or vendor.",
+     help_ar: "من يصونه: الفريق الداخلي أو المورّد."}
+  - {key: support, en: Support status, ar: حالة الدعم, need: recommended, list: support, kind: text, width: 14,
+     help_en: "Is the hardware and software still supported by the vendor (patches available)?",
+     help_ar: "هل ما زال المورّد يدعم الجهاز وبرامجه وتتوفر تحديثات له؟"}
+  - {key: remote, en: Remote access, ar: الوصول عن بعد, need: recommended, list: remote, kind: text, width: 18,
+     help_en: "How someone can reach it from outside the site.",
+     help_ar: "كيف ممكن أحد يوصل له من خارج الموقع."}
+  - {key: passwords, en: Default passwords changed, ar: تغيير كلمات المرور الافتراضية, need: recommended, list: yesnona, kind: text, width: 12,
+     help_en: "Have factory passwords been changed or disabled?",
+     help_ar: "هل تم تغيير كلمات مرور المصنع أو تعطيلها؟"}
+  - {key: logs, en: Logs collected, ar: جمع السجلات, need: recommended, list: yesnona, kind: text, width: 10,
+     help_en: "Are its event logs sent to a central place or OT monitoring?",
+     help_ar: "هل تُرسل سجلات أحداثه لمكان مركزي أو لنظام مراقبة OT؟"}
+  - {key: backup, en: Backup, ar: النسخ الاحتياطي, need: recommended, list: backup, kind: text, width: 14,
+     help_en: "Program, configuration or system backup. OTCC asks for central and offline copies.",
+     help_ar: "نسخة البرنامج أو الإعدادات أو النظام، وOTCC تطلب نسخة مركزية وغير متصلة (Offline)."}
+  - {key: backup_date, en: Last backup date, ar: تاريخ آخر نسخة, need: optional, kind: date, width: 12,
+     help_en: "Date of the newest backup you have checked.",
+     help_ar: "تاريخ أحدث نسخة احتياطية تأكدت منها."}
+  - {key: vulns, en: Open critical/high vulnerabilities, ar: ثغرات حرجة أو عالية مفتوحة, need: optional, kind: number, width: 12,
+     help_en: "Number of known critical or high vulnerabilities not yet fixed or mitigated.",
+     help_ar: "عدد الثغرات الحرجة أو العالية المعروفة التي لم تُعالج أو تُخفف بعد."}
+  - {key: source, en: Data source, ar: مصدر البيانات, need: recommended, list: source, kind: text, width: 16,
+     help_en: "Where this row came from: walkdown, passive monitoring, pcap2inventory, documents...",
+     help_ar: "من أين جاءت بيانات الصف: جولة ميدانية، مراقبة سلبية، pcap2inventory، وثائق..."}
+  - {key: verified, en: Last verified, ar: تاريخ آخر تحقق, need: required, kind: date, width: 12,
+     help_en: "When someone last checked this row against the real asset.",
+     help_ar: "متى آخر مرة أحد طابق هذا الصف مع الجهاز الحقيقي."}
+  - {key: notes, en: Notes, ar: ملاحظات, need: optional, kind: text, width: 30,
+     help_en: "Anything else: exception reference, change request, spare location...",
+     help_ar: "أي شيء آخر: رقم الاستثناء، طلب التغيير، مكان قطعة الغيار..."}
+
+# ---------------------------------------------------------------- lists
+# value: what goes in the cell; ar: Arabic meaning shown next to it
+lists:
+  lifecycle:
+    - {value: In service, ar: في الخدمة}
+    - {value: Spare, ar: قطعة غيار}
+    - {value: Temporary, ar: مؤقت (مثل لابتوب المورّد)}
+    - {value: Decommissioned, ar: خارج الخدمة}
+  criticality:
+    - {value: High, ar: عالية, en_desc: "Failure or misuse could hurt people or the environment, or stop production or an essential service.",
+       ar_desc: "تعطّله أو العبث فيه ممكن يضر الأشخاص أو البيئة أو يوقف الإنتاج أو خدمة أساسية."}
+    - {value: Medium, ar: متوسطة, en_desc: "Failure slows production or removes visibility, but there is a workaround.",
+       ar_desc: "تعطّله يبطئ الإنتاج أو يفقدك الرؤية، لكن فيه بديل مؤقت."}
+    - {value: Low, ar: منخفضة, en_desc: "Failure has little effect on the process.",
+       ar_desc: "تعطّله تأثيره بسيط على العملية."}
+  yesno:
+    - {value: "Yes", ar: نعم}
+    - {value: "No", ar: لا}
+  yesnona:
+    - {value: "Yes", ar: نعم}
+    - {value: "No", ar: لا}
+    - {value: Unknown, ar: غير معروف}
+    - {value: N/A, ar: لا ينطبق}
+  support:
+    - {value: Supported, ar: مدعوم}
+    - {value: End of support, ar: انتهى الدعم}
+    - {value: Unknown, ar: غير معروف}
+  remote:
+    - {value: None, ar: لا يوجد}
+    - {value: Via jump host (MFA), ar: عبر خادم العبور بتحقق متعدد العوامل}
+    - {value: Direct vendor access, ar: وصول مباشر للمورّد}
+    - {value: Unknown, ar: غير معروف}
+  backup:
+    - {value: Offline copy, ar: نسخة غير متصلة (Offline)}
+    - {value: Online only, ar: نسخة متصلة فقط}
+    - {value: None, ar: لا توجد نسخة}
+    - {value: Unknown, ar: غير معروف}
+    - {value: N/A, ar: لا ينطبق}
+  source:
+    - {value: Walkdown, ar: جولة ميدانية}
+    - {value: Passive monitoring, ar: مراقبة سلبية للشبكة (مثل Dragos أو Nozomi)}
+    - {value: pcap2inventory, ar: أداة pcap2inventory}
+    - {value: Config export, ar: تصدير من إعدادات النظام}
+    - {value: Vendor documents, ar: وثائق المورّد}
+    - {value: Drawings, ar: المخططات الهندسية}
+    - {value: Other, ar: أخرى}
+  conduit_path:
+    - {value: Firewall, ar: جدار حماية}
+    - {value: DMZ, ar: عبر منطقة DMZ}
+    - {value: Jump host, ar: عبر خادم العبور}
+    - {value: Data diode, ar: صمام بيانات أحادي الاتجاه (Data diode)}
+    - {value: None, ar: بدون (اتصال مباشر)}
+    - {value: Unknown, ar: غير معروف}
+
+# Data sources that count as "collected automatically" for OTCC 2-1-1-2
+automatic_sources: [Passive monitoring, pcap2inventory, Config export]
+
+# ---------------------------------------------------------------- Purdue
+levels:
+  - {level: 0, en: Physical process, ar: العملية الفيزيائية,
+     desc_en: "Sensors, actuators, drives: the equipment that touches the process.",
+     desc_ar: "الحساسات والمشغلات ومحولات التردد: المعدات التي تلمس العملية نفسها."}
+  - {level: 1, en: Basic control, ar: التحكم الأساسي,
+     desc_en: "PLCs, RTUs, DCS and SIS controllers, remote I/O.",
+     desc_ar: "المتحكمات PLC و RTU و DCS و SIS ووحدات الإدخال والإخراج."}
+  - {level: 2, en: Supervisory control, ar: التحكم الإشرافي,
+     desc_en: "HMIs, SCADA servers, engineering workstations.",
+     desc_ar: "شاشات التشغيل وخوادم SCADA ومحطات الهندسة."}
+  - {level: 3, en: Site operations, ar: عمليات الموقع,
+     desc_en: "Historians, MES, OT directory, patch and antivirus servers.",
+     desc_ar: "خوادم البيانات التاريخية و MES والدليل وخوادم التحديثات ومضاد الفيروسات."}
+  - {level: 3.5, en: IT/OT DMZ, ar: المنطقة المعزولة بين IT و OT (DMZ),
+     desc_en: "The buffer between IT and OT: jump hosts, mirrored historians, file transfer. Nothing passes straight through.",
+     desc_ar: "المنطقة العازلة بين IT و OT: خوادم العبور ونسخ Historian ونقل الملفات. لا شيء يعبر مباشرة."}
+  - {level: 4, en: Enterprise IT, ar: شبكة الأعمال (IT),
+     desc_en: "Business network: email, ERP, office computers.",
+     desc_ar: "شبكة الأعمال: البريد و ERP وأجهزة المكاتب."}
+  - {level: 5, en: Internet and cloud, ar: الإنترنت والسحابة,
+     desc_en: "Anything outside the organization, including vendor clouds.",
+     desc_ar: "أي شيء خارج الجهة، بما فيها سحابات المورّدين."}
+
+# ---------------------------------------------------------------- checks
+# Each check runs on every asset row that is not "Decommissioned".
+# The same rules are written as Excel formulas (tools/build_kit.py), in Python
+# (tools/checks.py) and in the web page; the tests make sure all three agree.
+checks:
+  - {code: D1, otcc: [2-1-1-1], en: Missing basic data, ar: بيانات أساسية ناقصة,
+     rule_en: "Asset ID, name, type, Purdue level or zone is empty.",
+     rule_ar: "رقم الأصل أو الاسم أو النوع أو مستوى Purdue أو المنطقة فارغ.",
+     fix_en: "Fill in the missing fields. A register row you cannot place is not yet useful.",
+     fix_ar: "عبّئ الحقول الناقصة، لأن الصف الذي لا تعرف مكانه لا يفيد بعد."}
+  - {code: D2, otcc: [2-1-1-1], en: Duplicate asset ID, ar: رقم أصل مكرر,
+     rule_en: "The same Asset ID is used on more than one row.",
+     rule_ar: "رقم الأصل نفسه مستخدم في أكثر من صف.",
+     fix_en: "Give each asset its own ID.",
+     fix_ar: "أعطِ كل أصل رقماً خاصاً به."}
+  - {code: D3, otcc: [2-1-1-1], en: Duplicate IP address, ar: عنوان IP مكرر,
+     rule_en: "The same IP address is on more than one row.",
+     rule_ar: "عنوان IP نفسه موجود في أكثر من صف.",
+     fix_en: "Check whether it is one device listed twice, an address conflict, or a NAT address.",
+     fix_ar: "تأكد هل هو جهاز مسجل مرتين، أو تعارض عناوين، أو عنوان NAT."}
+  - {code: O1, otcc: [2-1-1-4], en: No owner, ar: بدون مالك,
+     rule_en: "Owner is empty.",
+     rule_ar: "خانة المالك فارغة.",
+     fix_en: "Agree an owner with operations. Write 'owner unassigned' in Notes and escalate rather than leaving it.",
+     fix_ar: "اتفق مع التشغيل على مالك، وإذا تعذر اكتب في الملاحظات أنه بدون مالك وصعّد الموضوع."}
+  - {code: C1, otcc: [2-1-1-5], en: No criticality, ar: بدون درجة حساسية,
+     rule_en: "Criticality is empty.",
+     rule_ar: "خانة درجة الحساسية فارغة.",
+     fix_en: "Rate it High, Medium or Low with the owner, and get the rating approved.",
+     fix_ar: "حدد الحساسية مع المالك (عالية أو متوسطة أو منخفضة) واعتمدها."}
+  - {code: V1, otcc: [2-1-1-1], en: Not verified recently, ar: لم يُتحقق منه مؤخراً,
+     rule_en: "Last verified is empty or older than the review period on the Start sheet.",
+     rule_ar: "تاريخ آخر تحقق فارغ أو أقدم من فترة المراجعة في ورقة Start.",
+     fix_en: "Check the row against the real device (walkdown, monitoring tool or config export) and update the date.",
+     fix_ar: "طابق الصف مع الجهاز الحقيقي (جولة ميدانية أو أداة المراقبة أو تصدير الإعدادات) وحدّث التاريخ."}
+  - {code: S1, otcc: [2-3-1-3, 1-3-1-6], en: Vendor support has ended, ar: انتهى دعم المورّد,
+     rule_en: "Support status is End of support.",
+     rule_ar: "حالة الدعم: انتهى الدعم.",
+     fix_en: "Plan an upgrade. Until then, record an approved exception with compensating controls.",
+     fix_ar: "خطط للترقية، وإلى ذلك الحين وثّق استثناءً معتمداً مع ضوابط بديلة."}
+  - {code: P1, otcc: [2-2-1-3], en: Default passwords not changed, ar: كلمات المرور الافتراضية لم تتغير,
+     rule_en: "Default passwords changed is No.",
+     rule_ar: "تغيير كلمات المرور الافتراضية: لا.",
+     fix_en: "Change or disable default accounts, and store the new passwords in a password vault.",
+     fix_ar: "غيّر الحسابات الافتراضية أو عطّلها، واحفظ كلمات المرور الجديدة في خزنة كلمات مرور."}
+  - {code: R1, otcc: [2-2-1-7, 2-4-1-10], en: Direct remote access, ar: وصول مباشر عن بعد,
+     rule_en: "Remote access is Direct vendor access (not through a jump host with MFA).",
+     rule_ar: "الوصول عن بعد: وصول مباشر للمورّد، وليس عبر خادم العبور بتحقق متعدد العوامل.",
+     fix_en: "Route remote access through the DMZ jump host with MFA and session recording, and turn it on only when needed.",
+     fix_ar: "مرّر الوصول عن بعد عبر خادم العبور في DMZ مع تحقق متعدد العوامل وتسجيل الجلسات، وشغّله وقت الحاجة فقط."}
+  - {code: B1, otcc: [2-8-1-1, 2-8-1-2], en: No offline backup, ar: لا توجد نسخة احتياطية غير متصلة,
+     rule_en: "The asset type holds a program or configuration and Backup is None, Unknown, Online only or empty.",
+     rule_ar: "نوع الأصل فيه برنامج أو إعدادات، والنسخ الاحتياطي: لا يوجد أو غير معروف أو متصل فقط أو فارغ.",
+     fix_en: "Take a backup of the program, configuration and project files, and keep a copy offline.",
+     fix_ar: "خذ نسخة من البرنامج والإعدادات والملفات الهندسية، واحفظ نسخة منها غير متصلة."}
+  - {code: B2, otcc: [2-8-1-3], en: Backup is old, ar: النسخة الاحتياطية قديمة,
+     rule_en: "There is an offline copy, but Last backup date is empty or older than the backup period on the Start sheet.",
+     rule_ar: "توجد نسخة غير متصلة، لكن تاريخ آخر نسخة فارغ أو أقدم من فترة النسخ في ورقة Start.",
+     fix_en: "Take a fresh backup, and after every approved change to the program or configuration.",
+     fix_ar: "خذ نسخة جديدة، وبعد كل تغيير معتمد على البرنامج أو الإعدادات."}
+  - {code: L1, otcc: [2-11-1-1], en: Logs not collected, ar: السجلات لا تُجمع,
+     rule_en: "Logs collected is No.",
+     rule_ar: "جمع السجلات: لا.",
+     fix_en: "Turn on event logging and send it to your log collector or OT monitoring.",
+     fix_ar: "فعّل تسجيل الأحداث وأرسلها لجامع السجلات أو نظام مراقبة OT."}
+  - {code: U1, otcc: [2-9-1-2], en: Open critical/high vulnerabilities, ar: ثغرات حرجة أو عالية مفتوحة,
+     rule_en: "Open critical/high vulnerabilities is more than 0.",
+     rule_ar: "عدد الثغرات الحرجة أو العالية المفتوحة أكبر من صفر.",
+     fix_en: "Patch per vendor guidance after testing, or mitigate (block the port, segment) and record it.",
+     fix_ar: "طبّق تحديث المورّد بعد اختباره، أو خفف الخطر (أغلق المنفذ أو اعزل الجهاز) ووثّق ذلك."}
+  - {code: Z1, otcc: [2-4-1-2], en: Level does not match zone, ar: المستوى لا يطابق المنطقة,
+     rule_en: "The asset's Purdue level is outside the levels of its zone (firewalls are not checked).",
+     rule_ar: "مستوى Purdue للأصل خارج مستويات منطقته (لا يُطبق على جدران الحماية).",
+     fix_en: "Either the level or the zone is wrong, or the device sits in the wrong network. Find out which.",
+     fix_ar: "إما المستوى خطأ أو المنطقة خطأ أو الجهاز موصول في شبكة غير صحيحة. تأكد أيها."}
+  - {code: Z2, otcc: [2-4-1-3], en: Safety system outside a safety zone, ar: نظام سلامة خارج منطقة السلامة,
+     rule_en: "A SIS controller is in a zone not marked as a SIS zone.",
+     rule_ar: "متحكم SIS موجود في منطقة غير مصنفة كمنطقة سلامة.",
+     fix_en: "Put safety systems in their own zone, separated from the basic control network.",
+     fix_ar: "ضع أنظمة السلامة في منطقة خاصة بها، معزولة عن شبكة التحكم الأساسية."}
+  - {code: Z3, otcc: [2-4-1-1], en: Zone not defined, ar: المنطقة غير معرّفة,
+     rule_en: "The zone is not listed on the Zones sheet.",
+     rule_ar: "المنطقة غير موجودة في ورقة Zones.",
+     fix_en: "Add the zone to the Zones sheet, or correct the zone ID.",
+     fix_ar: "أضف المنطقة إلى ورقة Zones أو صحّح رقمها."}
+
+# Checks on the Conduits sheet (connections between zones)
+conduit_checks:
+  - {code: K1, otcc: [2-4-1-2], en: Skips Purdue levels, ar: يتخطى مستويات Purdue,
+     rule_en: "The zones are more than one level apart and the path is None, Unknown or empty.",
+     rule_ar: "المنطقتان بينهما أكثر من مستوى واحد، والمسار: بدون أو غير معروف أو فارغ.",
+     fix_en: "Route the traffic through a firewall, the DMZ or a jump host, or remove the connection.",
+     fix_ar: "مرّر الحركة عبر جدار حماية أو DMZ أو خادم عبور، أو ألغِ الاتصال."}
+  - {code: K2, otcc: [2-2-1-7, 2-4-1-10], en: Remote access without jump host, ar: وصول عن بعد بدون خادم عبور,
+     rule_en: "Remote access on the conduit is Direct vendor access.",
+     rule_ar: "الوصول عن بعد عبر هذا الاتصال: وصول مباشر للمورّد.",
+     fix_en: "Use the DMZ jump host with MFA and session recording.",
+     fix_ar: "استخدم خادم العبور في DMZ مع تحقق متعدد العوامل وتسجيل الجلسات."}
+  - {code: K3, otcc: [2-4-1-6], en: No documented purpose, ar: بدون غرض موثق,
+     rule_en: "Purpose is empty.",
+     rule_ar: "خانة الغرض فارغة.",
+     fix_en: "Write down why the connection exists and who approved it. Remove it if nobody needs it.",
+     fix_ar: "اكتب سبب وجود الاتصال ومن اعتمده، وألغِه إذا ما أحد يحتاجه."}
+  - {code: K4, otcc: [2-4-1-1, 2-4-1-7], en: OT reaches the internet, ar: OT يتصل بالإنترنت,
+     rule_en: "One side is level 5 (internet or cloud) and the other is level 3 or lower.",
+     rule_ar: "أحد الطرفين مستوى 5 (الإنترنت أو السحابة) والآخر مستوى 3 أو أقل.",
+     fix_en: "Remove direct internet paths from OT. Send updates and vendor access through the DMZ.",
+     fix_ar: "ألغِ مسارات الإنترنت المباشرة من OT، ومرّر التحديثات ووصول المورّد عبر DMZ."}
+
+# ---------------------------------------------------------------- OTCC sheet
+# Controls the register gives evidence for. "measure" names an indicator that
+# the workbook calculates (see tools/build_kit.py); empty = text only.
+otcc_links:
+  - {id: 2-1-1-1, measure: verified_pct,
+     how_en: "The register is the electronic inventory. The Last verified column and the review period show the periodic review.",
+     how_ar: "السجل نفسه هو قائمة الأصول الإلكترونية، وعمود تاريخ آخر تحقق وفترة المراجعة يثبتان المراجعة الدورية."}
+  - {id: 2-1-1-2, measure: automatic_pct,
+     how_en: "The Data source column shows which rows came from automatic collection (passive monitoring, pcap2inventory, config export).",
+     how_ar: "عمود مصدر البيانات يوضح الصفوف التي جُمعت آلياً (مراقبة سلبية أو pcap2inventory أو تصدير الإعدادات)."}
+  - {id: 2-1-1-3, measure: "",
+     how_en: "Keep this file in a location with restricted access and backups. The register describes how to attack the plant.",
+     how_ar: "احفظ الملف في مكان صلاحياته محدودة وله نسخ احتياطية، لأن السجل يشرح كيف ممكن أحد يهاجم المنشأة."}
+  - {id: 2-1-1-4, measure: owner_pct,
+     how_en: "Every row has an Owner. Check O1 lists the assets without one.",
+     how_ar: "لكل صف مالك، والفحص O1 يعرض الأصول التي بدون مالك."}
+  - {id: 2-1-1-5, measure: criticality_pct,
+     how_en: "Every row has a Criticality, using the definitions on the Start sheet. Keep the approval in the Change log.",
+     how_ar: "لكل صف درجة حساسية حسب التعريفات في ورقة Start، ووثّق الاعتماد في سجل التغييرات."}
+  - {id: 1-5-3-5, measure: "",
+     how_en: "Record every change to the register in the Change log, with the change request number. Monitoring tools can detect changes automatically.",
+     how_ar: "سجّل كل تغيير على السجل في ورقة سجل التغييرات مع رقم طلب التغيير، وأدوات المراقبة تكتشف التغييرات آلياً."}
+  - {id: 2-2-1-3, measure: count_P1,
+     how_en: "The Default passwords changed column and check P1.",
+     how_ar: "عمود تغيير كلمات المرور الافتراضية والفحص P1."}
+  - {id: 2-2-1-7, measure: count_R1_K2,
+     how_en: "The Remote access column on assets and conduits, with checks R1 and K2.",
+     how_ar: "عمود الوصول عن بعد في الأصول والاتصالات، مع الفحصين R1 و K2."}
+  - {id: 2-3-1-3, measure: count_S1,
+     how_en: "Support status and Firmware / OS version show what can still be patched. Check S1 lists unsupported assets.",
+     how_ar: "حالة الدعم والإصدار يوضحان ما يمكن تحديثه، والفحص S1 يعرض الأصول غير المدعومة."}
+  - {id: 2-4-1-1, measure: count_Z3_K4,
+     how_en: "Zones, Purdue levels and Conduits document how OT is separated from other networks.",
+     how_ar: "المناطق ومستويات Purdue والاتصالات توثّق كيف تُفصل OT عن الشبكات الأخرى."}
+  - {id: 2-4-1-2, measure: count_Z1_K1,
+     how_en: "Checks Z1 (asset in the wrong zone) and K1 (conduit that skips levels).",
+     how_ar: "الفحص Z1 (أصل في منطقة غير صحيحة) والفحص K1 (اتصال يتخطى المستويات)."}
+  - {id: 2-4-1-3, measure: count_Z2,
+     how_en: "SIS controllers must be in a zone marked as a SIS zone (check Z2).",
+     how_ar: "متحكمات السلامة يجب أن تكون في منطقة مصنفة كمنطقة سلامة (الفحص Z2)."}
+  - {id: 2-4-1-6, measure: count_K3,
+     how_en: "Every conduit lists its protocols and a documented purpose (check K3).",
+     how_ar: "كل اتصال مذكور معه البروتوكولات وغرض موثق (الفحص K3)."}
+  - {id: 2-8-1-1, measure: count_B1,
+     how_en: "The Backup column shows which assets have an offline copy (check B1).",
+     how_ar: "عمود النسخ الاحتياطي يوضح أي الأصول لها نسخة غير متصلة (الفحص B1)."}
+  - {id: 2-8-1-3, measure: count_B2,
+     how_en: "Last backup date against the backup period on the Start sheet (check B2).",
+     how_ar: "تاريخ آخر نسخة مقارنة بفترة النسخ في ورقة Start (الفحص B2)."}
+  - {id: 2-9-1-2, measure: count_U1,
+     how_en: "Open critical/high vulnerabilities per asset (check U1). Use the model and firmware to match advisories.",
+     how_ar: "عدد الثغرات الحرجة أو العالية المفتوحة لكل أصل (الفحص U1)، واستخدم الموديل والإصدار لمطابقة التنبيهات."}
+  - {id: 2-11-1-1, measure: count_L1,
+     how_en: "The Logs collected column (check L1).",
+     how_ar: "عمود جمع السجلات (الفحص L1)."}
+  - {id: 2-6-1-3, measure: "",
+     how_en: "Mark retired assets as Decommissioned instead of deleting them, and note in Notes when the data was wiped.",
+     how_ar: "غيّر حالة الأصل إلى خارج الخدمة بدل حذفه، واكتب في الملاحظات متى مُسحت بياناته."}
