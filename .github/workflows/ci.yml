@@ -50,3 +50,10 @@ jobs:
         run: python tests/check_with_libreoffice.py
       - name: Printed pages keep a white margin (report PDF and workbooks)
         run: python tests/check_pdf_margins.py
+      - name: Keep pictures of pages that failed the margin check
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-check-failures
+          path: pdf-check-failures/
+          if-no-files-found: ignore
