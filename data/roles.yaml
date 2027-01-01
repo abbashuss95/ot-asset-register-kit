@@ -1,0 +1,83 @@
+# Asset roles offered in the "Asset Role / Type" drop-down.
+# holds_program: holds a program or configuration that must be backed up (check B1)
+# sis: a safety controller (check Z2); boundary: sits between zones, so check Z1 skips it
+# p2i: pcap2inventory "suggested_role" values that map to this role
+roles:
+- id: PLC
+  holds_program: true
+  p2i:
+  - Controller (PLC / RTU / IED)
+- id: RTU
+  holds_program: true
+- id: HMI
+  holds_program: true
+  p2i:
+  - HMI / SCADA server
+- id: SCADA Server
+  holds_program: true
+- id: Historian
+  holds_program: true
+  p2i:
+  - Historian / database server
+- id: Engineering Workstation
+  holds_program: true
+  p2i:
+  - Engineering workstation
+- id: OPC Server
+  holds_program: true
+  p2i:
+  - OPC UA / data server
+- id: Safety Controller (SIS)
+  holds_program: true
+  sis: true
+- id: DCS Controller
+  holds_program: true
+- id: IED / Protection Relay
+  holds_program: true
+- id: VFD / Drive
+  holds_program: true
+- id: Network Switch
+  holds_program: true
+  p2i:
+  - Network device
+- id: Router
+  holds_program: true
+  boundary: true
+  p2i:
+  - Router / gateway
+- id: Firewall
+  holds_program: true
+  boundary: true
+- id: Wireless AP
+- id: Serial/Protocol Gateway
+  holds_program: true
+- id: Domain Controller
+  holds_program: true
+- id: Jump Host
+  holds_program: true
+- id: IDS Sensor
+  holds_program: true
+- id: Server (Other)
+  holds_program: true
+  p2i:
+  - Infrastructure server (DNS / NTP / directory)
+- id: Turbine / Machinery Control
+  holds_program: true
+- id: Remote I/O
+  p2i:
+  - Field device / remote I/O
+- id: Remote Access Gateway
+  holds_program: true
+- id: Time Server
+- id: Building Automation
+  p2i:
+  - Building automation controller
+  - Building automation workstation
+- id: CCTV / Camera
+- id: Field Instrument
+- id: Other
+  p2i:
+  - IT host
+  - Unrecognised industrial client
+  - External / internet host
+  - Unknown

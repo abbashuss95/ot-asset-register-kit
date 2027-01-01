@@ -10,66 +10,70 @@
   var CONDUIT_CHECKS = K.conduit_checks.map(function (c) { return c.code; });
   var LABEL = {};
   K.checks.concat(K.conduit_checks).forEach(function (c) { LABEL[c.code] = c; });
-  var TYPES = {};
-  K.types.forEach(function (t) { TYPES[t.id.toLowerCase()] = t; });
+  var ROLES = {};
+  K.roles.forEach(function (r) { ROLES[r.id.toLowerCase()] = r; });
+  var LEVEL_OF = {};
+  K.levels.forEach(function (l) { LEVEL_OF[l.value.toLowerCase()] = l.level; });
+  var HIGH_FIELDS = K.columns.filter(function (c) { return c.priority === 'High'; }).map(function (c) { return c.key; });
+  var CRIT_AR = { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' };
 
   var T = {
     en: {
       title: 'OT asset register viewer', tagline: 'Open your register and see what to fix. Nothing leaves your computer.',
       open: 'Open register', exWater: 'Example: water plant', exFactory: 'Example: factory',
       emptyTitle: 'What this page does',
-      emptyText: "Open the Excel register from this kit (filled in), a register CSV, or pcap2inventory's assets.csv. The page checks every asset, draws your zones on the Purdue model, and shows which OTCC controls the register supports.",
+      emptyText: "Open the OT Asset Inventory workbook from this kit (filled in), an inventory CSV, or pcap2inventory's assets.csv. The page checks every asset, draws your zones on the Purdue model, and shows which OTCC controls the inventory supports.",
       step1: "Click Open register and pick your .xlsx or .csv file. You can pick pcap2inventory's assets.csv, zones.csv and conduits.csv together.",
       step2: 'Read the overview, then the fix list: the most critical assets come first.',
-      step3: 'Print or save as PDF for your team, or download the assets as a CSV to paste into the Excel template.',
+      step3: 'Print or save as PDF for your team, or download the assets as a CSV to paste into the Asset Inventory sheet.',
       privacy: 'The file is read inside your browser. Nothing is uploaded or saved.',
       csv: 'Download assets CSV', print: 'Print or save as PDF',
       tOverview: 'Overview', tDiagram: 'Zone diagram', tFix: 'Fix list', tAssets: 'Assets', tOtcc: 'OTCC evidence',
       footer: 'ot-asset-register-kit',
       unofficial: 'Unofficial. Not affiliated with the NCA. OTCC titles are short summaries; the official Arabic text is binding.',
       asOf: 'as of {d}', kAssets: 'Assets in register', kIssues: 'Assets with issues', kHigh: 'High criticality',
-      kHighIssues: 'High with issues', kComplete: 'Basic data complete', kVerified: 'Verified within review period',
+      kHighIssues: 'High with issues', kComplete: 'Average completeness', kVerified: 'Verified within review period',
       kZones: 'Zones', kConduits: 'Conduits with issues',
       byLevel: 'Assets by Purdue level', byCrit: 'Assets by criticality', all: 'All', high: 'High criticality',
       noLevel: 'No level yet', notRated: 'Not rated yet', checksTitle: 'Check results',
       checksHelp: 'Each check looks for one thing OTCC asks for. 0 is good.',
       fixTitle: 'Fix list', fixHelp: 'Every asset with at least one issue, High criticality first.',
-      noIssues: 'No issues found. Well done.', id: 'Asset ID', name: 'Name', type: 'Type', level: 'Level', zone: 'Zone',
+      noIssues: 'No issues found. Well done.', id: 'Asset ID', name: 'Hostname', type: 'Role / type', level: 'Level', zone: 'Zone',
       crit: 'Criticality', owner: 'Owner', issues: 'Check results', what: 'What to do',
       search: 'Search assets', onlyIssues: 'Only assets with issues', shown: '{n} of {m} assets',
-      otccHelp: 'OTCC-1:2022 controls this register helps you show, and how far along you are.',
-      control: 'Control', summary: 'Summary (unofficial)', how: 'How the register helps', indicator: 'Indicator',
+      otccHelp: 'OTCC-1:2022 controls this inventory helps you show, and how far along you are.',
+      control: 'Control', summary: 'Summary (unofficial)', how: 'How the inventory helps', indicator: 'Indicator',
       applies: 'Applies at your level', yes: 'Yes', no: 'No', countGood: 'found (0 is good)', none: '—',
       diagramHelp: 'Zones drawn on the Purdue model. Red lines and red numbers have issues. Hover a box or line for details.',
       zonesTitle: 'Zones', conduitsTitle: 'Conduits', assetsN: 'Assets', assetsCount: 'Assets: {n}', from: 'Zone A', to: 'Zone B',
       protocols: 'Protocols', purpose: 'Purpose', path: 'Path', remote: 'Remote access',
-      p2iNotice: 'Loaded from pcap2inventory: types, levels and zones are guesses from network traffic. Owner, criticality, backups and support status are not in a capture, so those checks show up until you fill them in the Excel template. Download the assets CSV to paste them in.',
+      p2iNotice: 'Loaded from pcap2inventory: roles, levels and zones are guesses from network traffic. Owner, criticality, logging and backups are not in a capture, so those checks show up until you fill them in the Asset Inventory sheet. Download the assets CSV to paste them in.',
       loaded: 'Loaded {n} assets', failed: 'Could not read the file: {e}', decom: 'decommissioned, not checked',
-      xlsxNoAssets: 'no "Assets" sheet; use the workbook from this kit',
-      csvUnknown: 'this CSV is not a register or pcap2inventory file',
+      xlsxNoAssets: 'no "Asset Inventory" sheet; use the workbook from this kit',
+      csvUnknown: 'this CSV is not an inventory or pcap2inventory file',
       levelNames: {}
     },
     ar: {
       title: 'عارض سجل أصول OT', tagline: 'افتح سجلك وشوف وش تحتاج تصلّح. ولا شيء يطلع من جهازك.',
       open: 'افتح السجل', exWater: 'مثال: محطة مياه', exFactory: 'مثال: مصنع',
       emptyTitle: 'وش تسوي هذي الصفحة',
-      emptyText: 'افتح ملف Excel من هذي العدة بعد تعبئته، أو ملف CSV للسجل، أو ملف assets.csv من pcap2inventory. الصفحة تفحص كل أصل، وترسم مناطقك على نموذج Purdue، وتوضح أي ضوابط OTCC يثبتها السجل.',
+      emptyText: 'افتح ملف OT Asset Inventory من هذي العدة بعد تعبئته، أو ملف CSV للجرد، أو ملف assets.csv من pcap2inventory. الصفحة تفحص كل أصل، وترسم مناطقك على نموذج Purdue، وتوضح أي ضوابط OTCC يثبتها الجرد.',
       step1: 'اضغط افتح السجل واختر ملف xlsx أو csv. تقدر تختار assets.csv و zones.csv و conduits.csv من pcap2inventory مع بعض.',
       step2: 'اقرأ النظرة العامة، وبعدها قائمة الإصلاح: الأصول الأعلى حساسية تجي أول.',
-      step3: 'اطبعها أو احفظها PDF لفريقك، أو نزّل الأصول كملف CSV والصقها في قالب Excel.',
+      step3: 'اطبعها أو احفظها PDF لفريقك، أو نزّل الأصول كملف CSV والصقها في ورقة Asset Inventory.',
       privacy: 'الملف يُقرأ داخل متصفحك فقط، وما يُرفع ولا يُحفظ.',
       csv: 'تنزيل الأصول CSV', print: 'طباعة أو حفظ PDF',
       tOverview: 'نظرة عامة', tDiagram: 'مخطط المناطق', tFix: 'قائمة الإصلاح', tAssets: 'الأصول', tOtcc: 'أدلة OTCC',
       footer: 'ot-asset-register-kit',
       unofficial: 'غير رسمي ولا يتبع الهيئة الوطنية للأمن السيبراني. عناوين الضوابط ملخصات، والنص العربي الرسمي هو المرجع.',
       asOf: 'بتاريخ {d}', kAssets: 'أصول في السجل', kIssues: 'أصول عليها ملاحظات', kHigh: 'حساسية عالية',
-      kHighIssues: 'عالية وعليها ملاحظات', kComplete: 'اكتمال البيانات الأساسية', kVerified: 'تم التحقق خلال فترة المراجعة',
+      kHighIssues: 'عالية وعليها ملاحظات', kComplete: 'متوسط اكتمال البيانات', kVerified: 'تم التحقق خلال فترة المراجعة',
       kZones: 'المناطق', kConduits: 'اتصالات عليها ملاحظات',
       byLevel: 'الأصول حسب مستوى Purdue', byCrit: 'الأصول حسب الحساسية', all: 'الكل', high: 'حساسية عالية',
       noLevel: 'بدون مستوى', notRated: 'غير محددة', checksTitle: 'نتائج الفحص',
       checksHelp: 'كل فحص يدوّر على شيء واحد تطلبه OTCC، والصفر أفضل.',
       fixTitle: 'قائمة الإصلاح', fixHelp: 'كل أصل عليه ملاحظة، والأعلى حساسية أول.',
-      noIssues: 'ما فيه ملاحظات. عمل ممتاز.', id: 'رقم الأصل', name: 'الاسم', type: 'النوع', level: 'المستوى', zone: 'المنطقة',
+      noIssues: 'ما فيه ملاحظات. عمل ممتاز.', id: 'رقم الأصل', name: 'اسم الجهاز', type: 'النوع', level: 'المستوى', zone: 'المنطقة',
       crit: 'الحساسية', owner: 'المالك', issues: 'نتائج الفحص', what: 'وش تسوي',
       search: 'ابحث في الأصول', onlyIssues: 'الأصول اللي عليها ملاحظات فقط', shown: '{n} من {m} أصل',
       otccHelp: 'ضوابط OTCC-1:2022 اللي يساعدك السجل تثبتها، ووين وصلت فيها.',
@@ -80,7 +84,7 @@
       protocols: 'البروتوكولات', purpose: 'الغرض', path: 'المسار', remote: 'الوصول عن بعد',
       p2iNotice: 'البيانات من pcap2inventory: النوع والمستوى والمنطقة تخمين من حركة الشبكة. المالك والحساسية والنسخ الاحتياطي وحالة الدعم ما تظهر في الالتقاط، فبتطلع فحوصاتها إلى أن تعبّيها في قالب Excel. نزّل الأصول CSV والصقها فيه.',
       loaded: 'تم تحميل {n} أصل', failed: 'تعذرت قراءة الملف: {e}', decom: 'خارج الخدمة، لا يُفحص',
-      xlsxNoAssets: 'ما فيه ورقة Assets، استخدم ملف Excel من هذي العدة',
+      xlsxNoAssets: 'ما فيه ورقة Asset Inventory، استخدم ملف Excel من هذي العدة',
       csvUnknown: 'ملف CSV هذا ليس سجلاً ولا ملف pcap2inventory'
     }
   };
@@ -113,6 +117,8 @@
   function toLevel(v) {
     if (v == null || v === '' || typeof v === 'boolean') return null;
     if (typeof v === 'number') return v;
+    var lk = String(v).trim().toLowerCase();
+    if (LEVEL_OF.hasOwnProperty(lk)) return LEVEL_OF[lk];
     var n = Number(String(v).trim());
     return String(v).trim() !== '' && isFinite(n) ? n : null;
   }
@@ -124,63 +130,61 @@
   }
   function dayIso(d) { return d == null ? '' : new Date(d * 864e5).toISOString().slice(0, 10); }
   function levelLabel(l) { return l == null ? '' : (l === 3.5 ? '3.5' : String(l)); }
+  function levelValue(l) { var it = K.levels.filter(function (x) { return x.level === l; })[0]; return it ? it.value : ''; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
 
   // ------------------------------------------------------------ checks (mirror of tools/checks.py)
   function settingsOf(reg) {
     var s = reg.settings || {};
     var today = Math.floor(Date.now() / 864e5);
-    var lang = String(s.lang || '').trim();
     return {
       asof: toDay(s.asof) != null ? toDay(s.asof) : today,
-      review_days: parseInt(s.review_days, 10) > 0 ? parseInt(s.review_days, 10) : 365,
-      backup_days: parseInt(s.backup_days, 10) > 0 ? parseInt(s.backup_days, 10) : 180,
-      lang: (lang === 'ar' || lang === 'العربية' || lang === 'Arabic') ? 'ar' : 'en',
-      facility_level: s.facility_level, organization: s.organization || '', site: s.site || ''
+      review_days: parseInt(s.review_days, 10) > 0 ? parseInt(s.review_days, 10) : K.review_days,
+      organization: s.organization || '', site: s.site || ''
     };
+  }
+  function completeness(a) {
+    if (blank(a.id)) return null;
+    return HIGH_FIELDS.filter(function (k) { return !blank(a[k]) && key(a[k]) !== 'unknown'; }).length / HIGH_FIELDS.length;
   }
   function evaluate(reg) {
     var st = settingsOf(reg), asof = st.asof;
     var zones = reg.zones || [], zoneBy = {};
-    zones.forEach(function (z) { if (!blank(z.id) && !zoneBy[key(z.id)]) zoneBy[key(z.id)] = z; });
+    zones.forEach(function (z) { if (!blank(z.name) && !zoneBy[key(z.name)]) zoneBy[key(z.name)] = z; });
     var assets = reg.assets || [], idCount = {}, ipCount = {};
     assets.forEach(function (a) {
       if (!blank(a.id)) idCount[key(a.id)] = (idCount[key(a.id)] || 0) + 1;
       if (!blank(a.ip)) ipCount[key(a.ip)] = (ipCount[key(a.ip)] || 0) + 1;
     });
     var rows = assets.map(function (a, i) {
-      var hasAny = !(blank(a.id) && blank(a.name) && blank(a.type));
+      var hasAny = !(blank(a.id) && blank(a.hostname) && blank(a.role));
       var active = hasAny && key(a.status) !== 'decommissioned';
-      var ty = TYPES[key(a.type)] || {};
+      var ro = ROLES[key(a.role)] || {};
       var z = zoneBy[key(a.zone)] || null;
       var zf = z ? toLevel(z.level_from) : null, zt = z ? toLevel(z.level_to) : null;
       var zsis = z ? key(z.sis) === 'yes' : false;
-      var lvl = toLevel(a.level), ver = toDay(a.verified), bd = toDay(a.backup_date);
+      var lvl = toLevel(a.level), ver = toDay(a.verified);
       var f = {};
       ASSET_CHECKS.forEach(function (c) { f[c] = false; });
       if (active) {
-        f.D1 = ['id', 'name', 'type', 'level', 'zone'].some(function (k) { return blank(a[k]); });
+        f.D1 = ['id', 'hostname', 'role', 'level', 'zone'].some(function (k) { return blank(a[k]); });
         f.D2 = !blank(a.id) && idCount[key(a.id)] > 1;
         f.D3 = !blank(a.ip) && ipCount[key(a.ip)] > 1;
         f.O1 = blank(a.owner);
         f.C1 = blank(a.criticality);
         f.V1 = ver == null || ver < asof - st.review_days;
-        f.S1 = key(a.support) === 'end of support';
-        f.P1 = key(a.passwords) === 'no';
-        f.R1 = key(a.remote) === 'direct vendor access';
-        var nb = !!ty.backup, b = key(a.backup);
-        f.B1 = nb && b !== 'offline copy' && b !== 'n/a';
-        f.B2 = nb && b === 'offline copy' && (bd == null || bd < asof - st.backup_days);
-        f.L1 = key(a.logs) === 'no';
-        f.U1 = num(a.vulns) > 0;
-        f.Z1 = lvl != null && !!z && !ty.boundary && zf != null && zt != null && (lvl < zf || lvl > zt);
-        f.Z2 = !!ty.sis && !blank(a.zone) && !zsis;
+        f.S1 = key(a.os).indexOf('eol') >= 0;
+        var b = key(a.backup);
+        f.B1 = !!ro.holds_program && (b === '' || b === 'none' || b === 'unknown');
+        f.L1 = key(a.logging) === 'none';
+        f.Z1 = lvl != null && !!z && !ro.boundary && zf != null && zt != null && (lvl < zf || lvl > zt);
+        f.Z2 = !!ro.sis && !!z && !zsis;
         f.Z3 = !blank(a.zone) && !z;
       }
       var codes = ASSET_CHECKS.filter(function (c) { return f[c]; });
       var cr = { high: 1, medium: 2, low: 3 }[key(a.criticality)] || 4;
       return { asset: a, index: i, active: active, flags: f, codes: codes, issues: codes.length, zone: z,
-               crit_rank: cr, review_due: ver != null ? ver + st.review_days : null };
+               completeness: completeness(a), crit_rank: cr };
     });
     var crows = (reg.conduits || []).map(function (c) {
       var za = zoneBy[key(c.zone_a)], zb = zoneBy[key(c.zone_b)], f = {};
@@ -209,16 +213,17 @@
     ASSET_CHECKS.forEach(function (c) { count[c] = rows.filter(function (r) { return r.flags[c]; }).length; });
     CONDUIT_CHECKS.forEach(function (k) { count[k] = crows.filter(function (r) { return r.flags[k]; }).length; });
     var auto = K.automatic_sources.map(function (s) { return s.toLowerCase(); });
+    var comp = rows.map(function (r) { return r.completeness; }).filter(function (x) { return x != null; });
     var totals = {
       assets: n,
       decommissioned: assets.filter(function (a) { return key(a.status) === 'decommissioned'; }).length,
       with_issues: active.filter(function (r) { return r.issues > 0; }).length,
       high: active.filter(function (r) { return key(r.asset.criticality) === 'high'; }).length,
       high_with_issues: active.filter(function (r) { return r.issues > 0 && key(r.asset.criticality) === 'high'; }).length,
-      complete_pct: pct(active.filter(function (r) { return !(r.flags.D1 || r.flags.O1 || r.flags.C1); }).length),
+      completeness_avg: comp.length ? comp.reduce(function (x, y) { return x + y; }, 0) / comp.length : 0,
       verified_pct: pct(n - count.V1), owner_pct: pct(n - count.O1), criticality_pct: pct(n - count.C1),
       automatic_pct: pct(active.filter(function (r) { return auto.indexOf(key(r.asset.source)) >= 0; }).length),
-      zones: zones.filter(function (z) { return !blank(z.id); }).length,
+      zones: zones.filter(function (z) { return !blank(z.name); }).length,
       conduits: crows.filter(function (c) { return c.active; }).length,
       conduits_with_issues: crows.filter(function (c) { return c.issues > 0; }).length,
       count: count
@@ -226,7 +231,7 @@
     var action = active.filter(function (r) { return r.issues > 0; })
       .sort(function (x, y) { return x.crit_rank - y.crit_rank || x.index - y.index; });
     var zrows = zones.map(function (z) {
-      var mine = active.filter(function (r) { return !blank(z.id) && key(r.asset.zone) === key(z.id); });
+      var mine = active.filter(function (r) { return !blank(z.name) && key(r.asset.zone) === key(z.name); });
       return { zone: z, assets: mine.length, high: mine.filter(function (r) { return key(r.asset.criticality) === 'high'; }).length,
                with_issues: mine.filter(function (r) { return r.issues > 0; }).length };
     });
@@ -246,15 +251,18 @@
   };
 
   // ------------------------------------------------------------ pcap2inventory
+  function afterId(v) { var x = String(v || '').trim(); var i = x.indexOf(' '); return i > 0 ? x.slice(i + 1) : x; }
   function p2iAsset(row) {
-    var role = (row.suggested_role || '').trim(), zone = (row.suggested_zone || '').trim();
-    var lv = (row.level || '').trim(), last = (row.last_seen || '').trim();
+    var role = (row.suggested_role || '').trim(), lv = (row.level || '').trim(), last = (row.last_seen || '').trim();
+    var served = row.protocols_served || '', ports = [], m, re = /\((tcp|udp)\/(\d+)\)/g;
+    while ((m = re.exec(served))) { var pt = m[2] + '/' + m[1]; if (ports.indexOf(pt) < 0) ports.push(pt); }
     return {
-      id: (row.id || '').trim(), name: (row.name || '').trim() || (row.ip || '').trim(),
-      type: K.p2i_roles[role] || 'Other', vendor: (row.mac_vendor || '').trim(), ip: (row.ip || '').trim(),
+      id: (row.id || '').trim(), hostname: (row.name || '').trim() || (row.ip || '').trim(),
+      role: K.p2i_roles[role] || 'Other', manufacturer: (row.mac_vendor || '').trim(), ip: (row.ip || '').trim(),
       mac: (row.mac || '').trim(),
       protocols: (row.protocols_served || '').trim() || (row.protocols_used || '').trim(),
-      level: /^\d+(\.\d+)?$/.test(lv) ? Number(lv) : null, zone: zone ? zone.split(' ')[0] : '',
+      level: /^\d+(\.\d+)?$/.test(lv) ? Number(lv) : null, zone: afterId(row.suggested_zone),
+      vlan: (row.vlans || '').trim(), ports: ports.join(', '),
       source: 'pcap2inventory', verified: /^\d{4}-\d{2}-\d{2}/.test(last) ? last.slice(0, 10) : null,
       notes: 'pcap2inventory: ' + role + ' (' + (row.confidence || '').trim() + ' confidence). ' + (row.role_meaning || '').trim()
     };
@@ -262,12 +270,11 @@
   window.__oarP2i = p2iAsset;
   function p2iZone(row) {
     var lv = toLevel(row.level);
-    return { id: (row.id || '').trim(), name: (row.name || '').trim(), level_from: lv === 1 ? 0 : lv, level_to: lv,
+    return { name: (row.name || '').trim(), level_from: lv === 1 ? 0 : lv, level_to: lv,
              sis: 'No', purpose: (row.purpose || '').trim() };
   }
   function p2iConduit(row) {
-    var first = function (s) { return String(s || '').trim().split(' ')[0]; };
-    return { id: (row.id || '').trim(), zone_a: first(row.zone_a), zone_b: first(row.zone_b),
+    return { id: (row.id || '').trim(), zone_a: afterId(row.zone_a), zone_b: afterId(row.zone_b),
              protocols: (row.protocols || '').trim(), purpose: '', path: '', remote: '',
              notes: row.remote_access ? 'Remote access protocols seen: ' + row.remote_access : '' };
   }
@@ -301,7 +308,7 @@
   function headerKey(h) {
     var s = String(h || '').replace(/\s*\*$/, '').trim().toLowerCase();
     var hit = null;
-    K.columns.forEach(function (c) { if (c.en.toLowerCase() === s || c.key === s || c.ar === s) hit = c.key; });
+    K.columns.forEach(function (c) { if (c.en.toLowerCase() === s || c.key === s) hit = c.key; });
     return hit;
   }
   function registerFromCsv(o) {
@@ -311,19 +318,22 @@
         var k = headerKey(h); if (!k) return;
         var v = String(it[h] || '').trim();
         if (v.charAt(0) === "'" && /^'[=+\-@]/.test(v)) v = v.slice(1);
-        if ((k === 'level' || k === 'vulns') && v !== '' && isFinite(Number(v))) a[k] = Number(v); else a[k] = v;
+        if (k === 'completeness') return;
+        a[k] = v;
       });
       return a;
-    }).filter(function (a) { return !blank(a.id) || !blank(a.name) || !blank(a.type); });
+    }).filter(function (a) { return !blank(a.id) || !blank(a.hostname) || !blank(a.role); });
   }
   function toCsv(reg) {
-    var lines = [K.columns.map(function (c) { return c.en; })];
+    var cols = K.columns.filter(function (c) { return c.kind !== 'auto'; });
+    var lines = [cols.map(function (c) { return c.en; })];
     reg.assets.forEach(function (a) {
-      lines.push(K.columns.map(function (c) {
+      lines.push(cols.map(function (c) {
         var v = a[c.key];
         if (c.kind === 'date') v = toDay(v) != null ? dayIso(toDay(v)) : (v || '');
+        if (c.key === 'level') v = toLevel(v) != null ? levelValue(toLevel(v)) : (v || '');
         v = str(v);
-        if (/^[=+\-@]/.test(v) && c.key !== 'level' && c.key !== 'vulns') v = "'" + v;
+        if (/^[=+\-@]/.test(v)) v = "'" + v;
         return v;
       }));
     });
@@ -408,14 +418,14 @@
         var rid = s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || s.getAttribute('r:id');
         sheets[s.getAttribute('name')] = rels[rid];
       });
-      if (!sheets.Assets) throw new Error(t('xlsxNoAssets'));
-      return Promise.all(['Assets', 'Zones', 'Conduits', 'Start'].map(function (n) { return sheets[n] ? read(sheets[n]) : null; }));
+      if (!sheets['Asset Inventory']) throw new Error(t('xlsxNoAssets'));
+      return Promise.all(['Asset Inventory', 'Zones', 'Conduits', 'Summary'].map(function (n) { return sheets[n] ? read(sheets[n]) : null; }));
     }).then(function (docs) {
       var a = readSheet(docs[0], shared), z = docs[1] ? readSheet(docs[1], shared) : {};
       var c = docs[2] ? readSheet(docs[2], shared) : {}, st = docs[3] ? readSheet(docs[3], shared) : {};
-      // find columns by the English header in row 3
+      // find columns by the English header in row 4
       var colOf = {};
-      for (var ci = 0; ci < 60; ci++) { var k = headerKey(a[colName(ci) + '3']); if (k && !colOf[k]) colOf[k] = colName(ci); }
+      for (var ci = 0; ci < 60; ci++) { var k = headerKey(a[colName(ci) + '4']); if (k && k !== 'completeness' && !colOf[k]) colOf[k] = colName(ci); }
       var assets = [], emptyRun = 0;
       for (var r = 5; r < 5005 && emptyRun < 200; r++) {
         var o = {}, any = false;
@@ -426,7 +436,7 @@
         });
         if (!any) { emptyRun++; continue; }
         emptyRun = 0;
-        ['verified', 'backup_date'].forEach(function (dk) { if (typeof o[dk] === 'number') o[dk] = dayIso(toDay(o[dk])); });
+        if (typeof o.verified === 'number') o.verified = dayIso(toDay(o.verified));
         assets.push(o);
       }
       function rowsOf(cells, keys, maxRows) {
@@ -438,11 +448,10 @@
         }
         return out;
       }
-      var zones = rowsOf(z, ['id', 'name', 'level_from', 'level_to', 'sis', 'purpose', 'target_sl', 'owner', 'notes'], 100);
-      var conduits = rowsOf(c, ['id', 'zone_a', 'zone_b', 'protocols', 'purpose', 'path', 'remote', 'notes'], 200);
-      return { settings: { organization: st.C4 || '', site: st.C5 || '', facility_level: st.C6,
-                           asof: typeof st.C8 === 'number' ? dayIso(toDay(st.C8)) : (st.C8 || ''),
-                           review_days: st.C9, backup_days: st.C10, lang: st.C11 === 'العربية' ? 'ar' : 'en' },
+      var zones = rowsOf(z, K.zone_columns.map(function (x) { return x.key; }), 100);
+      var conduits = rowsOf(c, K.conduit_columns.map(function (x) { return x.key; }), 100);
+      return { settings: { site: st.B5 || '', asof: typeof st.B6 === 'number' ? dayIso(toDay(st.B6)) : (st.B6 || ''),
+                           review_days: st.B7 },
                assets: assets, zones: zones, conduits: conduits };
     });
   }
@@ -488,21 +497,17 @@
   function crit(v) { return '<span class="crit-' + esc(str(v)) + '">' + esc(critName(v)) + '</span>'; }
   function critName(v) {
     if (blank(v)) return t('notRated');
-    if (state.lang === 'ar') { var it = K.lists.criticality.filter(function (c) { return key(c.value) === key(v); })[0]; return it ? it.ar : str(v); }
+    if (state.lang === 'ar') return CRIT_AR[key(v)] || str(v);
     return str(v);
   }
-  function typeName(v) {
-    var ty = TYPES[key(v)];
-    if (!ty) return str(v);
-    return state.lang === 'ar' ? ty.ar : ty.id;
-  }
+  function typeName(v) { return str(v); }
   function chip(code) {
     var c = LABEL[code];
-    return '<span class="chip" title="' + esc(state.lang === 'ar' ? c.fix_ar : c.fix_en) + '">' + code + ' ' + esc(state.lang === 'ar' ? c.ar : c.en) + '</span>';
+    return '<span class="chip" title="' + esc(state.lang === 'ar' ? c.text_ar : c.text_en) + '">' + code + ' ' + esc(state.lang === 'ar' ? c.ar : c.en) + '</span>';
   }
   function levelName(l) {
     var it = K.levels.filter(function (x) { return x.level === l; })[0];
-    return it ? (state.lang === 'ar' ? it.ar : it.en) : '';
+    return it ? (state.lang === 'ar' ? it.ar : it.value.replace(/^L[\d.]+ - /, '')) : '';
   }
   function bars(items, max) {
     return '<div class="bars">' + items.map(function (it) {
@@ -531,7 +536,7 @@
     var res = state.res, tt = res.totals, active = res.assets.filter(function (r) { return r.active; });
     function pc(x) { return Math.round(x * 100) + '%'; }
     var k = [[t('kAssets'), tt.assets], [t('kIssues'), tt.with_issues, tt.with_issues > 0], [t('kHigh'), tt.high],
-      [t('kHighIssues'), tt.high_with_issues, tt.high_with_issues > 0], [t('kComplete'), pc(tt.complete_pct)],
+      [t('kHighIssues'), tt.high_with_issues, tt.high_with_issues > 0], [t('kComplete'), pc(tt.completeness_avg)],
       [t('kVerified'), pc(tt.verified_pct)], [t('kZones'), tt.zones], [t('kConduits'), tt.conduits_with_issues, tt.conduits_with_issues > 0]];
     var html = '<div class="kpis">' + k.map(function (x) {
       return '<div class="kpi' + (x[2] ? ' bad' : '') + '"><div class="n">' + x[1] + '</div><div class="l">' + esc(x[0]) + '</div></div>';
@@ -544,7 +549,7 @@
     var nol = active.filter(function (r) { return toLevel(r.asset.level) == null; });
     if (nol.length) lv.push({ label: t('noLevel'), n: nol.length, hi: nol.filter(function (r) { return key(r.asset.criticality) === 'high'; }).length });
     var max = Math.max.apply(null, lv.map(function (x) { return x.n; }).concat([1]));
-    var cr = K.lists.criticality.map(function (c) { return c.value; }).concat(['']).map(function (c) {
+    var cr = K.lists.criticality.concat(['']).map(function (c) {
       var mine = active.filter(function (r) { return key(r.asset.criticality) === key(c); });
       return { label: critName(c), n: mine.length, hi: c === 'High' ? mine.length : 0 };
     });
@@ -556,7 +561,7 @@
       K.checks.concat(K.conduit_checks).map(function (c) {
         var v = tt.count[c.code];
         return '<div class="check' + (v ? '' : ' zero') + '"><span class="code">' + c.code + '</span><div><strong>' +
-          esc(state.lang === 'ar' ? c.ar : c.en) + '</strong><small>' + esc(state.lang === 'ar' ? c.fix_ar : c.fix_en) +
+          esc(state.lang === 'ar' ? c.ar : c.en) + '</strong><small>' + esc(state.lang === 'ar' ? c.text_ar : c.text_en) +
           '</small><small>OTCC ' + esc(c.otcc.join(', ')) + '</small></div><span class="count' + (v ? ' has' : '') + '">' + v + '</span></div>';
       }).join('') + '</div></div>';
     $('#tab-overview').innerHTML = html;
@@ -569,7 +574,7 @@
       html += '<div class="tablewrap"><table><thead><tr><th>#</th><th>' + [t('id'), t('name'), t('type'), t('zone'), t('crit'), t('issues'), t('owner')].map(esc).join('</th><th>') +
         '</th></tr></thead><tbody>' + rows.map(function (r, i) {
           var a = r.asset;
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.id) + '</td><td>' + esc(a.name) + '</td><td>' + esc(typeName(a.type)) + '</td><td>' + esc(a.zone) +
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.id) + '</td><td>' + esc(a.hostname) + '</td><td>' + esc(typeName(a.role)) + '</td><td>' + esc(a.zone) +
             '</td><td>' + crit(a.criticality) + '</td><td>' + r.codes.map(chip).join('') + '</td><td>' + esc(a.owner) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       var cs = state.res.conduits.filter(function (c) { return c.issues; });
@@ -584,12 +589,12 @@
     $('#tab-fix').innerHTML = html + '</div>';
   }
   function renderAssets() {
-    var q = state.q.toLowerCase(), all = state.res.assets.filter(function (r) { return !(blank(r.asset.id) && blank(r.asset.name) && blank(r.asset.type)); });
+    var q = state.q.toLowerCase(), all = state.res.assets.filter(function (r) { return !(blank(r.asset.id) && blank(r.asset.hostname) && blank(r.asset.role)); });
     var rows = all.filter(function (r) {
       if (state.only && !r.issues) return false;
       if (!q) return true;
       var a = r.asset;
-      return [a.id, a.name, a.type, a.zone, a.vendor, a.model, a.ip, a.owner, a.function].some(function (v) { return str(v).toLowerCase().indexOf(q) >= 0; });
+      return [a.id, a.hostname, a.role, a.zone, a.manufacturer, a.model, a.ip, a.owner, a.location, a.notes].some(function (v) { return str(v).toLowerCase().indexOf(q) >= 0; });
     });
     var html = '<div class="filters"><input type="search" id="q" placeholder="' + esc(t('search')) + '" value="' + esc(state.q) + '">' +
       '<label><input type="checkbox" id="only"' + (state.only ? ' checked' : '') + '> ' + esc(t('onlyIssues')) + '</label><span class="muted">' +
@@ -598,7 +603,7 @@
       '</th></tr></thead><tbody>' + rows.map(function (r) {
         var a = r.asset;
         var res = r.active ? (r.codes.length ? r.codes.map(chip).join('') : '<span class="chip ok">OK</span>') : '<span class="muted">' + esc(t('decom')) + '</span>';
-        return '<tr><td>' + esc(a.id) + '</td><td>' + esc(a.name) + '<br><small class="muted">' + esc(a.function) + '</small></td><td>' + esc(typeName(a.type)) +
+        return '<tr><td>' + esc(a.id) + '</td><td>' + esc(a.hostname) + '<br><small class="muted">' + esc([a.manufacturer, a.model].filter(Boolean).join(' ')) + '</small></td><td>' + esc(typeName(a.role)) +
           '</td><td>' + esc(levelLabel(toLevel(a.level))) + '</td><td>' + esc(a.zone) + '</td><td>' + crit(a.criticality) + '</td><td>' + esc(a.owner) + '</td><td>' + res + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     $('#tab-assets').innerHTML = html;
@@ -606,17 +611,16 @@
     $('#only').addEventListener('change', function (e) { state.only = e.target.checked; renderAssets(); labelTables(); });
   }
   function renderOtcc() {
-    var res = state.res, fl = res.settings.facility_level;
+    var res = state.res;
     var html = '<div class="card"><h2>' + esc(t('tOtcc')) + '</h2><p class="muted">' + esc(t('otccHelp')) + '</p><div class="tablewrap"><table><thead><tr><th>' +
-      [t('control'), t('summary'), t('applies'), t('how'), t('indicator')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>';
+      [t('control'), t('summary'), t('how'), t('indicator')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>';
     html += K.otcc_links.map(function (l) {
       var c = K.otcc[l.id], m = measure(res, l.measure), ind;
       if (l.measure && /_pct$/.test(l.measure)) ind = '<span class="pct">' + Math.round(m * 100) + '%</span>';
       else if (l.measure) ind = '<span class="pct" style="color:' + (m ? '#b42318' : '#006c35') + '">' + m + '</span> <small class="muted">' + esc(t('countGood')) + '</small>';
       else ind = t('none');
-      var applies = (fl == null || fl === '') ? t('none') : (c.lv.indexOf(Number(fl)) >= 0 ? t('yes') : t('no'));
       return '<tr><td class="otccid">' + esc(l.id) + '</td><td>' + esc(state.lang === 'ar' ? c.ar : c.t) + '<br><small class="muted">L' + c.lv.join(', ') +
-        '</small></td><td>' + esc(applies) + '</td><td>' + esc(state.lang === 'ar' ? l.how_ar : l.how_en) + '</td><td>' + ind + '</td></tr>';
+        '</small></td><td>' + esc(state.lang === 'ar' ? l.how_ar : l.how_en) + '</td><td>' + ind + '</td></tr>';
     }).join('');
     $('#tab-otcc').innerHTML = html + '</tbody></table></div></div>';
   }
@@ -632,7 +636,7 @@
 
   // ------------------------------------------------------------ diagram
   function renderDiagram() {
-    var res = state.res, zr = res.zones.filter(function (z) { return !blank(z.zone.id); });
+    var res = state.res, zr = res.zones.filter(function (z) { return !blank(z.zone.name); });
     var bands = [5, 4, 3.5, 3, 2, 1, 0], BH = 74, LW = 150, ZW = 170, GAP = 18, TOP = 10;
     var placed = [], slots = [];
     zr.forEach(function (z) {
@@ -659,7 +663,7 @@
     });
     placed.forEach(function (p) {
       var x = LW + GAP + p.slot * (ZW + GAP), y = TOP + p.i1 * BH + 8, h = (p.i2 - p.i1 + 1) * BH - 16;
-      pos[key(p.z.zone.id)] = { x: x, y: y, w: ZW, h: h };
+      pos[key(p.z.zone.name)] = { x: x, y: y, w: ZW, h: h };
     });
     res.conduits.forEach(function (c) {
       var a = pos[key(c.conduit.zone_a)], b = pos[key(c.conduit.zone_b)];
@@ -671,13 +675,13 @@
         '" stroke-width="' + (bad ? 3 : 2) + '"' + (bad ? ' stroke-dasharray="7 4"' : '') + '><title>' + tip + '</title></path>');
     });
     placed.forEach(function (p) {
-      var q = pos[key(p.z.zone.id)], z = p.z, sis = key(z.zone.sis) === 'yes';
-      var tip = esc(z.zone.id + ' ' + (z.zone.name || '') + ' · ' + t('assetsCount', { n: z.assets }) + (z.zone.purpose ? ' · ' + z.zone.purpose : ''));
+      var q = pos[key(p.z.zone.name)], z = p.z, sis = key(z.zone.sis) === 'yes';
+      var tip = esc((z.zone.name || '') + ' · ' + t('assetsCount', { n: z.assets }) + (z.zone.purpose ? ' · ' + z.zone.purpose : ''));
       svg.push('<g><title>' + tip + '</title><rect x="' + q.x + '" y="' + q.y + '" width="' + q.w + '" height="' + q.h + '" rx="10" fill="' + (sis ? '#fdecea' : '#eaf0fa') +
         '" stroke="' + (sis ? '#b42318' : '#1f3864') + '" stroke-width="1.5"/>');
-      svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 20) + '" font-size="13" font-weight="700" fill="#1f3864">' + esc(z.zone.id) + (sis ? ' · SIS' : '') + '</text>');
-      var nm = str(z.zone.name); if (nm.length > 24) nm = nm.slice(0, 23) + '…';
-      svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 37) + '" font-size="12" fill="#1b2333">' + esc(nm) + '</text>');
+      var nm = str(z.zone.name); if (nm.length > 22) nm = nm.slice(0, 21) + '…';
+      svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 20) + '" font-size="13" font-weight="700" fill="#1f3864">' + esc(nm) + '</text>');
+      svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 37) + '" font-size="12" fill="#1b2333">' + (sis ? 'SIS' : '') + '</text>');
       svg.push('<text x="' + (q.x + 10) + '" y="' + (q.y + 54) + '" font-size="11" fill="#5d6779">' + esc(t('assetsCount', { n: z.assets })) + '</text>');
       if (z.with_issues) {
         svg.push('<circle cx="' + (q.x + q.w - 16) + '" cy="' + (q.y + 16) + '" r="11" fill="#b42318"/><text x="' + (q.x + q.w - 16) + '" y="' + (q.y + 20) +
@@ -687,10 +691,10 @@
     });
     svg.push('</svg>');
     var html = '<div class="card"><h2>' + esc(t('tDiagram')) + '</h2><p class="muted">' + esc(t('diagramHelp')) + '</p><div class="diagram">' + svg.join('') + '</div></div>';
-    html += '<div class="grid2"><div class="card"><h3>' + esc(t('zonesTitle')) + '</h3><div class="tablewrap"><table class="zone-list"><thead><tr><th>ID</th><th>' +
-      [t('name'), t('level'), t('assetsN')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>' + zr.map(function (z) {
+    html += '<div class="grid2"><div class="card"><h3>' + esc(t('zonesTitle')) + '</h3><div class="tablewrap"><table class="zone-list"><thead><tr><th>' +
+      [t('zone'), t('level'), t('assetsN')].map(esc).join('</th><th>') + '</th></tr></thead><tbody>' + zr.map(function (z) {
         var f = levelLabel(toLevel(z.zone.level_from)), to = levelLabel(toLevel(z.zone.level_to));
-        return '<tr><td>' + esc(z.zone.id) + '</td><td>' + esc(z.zone.name) + '</td><td>' + esc(f === to ? f : f + '–' + to) + '</td><td>' + z.assets +
+        return '<tr><td>' + esc(z.zone.name) + '</td><td>' + esc(f === to ? f : f + '–' + to) + '</td><td>' + z.assets +
           (z.with_issues ? ' <span class="chip">' + z.with_issues + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
     html += '<div class="card"><h3>' + esc(t('conduitsTitle')) + '</h3><div class="tablewrap"><table><thead><tr><th>ID</th><th>' +
@@ -714,7 +718,7 @@
   $('#print').addEventListener('click', function () { window.print(); });
   $('#csv').addEventListener('click', function () {
     var blob = new Blob([toCsv(state.reg)], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ot-asset-register-assets.csv';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ot-asset-inventory-assets.csv';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
   window.__oarShow = function (name, lang, tab) {

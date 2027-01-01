@@ -1,0 +1,1011 @@
+# Manufacturer and model catalogue behind the linked drop-downs (Cat_RM and Cat_MM sheets):
+# role -> manufacturer -> models. Pick a role, then only its makers show, then only their models.
+# Model names are only there to save typing; nothing here rates a product's security.
+catalogue:
+  Building Automation:
+    Johnson Controls:
+    - Metasys SNE
+    - Metasys NAE (legacy)
+    - Metasys SNC
+  CCTV / Camera:
+    Axis Communications:
+    - Axis P series
+    - Axis Q series
+    - Axis M series
+  DCS Controller:
+    ABB:
+    - AC 800M PM856A
+    - AC 800M PM858
+    - AC 800M PM861A
+    - AC 800M PM862
+    - AC 800M PM864A
+    - AC 800M PM866A
+    - AC 800M PM891
+    - Symphony Plus HPC800
+    - Freelance AC 700F
+    - Freelance AC 900F
+    - Harmony / INFI 90 (legacy)
+    - Advant Master (legacy)
+    Emerson:
+    - DeltaV MD Plus
+    - DeltaV MQ
+    - DeltaV SQ
+    - DeltaV SZ
+    - DeltaV PK Controller
+    - DeltaV MX
+    - Ovation OCR1100
+    - Ovation OCR400
+    - PROVOX (legacy)
+    Honeywell:
+    - Experion PKS C300
+    - Experion PKS C200 / C200E
+    - Experion LX Controller
+    - ControlEdge UOC
+    - TDC 3000 HPM / APM (legacy)
+    - Experion PKS ACE
+    Rockwell Automation (Allen-Bradley):
+    - PlantPAx Controller (1756-L8xP)
+    Schneider Electric:
+    - Foxboro FCP280
+    - Foxboro FCP270
+    - Foxboro FDC280
+    - EcoStruxure Hybrid DCS (M580)
+    Siemens:
+    - PCS 7 AS 410-5H
+    - PCS neo AS 410-5H
+    - PCS 7 AS 417-4H (legacy)
+    - PCS 7 AS 416 (legacy)
+    Valmet:
+    - Valmet DNA Process Controller (ACN)
+    Yokogawa:
+    - CENTUM VP FCS AFV10D
+    - CENTUM VP FCS AFV30D
+    - CENTUM VP FCS AFV40D
+    - CENTUM VP FCS A2FV50D (N-IO)
+    - CENTUM VP FCS A2FV70D (N-IO)
+    - CENTUM CS 3000 FCS (legacy)
+    - CENTUM CS (legacy)
+  Domain Controller:
+    Dell:
+    - PowerEdge R650
+    - PowerEdge R660
+    - PowerEdge R750
+    - PowerEdge R760
+    - PowerEdge R740 (legacy)
+    - PowerEdge R640 (legacy)
+    HP / HPE:
+    - ProLiant DL360 Gen10
+    - ProLiant DL360 Gen11
+    - ProLiant DL380 Gen10
+    - ProLiant DL380 Gen11
+    Lenovo:
+    - ThinkSystem SR630
+    - ThinkSystem SR650
+  Engineering Workstation:
+    ABB:
+    - 800xA Engineering Workstation (Control Builder M)
+    - Automation Builder Station
+    - Freelance Engineering
+    Beckhoff:
+    - TwinCAT 3 Engineering Station
+    Dell:
+    - OptiPlex 7000
+    - Precision 3000 series
+    - Precision 5000 series
+    - Precision 7000 series
+    - Rugged Latitude
+    Emerson:
+    - DeltaV ProfessionalPLUS Station
+    - DeltaV Engineering Station
+    - Ovation Engineering Station
+    - PAC Machine Edition Station
+    GE Vernova:
+    - ToolboxST Workstation
+    Honeywell:
+    - Experion Engineering Station (Control Builder)
+    - Safety Builder Station
+    HP / HPE:
+    - Z2 Workstation
+    - Z4 Workstation
+    - EliteDesk 800
+    - EliteBook (laptop)
+    Lenovo:
+    - ThinkStation P3
+    - ThinkStation P5
+    - ThinkCentre M90
+    - ThinkPad (laptop)
+    Mitsubishi Electric:
+    - GX Works3 Workstation
+    - GX Works2 Workstation
+    Omron:
+    - Sysmac Studio Workstation
+    - CX-One Workstation
+    Rockwell Automation (Allen-Bradley):
+    - Studio 5000 Workstation
+    - RSLogix 5000 Workstation (legacy)
+    Schneider Electric:
+    - EcoStruxure Control Expert (Unity Pro) Station
+    - TriStation 1131 Workstation
+    - Triconex Safety View
+    - Foxboro Engineering Workstation
+    - EcoStruxure Machine Expert Station
+    SEL (Schweitzer Engineering Laboratories):
+    - SEL-3350 Computer
+    - SEL-3355 Computer
+    Siemens:
+    - SIMATIC Field PG M6
+    - SIMATIC IPC647E
+    - SIMATIC IPC847E
+    - TIA Portal Station
+    - PCS 7 Engineering Station
+    Yokogawa:
+    - CENTUM VP ENG Station
+    - ProSafe-RS SENG
+    - STARDOM Resource Configurator
+  Firewall:
+    Belden (Hirschmann):
+    - EAGLE One
+    - EAGLE40
+    - Tofino Xenon
+    Cisco:
+    - ISA3000
+    - Firepower 1000
+    - Firepower 2100
+    - Secure Firewall 3100
+    - ASA 5500-X (legacy)
+    Emerson:
+    - DeltaV Controller Firewall
+    Fortinet:
+    - FortiGate Rugged 60F
+    - FortiGate Rugged 70F
+    - FortiGate 100F
+    - FortiGate 200F
+    - FortiGate 400F
+    - FortiGate 600F
+    Hitachi Energy:
+    - AFF660
+    Honeywell:
+    - Control Firewall CF9
+    Juniper:
+    - SRX300
+    - SRX1500
+    - SRX4600
+    Moxa:
+    - EDF-G1002-BP
+    - EDR-G9010 (router/firewall)
+    Palo Alto Networks:
+    - PA-220R
+    - PA-450R
+    - PA-400 series
+    - PA-3400 series
+    - PA-5400 series
+    - VM-Series
+    Phoenix Contact:
+    - FL mGuard RS4000
+    - FL mGuard 1000 series
+    Rockwell Automation (Allen-Bradley):
+    - Stratix 5950
+    Schneider Electric:
+    - ConneXium Tofino Firewall (legacy)
+    SEL (Schweitzer Engineering Laboratories):
+    - SEL-3620 Ethernet Security Gateway
+    Siemens:
+    - SCALANCE SC632-2C
+    - SCALANCE SC636-2C
+    - SCALANCE SC642-2C
+    - SCALANCE SC646-2C
+    - SCALANCE S615
+    - RUGGEDCOM APE1808
+  Historian:
+    ABB:
+    - 800xA Information Manager
+    - Symphony Plus Historian
+    AspenTech:
+    - Aspen InfoPlus.21 (IP.21)
+    AVEVA (OSIsoft PI):
+    - AVEVA PI Server (PI Data Archive)
+    - AVEVA Historian (Wonderware)
+    Dell:
+    - PowerEdge R650
+    - PowerEdge R660
+    - PowerEdge R750
+    - PowerEdge R760
+    - PowerEdge R740 (legacy)
+    - PowerEdge R640 (legacy)
+    Emerson:
+    - DeltaV Continuous Historian
+    - Ovation Process Historian
+    GE Vernova:
+    - Proficy Historian
+    Honeywell:
+    - Uniformance PHD
+    - Uniformance Insight
+    - Experion Event Historian
+    HP / HPE:
+    - ProLiant DL360 Gen10
+    - ProLiant DL360 Gen11
+    - ProLiant DL380 Gen10
+    - ProLiant DL380 Gen11
+    Iconics:
+    - Hyper Historian
+    Inductive Automation:
+    - Ignition Tag Historian
+    Lenovo:
+    - ThinkSystem SR630
+    - ThinkSystem SR650
+    Rockwell Automation (Allen-Bradley):
+    - FactoryTalk Historian SE
+    Siemens:
+    - SIMATIC Process Historian
+    - SIMATIC Information Server
+    Yokogawa:
+    - Exaquantum
+    - CENTUM VP HIS Historical (trend)
+  HMI:
+    ABB:
+    - CP600 Control Panel
+    - 800xA Operator Workplace
+    - Symphony Plus Operations Client
+    AVEVA (OSIsoft PI):
+    - AVEVA InTouch HMI
+    - AVEVA PI Vision (client)
+    B&R Automation:
+    - Power Panel T series
+    - Power Panel C series
+    Beckhoff:
+    - CP29xx Panel PC
+    Dell:
+    - OptiPlex 7000
+    - Precision 3000 series
+    - Precision 5000 series
+    - Precision 7000 series
+    - Rugged Latitude
+    Eaton:
+    - XV series
+    Emerson:
+    - DeltaV Operate Station
+    - Ovation Operator Station
+    - Movicon HMI
+    GE Vernova:
+    - CIMPLICITY Viewer
+    - iFIX Client
+    - HMI for Mark VIe
+    Honeywell:
+    - Experion Station (Flex)
+    - Experion Console Station
+    - Experion Orion Console
+    HP / HPE:
+    - Z2 Workstation
+    - Z4 Workstation
+    - EliteDesk 800
+    - EliteBook (laptop)
+    Lenovo:
+    - ThinkStation P3
+    - ThinkStation P5
+    - ThinkCentre M90
+    - ThinkPad (laptop)
+    Mitsubishi Electric:
+    - GOT2000 GT27
+    - GOT2000 GT25
+    - GOT2000 GT23
+    - GOT SIMPLE GS21
+    Omron:
+    - NA5 series
+    - NB series
+    - NS series (legacy)
+    Red Lion:
+    - Graphite HMI
+    - G3 Kadet
+    Rockwell Automation (Allen-Bradley):
+    - PanelView Plus 7
+    - PanelView 5310
+    - PanelView 5510
+    - FactoryTalk View SE Client
+    - VersaView Panel PC
+    Schneider Electric:
+    - Harmony HMIGTO
+    - Harmony HMISTO
+    - Harmony P6 iPC
+    - Foxboro Control HMI Workstation
+    Siemens:
+    - Basic Panel KTP400
+    - Basic Panel KTP700
+    - Comfort Panel TP700
+    - Comfort Panel TP900
+    - Comfort Panel TP1200
+    - Unified Comfort MTP700
+    - Unified Comfort MTP1000
+    - Unified Comfort MTP1200
+    - Unified Comfort MTP1500
+    - SIMATIC IPC477E (Panel PC)
+    - WinCC Unified Client
+    - WinCC Client
+    - PCS 7 OS Client
+    Valmet:
+    - Valmet DNA Operator Station
+    WAGO:
+    - Touch Panel 600
+    Yokogawa:
+    - CENTUM VP HIS (Human Interface Station)
+    - CENTUM CS 3000 HIS (legacy)
+  IDS Sensor:
+    Cisco:
+    - Cyber Vision Sensor
+    Claroty:
+    - Claroty CTD Sensor
+    Dragos:
+    - Dragos Sensor
+    Nozomi Networks:
+    - Guardian
+  IED / Protection Relay:
+    ABB:
+    - Relion REF615
+    - Relion RET615
+    - Relion REM615
+    - Relion REF620
+    - Relion REX640
+    GE Vernova:
+    - Multilin D60
+    - Multilin L90
+    - Multilin T60
+    - Multilin F60
+    - Multilin 850
+    - Multilin 845
+    - Multilin 869
+    - Multilin 750/760 (legacy)
+    Hitachi Energy:
+    - Relion REL670
+    - Relion RED670
+    - Relion RET670
+    - Relion REC670
+    - Relion REB670
+    Schneider Electric:
+    - Easergy P3
+    - Easergy P5
+    - MiCOM P14x
+    - MiCOM P44x
+    - MiCOM P54x
+    - Sepam series 20
+    - Sepam series 40
+    - Sepam series 80
+    SEL (Schweitzer Engineering Laboratories):
+    - SEL-311C
+    - SEL-351
+    - SEL-411L
+    - SEL-421
+    - SEL-487E
+    - SEL-700G
+    - SEL-751
+    - SEL-787
+    Siemens:
+    - SIPROTEC 5
+    - SIPROTEC 4
+    - SIPROTEC Compact (7SJ80 / 7SK80)
+    - Reyrolle
+  Jump Host:
+    Dell:
+    - PowerEdge R650
+    - PowerEdge R660
+    - PowerEdge R750
+    - PowerEdge R760
+    - PowerEdge R740 (legacy)
+    - PowerEdge R640 (legacy)
+    HP / HPE:
+    - ProLiant DL360 Gen10
+    - ProLiant DL360 Gen11
+    - ProLiant DL380 Gen10
+    - ProLiant DL380 Gen11
+    Lenovo:
+    - ThinkSystem SR630
+    - ThinkSystem SR650
+  Network Switch:
+    Advantech:
+    - EKI-5000 series
+    - EKI-7000 series
+    Belden (Hirschmann):
+    - RSP series
+    - RS20 / RS30 (legacy)
+    - MACH1000
+    - MACH4000
+    - GRS1040
+    - BOBCAT
+    - OCTOPUS
+    Cisco:
+    - IE3300
+    - IE3400
+    - IE4000
+    - IE5000
+    - IE9300
+    - Catalyst 9200
+    - Catalyst 9300
+    - Catalyst 2960 (legacy)
+    Emerson:
+    - DeltaV Smart Switch
+    Fortinet:
+    - FortiSwitch Rugged 112F
+    - FortiSwitch Rugged 124F
+    - FortiSwitch 100/200 series
+    GE Vernova:
+    - MultiLink ML3000
+    - MultiLink ML1200
+    Hitachi Energy:
+    - AFS660
+    - AFS670
+    - AFS675
+    Honeywell:
+    - FTE Switch (Honeywell-supplied)
+    HPE Aruba:
+    - CX 6200
+    - CX 6300
+    - CX 8360
+    - 2930F
+    Juniper:
+    - EX2300
+    - EX3400
+    - EX4400
+    Moxa:
+    - EDS-400A series
+    - EDS-500E series
+    - EDS-G500E series
+    - IKS-6700A series
+    - ICS-G7800A series
+    - PT-7828 series
+    - MDS-G4000 series
+    - TSN-G5000 series
+    Phoenix Contact:
+    - FL SWITCH 2000 series
+    - FL SWITCH 3000 series
+    - FL SWITCH 4000 series
+    Red Lion:
+    - N-Tron NT24k
+    Rockwell Automation (Allen-Bradley):
+    - Stratix 2500
+    - Stratix 5400
+    - Stratix 5410
+    - Stratix 5700
+    - Stratix 5800
+    Schneider Electric:
+    - ConneXium TCSESM
+    - Modicon MCSESM / MCSESP
+    SEL (Schweitzer Engineering Laboratories):
+    - SEL-2730M
+    - SEL-2740S (SDN)
+    Siemens:
+    - SCALANCE XB-200
+    - SCALANCE XC-200
+    - SCALANCE XP-200
+    - SCALANCE X-300
+    - SCALANCE XM-400
+    - SCALANCE XR-500
+    - SCALANCE XC-300/400 (new gen)
+    - RUGGEDCOM RSG2100
+    - RUGGEDCOM RSG2300
+    - RUGGEDCOM RSG2488
+    - RUGGEDCOM RS900
+    - RUGGEDCOM RST2228
+    WAGO:
+    - 852 series
+    Westermo:
+    - Lynx series
+    - Redfox series
+    Yokogawa:
+    - Vnet/IP L2 Switch (Yokogawa-supplied)
+  OPC Server:
+    AVEVA (OSIsoft PI):
+    - PI Interface / Connector Node
+    Dell:
+    - PowerEdge R650
+    - PowerEdge R660
+    - PowerEdge R750
+    - PowerEdge R760
+    - PowerEdge R740 (legacy)
+    - PowerEdge R640 (legacy)
+    HP / HPE:
+    - ProLiant DL360 Gen10
+    - ProLiant DL360 Gen11
+    - ProLiant DL380 Gen10
+    - ProLiant DL380 Gen11
+    Lenovo:
+    - ThinkSystem SR630
+    - ThinkSystem SR650
+    PTC (Kepware):
+    - KEPServerEX
+    - Kepware Server
+    - ThingWorx Kepware Edge
+    Rockwell Automation (Allen-Bradley):
+    - FactoryTalk Linx Gateway
+    - RSLinx Classic OPC
+    Siemens:
+    - SIMATIC NET OPC Server
+    - WinCC OPC UA Server
+    Yokogawa:
+    - Exaopc
+  PLC:
+    ABB:
+    - AC500 V3 (PM5630 / PM5650 / PM5670)
+    - AC500 V2 (PM5xx)
+    - AC500-eCo
+    B&R Automation:
+    - X20CP1584
+    - X20CP3586
+    - Automation PC 910
+    - Automation PC 2200
+    Beckhoff:
+    - CX9020
+    - CX5100 series
+    - CX5200 series
+    - CX2030
+    - C6015 IPC
+    - C6017 IPC
+    Eaton:
+    - easyE4
+    Emerson:
+    - PACSystems RX3i (CPE330 / CPE400)
+    - PACSystems RX7i
+    - PACSystems RSTi-EP CPE
+    - VersaMax
+    - Series 90-30 (legacy)
+    Fuji Electric:
+    - MICREX-SX
+    Honeywell:
+    - ControlEdge PLC (CE900)
+    - ControlEdge HC900
+    - MasterLogic ML200
+    Mitsubishi Electric:
+    - MELSEC iQ-R (R04/R08/R16/R32/R120 CPU)
+    - MELSEC iQ-F FX5U
+    - MELSEC iQ-F FX5UC
+    - MELSEC iQ-F FX5UJ
+    - MELSEC Q series
+    - MELSEC L series
+    - MELSEC FX3 (legacy)
+    Omron:
+    - NX1P2
+    - NX102
+    - NX502
+    - NX701
+    - NJ101
+    - NJ501
+    - CJ2M
+    - CJ2H
+    - CP1E
+    - CP1H
+    - CS1 (legacy)
+    Phoenix Contact:
+    - PLCnext AXC F 1152
+    - PLCnext AXC F 2152
+    - PLCnext AXC F 3152
+    - ILC 1x1 (ILC 131/151/171/191)
+    Rockwell Automation (Allen-Bradley):
+    - ControlLogix 5580 (1756-L8x)
+    - ControlLogix 5570 (1756-L7x)
+    - ControlLogix 5560 (1756-L6x, legacy)
+    - CompactLogix 5380 (5069-L3xx)
+    - CompactLogix 5480
+    - CompactLogix 5370 (1769-L3x)
+    - Micro820
+    - Micro850
+    - Micro870
+    - MicroLogix 1100 (EOL)
+    - MicroLogix 1400 (EOL)
+    - SLC 500 (legacy)
+    - PLC-5 (legacy)
+    Schneider Electric:
+    - Modicon M580
+    - Modicon M340
+    - Modicon Quantum (legacy)
+    - Modicon Premium (legacy)
+    - Modicon M241
+    - Modicon M251
+    - Modicon M262
+    - Modicon Momentum
+    Siemens:
+    - S7-1200 CPU 1211C
+    - S7-1200 CPU 1212C
+    - S7-1200 CPU 1214C
+    - S7-1200 CPU 1215C
+    - S7-1200 CPU 1217C
+    - S7-1200 G2
+    - S7-1500 CPU 1511-1 PN
+    - S7-1500 CPU 1513-1 PN
+    - S7-1500 CPU 1515-2 PN
+    - S7-1500 CPU 1516-3 PN/DP
+    - S7-1500 CPU 1517-3 PN/DP
+    - S7-1500 CPU 1518-4 PN/DP
+    - S7-1500T (Technology CPU)
+    - S7-1500R CPU 1513R / 1515R
+    - S7-1500H CPU 1517H / 1518HF
+    - ET 200SP CPU 1510SP / 1512SP
+    - S7-1500 Software Controller
+    - S7-300 CPU 315-2 PN/DP
+    - S7-300 CPU 317-2 PN/DP
+    - S7-300 CPU 319-3 PN/DP
+    - S7-400 CPU 414-3 PN/DP
+    - S7-400 CPU 416-3 PN/DP
+    - S7-400H CPU 414-5H / 417-5H
+    - S7-200 (legacy)
+    - LOGO! 8
+    WAGO:
+    - PFC100
+    - PFC200 (750-82xx)
+    - Compact Controller CC100
+    - 750-881 (legacy)
+    Yokogawa:
+    - STARDOM FCN (NFCP100)
+    - STARDOM FCN (NFCP050)
+    - STARDOM FCJ (NFJT100)
+    - FA-M3 (F3SP71 / F3SP76)
+  Remote Access Gateway:
+    HMS Networks (Anybus/Ewon):
+    - Ewon Cosy 131
+    - Ewon Flexy 205
+  Remote I/O:
+    Advantech:
+    - ADAM-6000 series
+    - WISE-4000 series
+    Beckhoff:
+    - EtherCAT Terminals (EK1100 coupler)
+    Moxa:
+    - ioLogik E1200 series
+    - ioThinx 4510
+    Rockwell Automation (Allen-Bradley):
+    - 1756 ControlLogix I/O (1756-EN2T / EN4TR)
+    - FLEX 5000
+    - POINT I/O
+    - 1794 FLEX I/O
+    Siemens:
+    - ET 200SP
+    - ET 200MP
+    - ET 200M
+    - ET 200iSP
+    - ET 200eco PN
+    WAGO:
+    - 750 / 753 I/O System
+  Router:
+    Cisco:
+    - IR1101
+    - IR1800
+    - ISR 4000
+    - Catalyst 8000
+    Juniper:
+    - MX series
+    Moxa:
+    - EDR-810
+    - EDR-G903
+    - EDR-G9010
+    Red Lion:
+    - RAM 6000
+    - RAM 9000
+    Siemens:
+    - SCALANCE M876 (LTE)
+    - SCALANCE M874
+    - SCALANCE M800 series
+    - RUGGEDCOM RX1500
+    - RUGGEDCOM RX1400
+    Westermo:
+    - Merlin series
+  RTU:
+    Emerson:
+    - ROC800
+    - FloBoss 107
+    - ControlWave Micro
+    GE Vernova:
+    - D20MX RTU
+    Hitachi Energy:
+    - RTU520
+    - RTU530
+    - RTU540
+    - RTU560
+    Honeywell:
+    - ControlEdge RTU2020
+    - RC500
+    Schneider Electric:
+    - SCADAPack 470
+    - SCADAPack 570
+    - SCADAPack 575
+    - Easergy T300
+    - Saitel DR
+    SEL (Schweitzer Engineering Laboratories):
+    - SEL-3505 RTAC
+    - SEL-3530 RTAC
+    - SEL-3555 RTAC
+    Siemens:
+    - SICAM A8000 CP-8050
+    - SICAM A8000 CP-8031
+    - SICAM AK 3
+    - SIMATIC RTU3000C
+    Yokogawa:
+    - STARDOM FCN-RTU (NFCP050)
+  Safety Controller (SIS):
+    ABB:
+    - AC 800M HI (SM811 / SM812)
+    - AC500-S
+    Beckhoff:
+    - TwinSAFE EL6910
+    Emerson:
+    - DeltaV SIS SLS 1508
+    - DeltaV SIS (CHARM SZ)
+    - Ovation SIS
+    Honeywell:
+    - Safety Manager
+    - Safety Manager SC
+    - FSC (legacy)
+    Mitsubishi Electric:
+    - MELSEC iQ-R Safety (R08SFCPU)
+    - MELSEC QS
+    Omron:
+    - NX-SL5 Safety CPU
+    - G9SP
+    Phoenix Contact:
+    - PLCnext RFC 4072S
+    Rockwell Automation (Allen-Bradley):
+    - GuardLogix 5580 (1756-L8xES)
+    - Compact GuardLogix 5380
+    - AADvance
+    - Trusted (ICS Triplex)
+    Schneider Electric:
+    - Triconex Tricon CX
+    - Triconex Tricon (legacy)
+    - Triconex Trident
+    - Triconex Tri-GP
+    - Modicon M580 Safety
+    Siemens:
+    - S7-1500F (e.g. CPU 1516F-3 PN/DP)
+    - S7-1200 FC (e.g. CPU 1214FC)
+    - ET 200SP F-CPU
+    - S7-400F / FH
+    - S7-1500HF
+    Yokogawa:
+    - ProSafe-RS SSC10D
+    - ProSafe-RS SSC50D
+    - ProSafe-RS SSC60D
+    - ProSafe-RS S2SC70D (N-IO)
+    - ProSafe-SLS (legacy)
+  SCADA Server:
+    ABB:
+    - 800xA Aspect Server
+    - 800xA Connectivity Server
+    - Symphony Plus Operations Server
+    AVEVA (OSIsoft PI):
+    - AVEVA System Platform
+    - AVEVA Plant SCADA (Citect)
+    Dell:
+    - PowerEdge R650
+    - PowerEdge R660
+    - PowerEdge R750
+    - PowerEdge R760
+    - PowerEdge R740 (legacy)
+    - PowerEdge R640 (legacy)
+    Emerson:
+    - DeltaV Application Station
+    - OpenEnterprise SCADA
+    - Ovation Server
+    GE Vernova:
+    - Proficy iFIX Server
+    - Proficy CIMPLICITY Server
+    Hitachi Energy:
+    - MicroSCADA X
+    - Network Manager
+    Honeywell:
+    - Experion PKS Server
+    - Experion SCADA Server
+    - Experion LX Server
+    HP / HPE:
+    - ProLiant DL360 Gen10
+    - ProLiant DL360 Gen11
+    - ProLiant DL380 Gen10
+    - ProLiant DL380 Gen11
+    Iconics:
+    - GENESIS64
+    - GENESIS (v11)
+    Inductive Automation:
+    - Ignition Gateway
+    - Ignition Edge
+    Johnson Controls:
+    - Metasys Server (ADX)
+    Lenovo:
+    - ThinkSystem SR630
+    - ThinkSystem SR650
+    Rockwell Automation (Allen-Bradley):
+    - FactoryTalk View SE Server
+    - FactoryTalk Optix
+    Schneider Electric:
+    - EcoStruxure Geo SCADA Expert (ClearSCADA)
+    - Foxboro Control Software Server
+    Siemens:
+    - WinCC V7 / V8 Server
+    - WinCC Unified Server
+    - WinCC Professional Server
+    - WinCC OA
+    - PCS 7 OS Server
+    - PCS neo Server
+    Yokogawa:
+    - FAST/TOOLS SCADA Server
+    - CI Server (Collaborative Information Server)
+  Serial/Protocol Gateway:
+    ABB:
+    - COM600
+    Emerson:
+    - Emerson Wireless Gateway 1410
+    - Emerson Wireless Gateway 1420
+    Endress+Hauser:
+    - Fieldgate SFG500
+    - Fieldgate SFG250
+    GE Vernova:
+    - Multilin D400 Substation Gateway
+    HMS Networks (Anybus/Ewon):
+    - Anybus X-gateway
+    - Anybus Communicator
+    Honeywell:
+    - Series C FIM (Fieldbus Interface Module)
+    - PGM (Profibus Gateway Module)
+    - EHPM
+    Moxa:
+    - NPort 5100 series
+    - NPort 5200 series
+    - NPort 5600 series
+    - MGate MB3170
+    - MGate MB3270
+    - MGate MB3660
+    - MGate 5105
+    - MGate 5109
+    - MGate 5114
+    ProSoft Technology:
+    - PLX32-EIP-MBTCP
+    - PLX3x series
+    - MVI56E-MNET (in-chassis)
+    Red Lion:
+    - Data Station Plus
+    - FlexEdge DA50
+    - FlexEdge DA70
+    SEL (Schweitzer Engineering Laboratories):
+    - SEL-2032 Communications Processor
+    - SEL-3610 Port Server
+    Siemens:
+    - SIMATIC CP 1243-1
+    - SIMATIC CP 1543-1
+    - IE/PB Link PN IO
+    - PN/PN Coupler
+    Yokogawa:
+    - Unified Gateway Station (UGS)
+    - Generic Subsystem Gateway (GSGW)
+    - ALE111 / ALR121 comms
+  Server (Other):
+    Advantech:
+    - UNO-2000 series
+    - UNO-3000 series
+    AspenTech:
+    - Aspen DMC3 (APC)
+    Baker Hughes (Bently Nevada):
+    - System 1 Server
+    Claroty:
+    - Claroty xDome / CTD Server
+    Dell:
+    - PowerEdge R650
+    - PowerEdge R660
+    - PowerEdge R750
+    - PowerEdge R760
+    - PowerEdge R740 (legacy)
+    - PowerEdge R640 (legacy)
+    Dragos:
+    - Dragos SiteStore
+    - Dragos CentralStore
+    Emerson:
+    - AMS Device Manager Server
+    - DeltaV Batch Executive
+    Honeywell:
+    - Field Device Manager (FDM)
+    - Experion Domain/Directory Server
+    HP / HPE:
+    - ProLiant DL360 Gen10
+    - ProLiant DL360 Gen11
+    - ProLiant DL380 Gen10
+    - ProLiant DL380 Gen11
+    Lenovo:
+    - ThinkSystem SR630
+    - ThinkSystem SR650
+    Nozomi Networks:
+    - Central Management Console (CMC)
+    Yokogawa:
+    - Plant Resource Manager (PRM)
+    - Exapilot
+    - Exaplog
+    - Asset Management server
+  Time Server:
+    Meinberg:
+    - LANTIME M300
+    - LANTIME M1000
+    SEL (Schweitzer Engineering Laboratories):
+    - SEL-2488 Satellite Clock
+    - SEL-2401
+  Turbine / Machinery Control:
+    Baker Hughes (Bently Nevada):
+    - 3500 Series Machinery Protection
+    - Orbit 60
+    GE Vernova:
+    - Mark VIe
+    - Mark VIeS (Safety)
+    - Mark VI (legacy)
+    - Mark V (legacy)
+    Woodward:
+    - 505 / 505XT
+    - MicroNet Plus
+    - MicroNet TMR
+    - ProTech-GII
+    - easYgen
+  VFD / Drive:
+    ABB:
+    - ACS355
+    - ACS580
+    - ACS880
+    - ACS550 (legacy)
+    - ACS6000
+    Danfoss:
+    - VLT AutomationDrive FC 302
+    - VLT HVAC Drive FC 102
+    - VACON NXP
+    - VACON 100
+    Eaton:
+    - PowerXL DG1
+    - PowerXL DA1
+    Fuji Electric:
+    - FRENIC-MEGA
+    - FRENIC-Ace
+    Mitsubishi Electric:
+    - FR-A800
+    - FR-E800
+    - FR-F800
+    - FR-D700
+    Omron:
+    - 3G3MX2
+    - 3G3RX2
+    Rockwell Automation (Allen-Bradley):
+    - PowerFlex 525
+    - PowerFlex 753
+    - PowerFlex 755
+    - PowerFlex 755T
+    - PowerFlex 6000T
+    Schneider Electric:
+    - Altivar ATV320
+    - Altivar ATV340
+    - Altivar ATV630
+    - Altivar ATV930
+    - Altivar ATV1200
+    Siemens:
+    - SINAMICS V20
+    - SINAMICS G120
+    - SINAMICS G120X
+    - SINAMICS G150
+    - SINAMICS S120
+    - SINAMICS S150
+    - SINAMICS PERFECT HARMONY
+    Toshiba:
+    - TOSVERT VF-AS3
+    Yaskawa:
+    - GA800
+    - GA700
+    - GA500
+    - A1000 (legacy)
+    - V1000
+  Wireless AP:
+    Belden (Hirschmann):
+    - BAT867
+    - BAT450
+    Cisco:
+    - Catalyst IW9167
+    - IW3702
+    Fortinet:
+    - FortiAP series
+    HPE Aruba:
+    - Aruba 500 series
+    - Aruba 600 series
+    Moxa:
+    - AWK-1137C
+    - AWK-3131A
+    - AWK-4131A
+    ProSoft Technology:
+    - RadioLinx RLX2
+    Siemens:
+    - SCALANCE W774
+    - SCALANCE W788
+    - SCALANCE W1700 series

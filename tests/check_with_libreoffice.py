@@ -2,17 +2,16 @@
 
     python tests/check_with_libreoffice.py
 
-1. For the blank template and both examples: LibreOffice's result for every
-   formula cell must match the value build_kit.py stored (calculated in Python).
-2. Paste pcap2inventory's demo assets.csv into the blank template's
-   "Import pcap2inventory" sheet, recalculate, and compare with tools/p2i.py.
+For both blank templates (English and Arabic Field Guide) and both examples,
+LibreOffice's result for every formula cell must match the value build_kit.py
+stored (calculated in Python). The templates check against today's date, so
+their As-of cell on Summary is set to the date build_kit.py used first.
 
 Needs LibreOffice (soffice).
 """
 
 from __future__ import annotations
 
-import csv
 import datetime as dt
 import shutil
 import subprocess
@@ -26,9 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_kit  # noqa: E402
-import p2i  # noqa: E402
-
-TODAY_CELLS = {("Lists", "Z2"), ("Dashboard", "A2")}   # depend on TODAY() in the blank template
 
 
 def recalc(path: Path) -> None:
@@ -66,16 +62,18 @@ def formula_values(path: Path) -> dict:
     return out
 
 
-def compare(name: str, src: Path, tmp: Path, skip=frozenset()) -> int:
+def compare(name: str, src: Path, tmp: Path, asof: dt.date | None = None) -> int:
     expected = formula_values(src)
     work = tmp / src.name
     shutil.copy(src, work)
+    if asof:
+        wb = openpyxl.load_workbook(work)
+        wb["Summary"]["B6"] = dt.datetime.combine(asof, dt.time())
+        wb.save(work)
     recalc(work)
     got = openpyxl.load_workbook(work, data_only=True)
     bad = []
     for (sheet, ref), exp in expected.items():
-        if (sheet, ref) in skip:
-            continue
         val = norm(got[sheet][ref].value)
         if isinstance(exp, (int, float)) and isinstance(val, (int, float)):
             same = abs(exp - val) < 1e-9
@@ -90,45 +88,6 @@ def compare(name: str, src: Path, tmp: Path, skip=frozenset()) -> int:
     return 0
 
 
-def check_import(tmp: Path) -> int:
-    src = ROOT / "tests" / "data" / "pcap2inventory-demo-assets.csv"
-    text = src.read_text(encoding="utf-8")
-    work = tmp / "import.xlsx"
-    shutil.copy(ROOT / "kit" / "ot-asset-register.xlsx", work)
-    wb = openpyxl.load_workbook(work)
-    ws = wb["Import pcap2inventory"]
-    for r, row in enumerate(csv.reader(text.lstrip("\ufeff").splitlines()), start=6):
-        for c, val in enumerate(row, start=1):
-            ws.cell(row=r, column=c, value=val)
-    wb.save(work)
-    recalc(work)
-    got = openpyxl.load_workbook(work, data_only=True)["Import pcap2inventory"]
-    expected = p2i.convert(text)
-    bad = []
-    for i, exp in enumerate(expected):
-        r = 7 + i
-        for j, col in enumerate(build_kit.COLS):
-            k = col["key"]
-            if k not in exp:
-                continue
-            want = norm(exp[k]) if exp[k] is not None else ""
-            have = norm(got.cell(row=r, column=29 + j).value)
-            if isinstance(want, float) and isinstance(have, (int, float)):
-                ok = abs(want - have) < 1e-9
-            else:
-                ok = want == have
-            if not ok:
-                bad.append(f"row {r} {k}: expected {want!r}, LibreOffice {have!r}")
-    extra = norm(got.cell(row=7 + len(expected), column=29).value)
-    if extra != "":
-        bad.append(f"row {7 + len(expected)} should be empty, got {extra!r}")
-    if bad:
-        print("import:", *bad[:40], sep="\n  ")
-        return 1
-    print(f"import: {len(expected)} pcap2inventory rows convert the same in LibreOffice and tools/p2i.py")
-    return 0
-
-
 def main() -> int:
     if not (shutil.which("soffice") or shutil.which("libreoffice")):
         print("LibreOffice not found")
@@ -136,10 +95,10 @@ def main() -> int:
     rc = 0
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        rc |= compare("template", ROOT / "kit" / "ot-asset-register.xlsx", tmp, TODAY_CELLS)
+        for lang, rel in build_kit.TEMPLATES.items():
+            rc |= compare(f"template ({lang})", ROOT / rel, tmp, build_kit.TEMPLATE_ASOF)
         for n in ("water-plant", "factory"):
             rc |= compare(n, ROOT / "examples" / f"{n}.xlsx", tmp)
-        rc |= check_import(tmp)
     return rc
 
 

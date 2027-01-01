@@ -21,8 +21,7 @@ EXAMPLE_NAMES = ("water-plant", "factory")
 # Capacity of the workbook: data rows on each sheet
 ASSET_ROWS = 1000
 ZONE_ROWS = 100
-CONDUIT_ROWS = 200
-CHANGE_ROWS = 300
+CONDUIT_ROWS = 100
 
 LEVEL_ORDER = [0, 1, 2, 3, 3.5, 4, 5]
 
@@ -38,15 +37,24 @@ def register() -> dict:
 
 
 @cache
-def asset_types() -> list[dict]:
-    types = _load(DATA / "asset-types.yaml")["types"]
-    for t in types:
-        t.setdefault("backup", False)
-        t.setdefault("sis", False)
-        t.setdefault("boundary", False)
-        t.setdefault("otcc", [])
-        t.setdefault("p2i", [])
-    return types
+def roles() -> list[dict]:
+    out = _load(DATA / "roles.yaml")["roles"]
+    for r in out:
+        r.setdefault("holds_program", False)
+        r.setdefault("sis", False)
+        r.setdefault("boundary", False)
+        r.setdefault("p2i", [])
+    return out
+
+
+@cache
+def catalogue() -> dict[str, dict[str, list[str]]]:
+    return _load(DATA / "catalogue.yaml")["catalogue"]
+
+
+@cache
+def field_guide() -> dict:
+    return _load(DATA / "field-guide.yaml")
 
 
 @cache
@@ -74,20 +82,29 @@ def otcc_controls() -> dict[str, dict]:
     return out
 
 
+def level_names() -> dict:
+    """Purdue level number -> the drop-down value, for example 1 -> 'L1 - Basic Control'."""
+    return {float(x["level"]): x["value"] for x in register()["levels"]}
+
+
 def level_label(level) -> str:
-    if level is None or level == "":
-        return ""
-    return "3.5" if float(level) == 3.5 else str(int(level))
+    """The drop-down value for a level number; '' when empty."""
+    lv = to_level(level)
+    return level_names().get(lv, "") if lv is not None else ""
 
 
 def to_level(v):
-    """Excel stores a Purdue level as a number; anything else counts as empty."""
+    """A Purdue level as a number: from a number, or from a drop-down value like 'L3.5 - OT DMZ'."""
     if v is None or v == "" or isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
         return float(v)
+    s = str(v).strip()
+    for num, name in level_names().items():
+        if s.casefold() == name.casefold():
+            return num
     try:
-        return float(str(v).strip())
+        return float(s)
     except ValueError:
         return None
 
@@ -102,16 +119,22 @@ def to_date(v):
     return dt.date.fromisoformat(str(v)[:10])
 
 
+def _fields(name, kind, items, keys):
+    out = []
+    for item in items:
+        unknown = set(item) - set(keys)
+        if unknown:
+            raise ValueError(f"{name}: unknown {kind} fields {sorted(unknown)} in {item}")
+        out.append({k: item.get(k) for k in keys})
+    return out
+
+
 @cache
 def example(name: str) -> dict:
-    """An example register: settings, assets, zones, conduits, changes."""
+    """An example inventory: settings, assets, zones, conduits."""
     reg = _load(EXAMPLES / f"{name}.yaml")
-    keys = [c["key"] for c in register()["columns"]]
-    assets = []
-    for a in reg["assets"]:
-        unknown = set(a) - set(keys)
-        if unknown:
-            raise ValueError(f"{name}: unknown asset fields {sorted(unknown)} in {a.get('id')}")
-        assets.append({k: a.get(k) for k in keys})
-    reg["assets"] = assets
+    r = register()
+    reg["assets"] = _fields(name, "asset", reg["assets"], [c["key"] for c in r["columns"] if c["kind"] != "auto"])
+    reg["zones"] = _fields(name, "zone", reg["zones"], [c["key"] for c in r["zone_columns"]])
+    reg["conduits"] = _fields(name, "conduit", reg["conduits"], [c["key"] for c in r["conduit_columns"]])
     return reg

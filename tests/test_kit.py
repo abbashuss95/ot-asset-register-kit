@@ -15,65 +15,83 @@ import pytest
 import build_kit
 import checks
 import p2i
-from kit_data import EXAMPLE_NAMES, ROOT, asset_types, example, otcc_controls, register
+from kit_data import EXAMPLE_NAMES, ROOT, catalogue, example, field_guide, otcc_controls, register, roles
 
 REG = register()
 
 
 def test_otcc_ids_exist_and_have_arabic():
     ctl = otcc_controls()
-    used = {x for c in REG["checks"] + REG["conduit_checks"] for x in c["otcc"]}
-    used |= {x["id"] for x in REG["otcc_links"]} | {x for t in asset_types() for x in t["otcc"]}
+    used = {x for c in REG["checks"] + REG["conduit_checks"] for x in c["otcc"]} | {x["id"] for x in REG["otcc_links"]}
     missing = sorted(u for u in used if u not in ctl)
     assert not missing, f"unknown OTCC IDs: {missing}"
     assert all(ctl[u]["title_ar"] for u in used)
 
 
+def test_cisa_priorities():
+    """CISA's Appendix A, Table 1: 14 high-priority attributes; the rest of the columns are marked as such."""
+    high = [c["en"] for c in REG["columns"] if c["priority"] == "High"]
+    assert len(high) == 14 and len(checks.HIGH_FIELDS) == 14
+    assert {c["priority"] for c in REG["columns"]} <= {"High", "Medium", "Low", "Taxonomy", "Tracking", "Auto"}
+    by = {c["key"]: c["priority"] for c in REG["columns"]}
+    assert by["owner"] == by["firmware"] == by["vlan"] == by["backup"] == "Medium"
+    assert by["serial"] == by["notes"] == "Low"
+
+
 def test_every_text_has_both_languages():
     for c in REG["columns"]:
-        assert c["en"] and c["ar"] and c["help_en"] and c["help_ar"], c["key"]
+        assert c["en"] and c["help_en"] and c["help_ar"], c["key"]
     for c in REG["checks"] + REG["conduit_checks"]:
-        for k in ("en", "ar", "rule_en", "rule_ar", "fix_en", "fix_ar"):
+        for k in ("en", "ar", "text_en", "text_ar"):
             assert c[k], (c["code"], k)
-    for t in asset_types():
-        for k in ("en", "ar", "desc_en", "desc_ar"):
-            assert t[k], (t["id"], k)
+    for x in REG["levels"]:
+        assert x["value"] and x["ar"]
     for link in REG["otcc_links"]:
         assert link["how_en"] and link["how_ar"]
+    g = field_guide()
+    assert len(g["en"]["tips"]) == len(g["ar"]["tips"])
+    assert len(g["en"]["zones"]) == len(g["ar"]["zones"]) and len(g["en"]["conduits"]) == len(g["ar"]["conduits"])
 
 
-def test_lists_and_types_are_unique():
-    ids = [t["id"] for t in asset_types()]
+def test_lists_and_roles_are_unique():
+    ids = [r["id"] for r in roles()]
     assert len(ids) == len(set(ids))
     for name, items in REG["lists"].items():
-        vals = [i["value"] for i in items]
-        assert len(vals) == len(set(vals)), name
-    roles = [r for t in asset_types() for r in t["p2i"]]
-    assert len(roles) == len(set(roles))
+        assert len(items) == len(set(items)), name
+    mapped = [x for r in roles() for x in r["p2i"]]
+    assert len(mapped) == len(set(mapped))
+
+
+def test_catalogue_roles_exist():
+    ids = {r["id"] for r in roles()}
+    assert set(catalogue()) <= ids
+    for role, makers in catalogue().items():
+        assert makers, role
 
 
 def test_pcap2inventory_roles_all_mapped():
     # role names used by pcap2inventory (pcap2inventory/roles.py, ROLE_LEVELS)
-    roles = {"Field device / remote I/O", "Controller (PLC / RTU / IED)", "Building automation controller",
+    names = {"Field device / remote I/O", "Controller (PLC / RTU / IED)", "Building automation controller",
              "HMI / SCADA server", "Engineering workstation", "Building automation workstation",
              "OPC UA / data server", "Historian / database server", "Infrastructure server (DNS / NTP / directory)",
              "IT host", "Unrecognised industrial client", "Router / gateway", "Network device",
              "External / internet host", "Unknown"}
-    assert roles <= set(p2i.ROLE_TO_TYPE)
+    assert names <= set(p2i.ROLE_TO_TYPE)
 
 
 @pytest.mark.parametrize("name", EXAMPLE_NAMES)
 def test_examples_are_valid(name):
     reg = example(name)
     lists = REG["lists"]
-    types = {t["id"] for t in asset_types()}
-    zones = {z["id"] for z in reg["zones"]}
-    allowed = {c["key"]: {i["value"] for i in lists[c["list"]]} for c in REG["columns"]
-               if c.get("list") and c["list"] in lists}
+    role_ids = {r["id"] for r in roles()}
+    zones = {z["name"] for z in reg["zones"]}
+    strict = {"criticality": set(lists["criticality"]), "status": set(lists["status"]),
+              "source": set(lists["source"]), "logging": set(lists["logging"]) | {"N/A"},
+              "backup": set(lists["backup"]) | {"N/A"}, "os": set(lists["os"])}
     for a in reg["assets"]:
-        if a["type"]:
-            assert a["type"] in types, a["id"]
-        for k, vals in allowed.items():
+        if a["role"]:
+            assert a["role"] in role_ids, a["id"]
+        for k, vals in strict.items():
             if a.get(k) not in (None, ""):
                 assert a[k] in vals, (a["id"], k, a[k])
         if a.get("level") is not None:
@@ -95,30 +113,33 @@ def test_expected_example_results():
     w = checks.evaluate(example("water-plant"))
     assert w["totals"]["assets"] == 34 and w["totals"]["decommissioned"] == 1
     by = {r["asset"]["id"]: r["codes"] for r in w["assets"]}
-    assert by["HMI-02"] == ["D3", "S1", "L1", "U1"]
+    assert by["HMI-02"] == ["D3", "S1", "L1"]
     assert by["SIS-SCR-01"] == ["L1", "Z2"]
     assert by["PLC-OLD-01"] == []          # decommissioned: kept, not checked
     assert by["FW-OT-01"] == []            # firewall: no level/zone check
     f = checks.evaluate(example("factory"))
-    assert [r["asset"]["id"] for r in f["action"]][:3] == ["PLC-L2-01", "ROB-L2-01", "GW-L2-01"]
+    assert [r["asset"]["id"] for r in f["action"]][:3] == ["ROB-L2-01", "SAF-L2-01", "GW-L2-01"]
 
 
 def test_check_rules_edge_cases():
-    base = {"settings": {"asof": "2026-06-30", "review_days": 30, "backup_days": 10},
-            "zones": [{"id": "A", "level_from": 1, "level_to": 1, "sis": "No"},
-                      {"id": "S", "level_from": 0, "level_to": 1, "sis": "yes"},
-                      {"id": "I", "level_from": 5, "level_to": 5}],
+    base = {"settings": {"asof": "2026-06-30", "review_days": 30},
+            "zones": [{"name": "A", "level_from": 1, "level_to": 1, "sis": "No"},
+                      {"name": "S", "level_from": 0, "level_to": 1, "sis": "yes"},
+                      {"name": "I", "level_from": 5, "level_to": 5}],
             "conduits": [{"id": "c1", "zone_a": "a", "zone_b": "I", "path": "Firewall", "purpose": "x"},
                          {"id": "c2", "zone_a": "S", "zone_b": "A", "purpose": "x"}]}
-    a = {"id": "X", "name": "x", "type": "sis controller", "level": 1, "zone": "s", "owner": "o",
-         "criticality": "High", "verified": "2026-06-01", "backup": "offline copy", "backup_date": "2026-06-25"}
+    a = {"id": "X", "hostname": "x", "role": "safety controller (sis)", "level": "L1 - Basic Control", "zone": "s",
+         "owner": "o", "criticality": "High", "verified": "2026-06-01", "backup": "project / config file",
+         "logging": "Syslog to SIEM", "os": "N/A"}
     r = checks.evaluate({**base, "assets": [a]})
     assert r["assets"][0]["codes"] == []                       # case-insensitive like Excel
-    r = checks.evaluate({**base, "assets": [{**a, "verified": "2026-05-30", "backup_date": "2026-06-19"}]})
-    assert r["assets"][0]["codes"] == ["V1", "B2"]             # 31 and 11 days old
-    r = checks.evaluate({**base, "assets": [{**a, "zone": "A", "vulns": "3"}]})
-    assert r["assets"][0]["codes"] == ["Z2"]                   # text vulns count as 0, like N()
+    r = checks.evaluate({**base, "assets": [{**a, "verified": "2026-05-30", "backup": "unknown", "logging": "none",
+                                             "os": "Windows 7 (eol)"}]})
+    assert r["assets"][0]["codes"] == ["V1", "S1", "B1", "L1"]  # 31 days old
+    r = checks.evaluate({**base, "assets": [{**a, "zone": "A"}]})
+    assert r["assets"][0]["codes"] == ["Z2"]
     assert [c["codes"] for c in r["conduits"]] == [["K4"], []]   # firewall path: K1 not raised
+    assert r["assets"][0]["completeness"] == pytest.approx(6 / 14)
 
 
 @pytest.fixture(scope="module")
@@ -138,39 +159,52 @@ def test_committed_files_up_to_date():
     assert out.returncode == 0, out.stdout
 
 
-def _cell_values(path):
-    wb = openpyxl.load_workbook(path, data_only=True)
-    return wb
-
-
 @pytest.mark.parametrize("name", EXAMPLE_NAMES)
 def test_workbook_matches_python(built, name):
     wb = openpyxl.load_workbook(built[f"examples/{name}.xlsx"], data_only=True)
     res = checks.evaluate(example(name))
-    ws = wb["Assets"]
+    ws = wb["Asset Inventory"]
     ci = {k: openpyxl.utils.column_index_from_string(v) for k, v in build_kit.L.items()}
     for i, r in enumerate(res["assets"]):
         row = build_kit.FIRST + i
         assert ws.cell(row, ci["id"]).value == (r["asset"]["id"] or None)
-        assert ws.cell(row, ci["issues_n"]).value == r["issues"]
+        assert ws.cell(row, ci["issues_n"]).value == (r["issues"] if r["active"] else None)
         for c in checks.ASSET_CHECKS:
-            assert ws.cell(row, ci["f_" + c]).value == int(r["flags"][c]), (r["asset"]["id"], c)
+            col = openpyxl.utils.column_index_from_string(build_kit.FCOL[c])
+            assert ws.cell(row, col).value == int(r["flags"][c]), (r["asset"]["id"], c)
     assert ws.cell(build_kit.FIRST + len(res["assets"]), ci["active"]).value == 0
-    d = wb["Dashboard"]
-    assert d["B6"].value == res["totals"]["assets"]
+    s = wb["Summary"]
+    labels = {s.cell(r, 1).value: s.cell(r, 2).value for r in range(1, s.max_row + 1)}
+    assert labels["In scope (not Decommissioned)"] == res["totals"]["assets"]
+    assert labels["Assets with at least one issue"] == res["totals"]["with_issues"]
     act = wb["Action list"]
     ids = [act.cell(5 + i, 2).value for i in range(len(res["action"]))]
     assert ids == [x["asset"]["id"] for x in res["action"]]
     assert act.cell(5 + len(res["action"]), 2).value in (None, "")
 
 
-def test_template_is_empty_and_has_all_sheets(built):
-    wb = openpyxl.load_workbook(built["kit/ot-asset-register.xlsx"])
-    assert wb.sheetnames[:5] == ["Start", "Assets", "Zones", "Conduits", "Dashboard"]
-    assert wb["Assets"]["A5"].value is None
-    assert wb["Lists"].sheet_state == "hidden"
-    dv = [d for d in wb["Assets"].data_validations.dataValidation if "C5" in str(d.sqref)]
-    assert dv and "Asset types" in dv[0].formula1
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_template_layout(built, lang):
+    wb = openpyxl.load_workbook(built[build_kit.TEMPLATES[lang]])
+    assert wb.sheetnames == ["Asset Inventory", "Zones", "Conduits", "Summary", "Action list", "Field Guide",
+                             "Lists", "Cat_RM", "Cat_MM"]
+    ai = wb["Asset Inventory"]
+    assert [c.value for c in ai[4]][:26] == [c["en"] for c in REG["columns"]]
+    assert ai["A5"].value == "PLC-U1-001" and ai["A6"].value is None     # one example row
+    for n in ("Lists", "Cat_RM", "Cat_MM"):
+        assert wb[n].sheet_state == "hidden", n
+    assert wb["Summary"].protection.sheet and wb["Action list"].protection.sheet
+    assert not ai.protection.sheet
+    dv = {str(d.sqref).split(":")[0]: d.formula1 for d in ai.data_validations.dataValidation}
+    assert "Zones" in dv["L5"] and "Cat_RM" in dv["D5"] and "Cat_MM" in dv["E5"]
+    guide = [wb["Field Guide"].cell(r, 3).value for r in range(2, 28)]
+    arabic = any(re.search("[\u0600-\u06ff]", str(x or "")) for x in guide)
+    assert arabic == (lang == "ar")
+    if lang == "en":   # the English copy has no Arabic anywhere
+        for ws in wb.worksheets:
+            for row in ws.iter_rows():
+                for c in row:
+                    assert not re.search("[\u0600-\u06ff]", str(c.value or "")), (ws.title, c.coordinate)
 
 
 def test_csv_round_trip(built):
@@ -178,34 +212,31 @@ def test_csv_round_trip(built):
     assert text.startswith("\ufeff")
     rows = list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
     assert len(rows) == len(example("water-plant")["assets"])
-    assert rows[0]["Asset ID"] == "PLC-INT-01" and rows[0]["Purdue level"] == "1"
+    assert rows[0]["Asset ID"] == "PLC-INT-01" and rows[0]["Purdue Level"] == "L1 - Basic Control"
 
 
 def test_p2i_conversion():
     text = (ROOT / "tests" / "data" / "pcap2inventory-demo-assets.csv").read_text(encoding="utf-8")
     rows = p2i.convert(text)
     assert len(rows) == 19
-    plc = next(r for r in rows if r["name"] == "plc-intake")
-    assert plc["type"] == "PLC" and plc["level"] == 1 and plc["zone"] == "Z1"
+    plc = next(r for r in rows if r["hostname"] == "plc-intake")
+    assert plc["role"] == "PLC" and plc["level"] == 1 and plc["zone"] == "Basic control"
     assert plc["verified"] == dt.date(2026, 1, 15)
 
 
 def test_readme_numbers_match_examples():
     """Numbers quoted in the README must be what the examples really produce."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for name in EXAMPLE_NAMES:
-        t = checks.evaluate(example(name))["totals"]
-        m = re.search(rf"<!-- {name}: (\d+) assets, (\d+) with issues, (\d+) high with issues -->", readme)
-        assert m, f"README marker for {name} missing"
-        assert tuple(int(x) for x in m.groups()) == (t["assets"], t["with_issues"], t["high_with_issues"])
+    for readme in ("README.md", "README.ar.md"):
+        text = (ROOT / readme).read_text(encoding="utf-8")
+        for name in EXAMPLE_NAMES:
+            t = checks.evaluate(example(name))["totals"]
+            m = re.search(rf"<!-- {name}: (\d+) assets, (\d+) with issues, (\d+) high with issues -->", text)
+            assert m, f"{readme}: marker for {name} missing"
+            assert tuple(int(x) for x in m.groups()) == (t["assets"], t["with_issues"], t["high_with_issues"])
 
 
 def test_readme_counts_match_data():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    from kit_data import glossary
-    assert f"type ({len(asset_types())} OT asset types)" in readme
-    assert f"{len(glossary())} terms" in readme
-    assert f"{len(REG['otcc_links'])} OTCC controls the register supports" in readme
     assert f"**{len(REG['columns'])} columns**" in readme
     assert f"**{len(REG['checks']) + len(REG['conduit_checks'])} checks**" in readme
     for c in REG["checks"] + REG["conduit_checks"]:

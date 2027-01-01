@@ -1,0 +1,167 @@
+# The Field Guide sheet, in English and Arabic. The column explanations come from register.yaml
+# (help_en / help_ar) and the check texts from its checks (text_en / text_ar).
+en:
+  column_header: Why it matters / what to write
+  tips:
+  - 'Practical tips:'
+  - 1) Start with High-criticality devices and devices that talk outside the OT network, then do the rest.
+  - 2) Export the devices from Dragos (IP, MAC, vendor, model, protocols) and paste them, then add location, owner
+    and criticality by hand from the walkdown.
+  - '3) Update Last Verified every time you check a device. The goal: nothing older than 180 days.'
+  - '4) The drop-downs accept free text (except Criticality and Status). To add a permanent option, type it at the
+    bottom of the right column on the Lists sheet and it shows in the list. (The sheet is hidden: right-click any
+    sheet tab and choose Unhide.)'
+  - '5) The lists are linked: pick Asset Role / Type first, then Manufacturer (only makers of that type show), then
+    Model (only that maker''s models for that type show).'
+  - '6) To add a model: on Cat_MM insert a row directly under the models with the same key (Role|Manufacturer).
+    To add a maker for a device type: insert a row on Cat_RM under the same type. Matching rows must stay next to
+    each other. (The sheet is hidden: right-click any sheet tab and choose Unhide.)'
+  - 7) Don't add columns unless they have a clear use (vulnerabilities, incidents, maintenance). Every extra column
+    is extra upkeep.
+  - '8) CISA''s Appendices B to D group zones by function (safety systems, control systems, networking...), not
+    by Purdue level. That''s why there are two columns: Purdue Level for the level and Security Zone for the zone.'
+  - 9) The risk numbers on the Summary sheet leave out Decommissioned devices. Summary and Action list are protected
+    without a password so the formulas aren't typed over by mistake.
+  - '10) The order: fill in Asset Inventory first, then define your zones on Zones and the connections on Conduits,
+    then read Summary and the Action list. OTCC numbers are unofficial summaries; the NCA document is the reference.'
+  - 'Source: CISA and partners, Foundations for OT Cybersecurity: Asset Inventory Guidance for Owners and Operators,
+    13 August 2025, Appendix A, Table 1.'
+  zones_title: Zones sheet
+  zones:
+  - - Zone name
+    - High
+    - 'The zone''s name. These names fill the Security Zone drop-down on the inventory sheet. Ideas from CISA''s
+      taxonomy: Safety Systems, Control Systems, Monitoring Systems, Power Systems, Networking Equipment, OT DMZ.'
+    - Control Systems
+  - - Purdue level from / to
+    - High
+    - The lowest and highest Purdue level in the zone. Check Z1 compares each device's level with this range.
+    - L1 to L2
+  - - SIS zone
+    - Medium
+    - Yes if the zone is for safety systems. Check Z2 makes sure SIS controllers are in one.
+    - 'No'
+  - - Purpose / Owner
+    - Medium
+    - Why the zone exists and who is responsible for it.
+    - Operations - Unit 1
+  - - Target SL (optional)
+    - Low
+    - The target security level from your risk assessment (IEC 62443-3-2), if you set one.
+    - SL 2
+  - - Assets / High / With issues
+    - Auto
+    - Calculated from the inventory sheet. Don't type here.
+    - auto
+  conduits_title: Conduits sheet (connections between zones)
+  conduits:
+  - - Conduit ID / Zone A / Zone B
+    - High
+    - The connection's ID and the two zones it joins. Pick the zones from the list.
+    - C-01
+  - - Protocols / Purpose
+    - Medium
+    - The protocols that pass, and why the connection exists and who approved it. Check K3 flags an empty purpose.
+    - SIS status to the HMIs
+  - - Path / control
+    - Medium
+    - 'What controls the connection: Firewall, DMZ, Jump host or Data diode. Check K1 flags a connection that skips
+      levels without one.'
+    - Firewall
+  - - Remote access
+    - Medium
+    - Whether there is remote access over this connection. Direct vendor access is flagged by check K2.
+    - None
+  - - Issues / Check results
+    - Auto
+    - Calculated. Don't type here.
+    - auto
+  checks_title: Checks (they run by themselves on every row that is not Decommissioned)
+  checks_head:
+  - Code and name
+  - OTCC
+  - What it finds and what to do
+  - 'On'
+  dropped: 'Checks in ot-asset-register-kit that are not here, because the template has no column for them: default
+    passwords (P1), direct remote access to a device (R1), backup age (B2), open vulnerabilities (U1).'
+ar:
+  column_header: ليش هذا الحقل مهم / وش تكتب فيه
+  tips:
+  - 'نصائح عملية:'
+  - 1) ابدأ بالأجهزة High criticality وبالأجهزة اللي تتواصل خارج شبكة OT، ثم كمّل الباقي.
+  - 2) صدّر الأجهزة من Dragos (IP, MAC, Vendor, Model, Protocols) والصقها، ثم كمّل الموقع والمسؤول والـ Criticality
+    يدوياً من الزيارة الميدانية.
+  - '3) حدّث عمود Last Verified كل ما تتأكد من جهاز. الهدف: لا شيء أقدم من 180 يوم.'
+  - '4) القوائم المنسدلة تقبل الكتابة الحرة (إلا Criticality و Status). لإضافة خيار دائم: اكتبه أسفل العمود المناسب
+    في ورقة Lists ويظهر في القائمة تلقائياً. (الورقة مخفية: اضغط يمين على أي تبويب ثم Unhide.)'
+  - '5) القوائم متسلسلة: اختر Asset Role / Type أولاً، ثم Manufacturer (تظهر الشركات اللي تصنع هذا النوع فقط)، ثم
+    Model (تظهر موديلات هذه الشركة لهذا النوع فقط).'
+  - '6) لإضافة موديل جديد: في ورقة Cat_MM أدرج صفاً مباشرة تحت الموديلات التي لها نفس المفتاح (Role|Manufacturer).
+    لإضافة شركة لنوع جهاز: أدرج صفاً في Cat_RM تحت نفس النوع. الصفوف المتشابهة لازم تكون متجاورة. (الورقة مخفية:
+    اضغط يمين على أي تبويب ثم Unhide.)'
+  - 7) لا تضيف أعمدة إلا لو لها استخدام واضح (ثغرات، حوادث، صيانة). كل عمود زيادة = شغل صيانة زيادة.
+  - '8) CISA في الملاحق B إلى D تقسم المناطق حسب الوظيفة (أنظمة السلامة، أنظمة التحكم، الشبكات...)، مو حسب Purdue.
+    عشان كذا صار فيه عمودين: Purdue Level للمستوى، و Security Zone للمنطقة.'
+  - 9) ملخص المخاطر في ورقة Summary ما يحسب الأجهزة اللي حالتها Decommissioned. ورقتا Summary و Action list مقفولة
+    بدون كلمة سر عشان ما تنكتب المعادلات فوقها بالغلط.
+  - '10) الترتيب: عبّي Asset Inventory أول، بعدين عرّف مناطقك في Zones واتصالاتها في Conduits، وبعدها شوف Summary
+    و Action list. أرقام OTCC ملخصات غير رسمية، والمرجع وثيقة الهيئة الوطنية للأمن السيبراني.'
+  - 'المصدر: CISA وشركاؤها، Foundations for OT Cybersecurity: Asset Inventory Guidance for Owners and Operators،
+    13 أغسطس 2025، الملحق A جدول 1.'
+  zones_title: ورقة Zones (المناطق)
+  zones:
+  - - Zone name
+    - High
+    - 'اسم المنطقة. هذي الأسماء تطلع في قائمة Security Zone في ورقة الجرد. أفكار من تصنيف CISA: Safety Systems،
+      Control Systems، Monitoring Systems، Power Systems، Networking Equipment، OT DMZ.'
+    - Control Systems
+  - - Purdue level from / to
+    - High
+    - أقل وأعلى مستوى Purdue في المنطقة. الفحص Z1 يقارن مستوى كل جهاز بهذا المدى.
+    - L1 إلى L2
+  - - SIS zone
+    - Medium
+    - Yes لو المنطقة مخصصة لأنظمة السلامة. الفحص Z2 يتأكد إن متحكمات SIS فيها.
+    - 'No'
+  - - Purpose / Owner
+    - Medium
+    - ليش المنطقة موجودة ومين المسؤول عنها.
+    - Operations - Unit 1
+  - - Target SL (optional)
+    - Low
+    - مستوى الأمان المستهدف من تقييم المخاطر (IEC 62443-3-2)، لو حددته.
+    - SL 2
+  - - Assets / High / With issues
+    - Auto
+    - يحسب تلقائياً من ورقة الجرد. لا تكتب فيه.
+    - auto
+  conduits_title: ورقة Conduits (الاتصالات بين المناطق)
+  conduits:
+  - - Conduit ID / Zone A / Zone B
+    - High
+    - رقم الاتصال والمنطقتين اللي بينهم. اختر المناطق من القائمة.
+    - C-01
+  - - Protocols / Purpose
+    - Medium
+    - البروتوكولات اللي تمر، وسبب الاتصال ومين اعتمده. الفحص K3 يطلع لو الغرض فاضي.
+    - SIS status to the HMIs
+  - - Path / control
+    - Medium
+    - 'وش يتحكم في الاتصال: Firewall أو DMZ أو Jump host أو Data diode. الفحص K1 يطلع لو الاتصال يتخطى مستويات بدونها.'
+    - Firewall
+  - - Remote access
+    - Medium
+    - هل فيه وصول عن بعد عبر هذا الاتصال. Direct vendor access يطلع في الفحص K2.
+    - None
+  - - Issues / Check results
+    - Auto
+    - يحسب تلقائياً. لا تكتب فيه.
+    - auto
+  checks_title: الفحوصات (تشتغل لحالها على كل صف مو Decommissioned)
+  checks_head:
+  - الرمز والاسم
+  - OTCC
+  - وش يكشف ووش تسوي
+  - على
+  dropped: 'فحوصات في ot-asset-register-kit مو موجودة هنا لأن أعمدتها مو في القالب: كلمات المرور الافتراضية (P1)،
+    الوصول المباشر عن بعد للجهاز (R1)، عمر النسخة الاحتياطية (B2)، الثغرات المفتوحة (U1).'

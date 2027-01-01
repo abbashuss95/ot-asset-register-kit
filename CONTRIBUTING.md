@@ -4,8 +4,9 @@ Thank you for helping. Issues and pull requests are welcome in English or Arabic
 
 - **A check is wrong or missing, or an OTCC link looks off:** open an issue with the asset row (made up or with names
   removed) and what you expected. Never post a real register: it describes a real site.
-- **Better wording or Arabic:** edit `data/register.yaml`, `data/asset-types.yaml` or `data/glossary.yaml`.
-- **A new asset type or list value:** add it in the YAML, then rebuild.
+- **Better wording or Arabic:** edit `data/register.yaml`, `data/field-guide.yaml` or `data/glossary.yaml`.
+- **A new device role, manufacturer, model or list value:** add it in `data/register.yaml`, `data/roles.yaml` or
+  `data/catalogue.yaml`, then rebuild.
 
 After any change:
 

@@ -31,8 +31,9 @@ jobs:
         run: |
           mkdir -p _site/examples
           cp kit/ot-asset-register.html _site/index.html
-          cp kit/ot-asset-register.xlsx _site/
-          cp examples/*.xlsx examples/*.pdf _site/examples/
+          cp kit/OT_Asset_Inventory_EN.xlsx kit/OT_Asset_Inventory_AR.xlsx _site/
+          cp examples/*.xlsx _site/examples/
+          cp examples/*.pdf _site/examples/ 2>/dev/null || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
