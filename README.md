@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>A ready-made OT/ICS asset register in Excel, with Purdue levels, zones, criticality and 20 automatic checks linked to the Saudi NCA OTCC controls.</b><br>
-  Excel template · two filled examples (water plant, factory) · offline viewer page · Arabic and English · no coding
+  Excel template · two filled examples (water plant, factory) · offline viewer page · Arabic and English
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 ---
 
-## Try it in 2 minutes (no install, no coding)
+## Try it in 2 minutes (no install)
 
 **Option A: the Excel template** (also works in LibreOffice and Google Sheets)
 
