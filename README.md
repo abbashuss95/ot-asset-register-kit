@@ -38,6 +38,22 @@ Want to see a finished one first? Open **[`examples/water-plant.xlsx`](examples/
 
 Nothing is uploaded anywhere. The page reads the file inside your browser.
 
+**Option C: the inventory workbook** (one file: fill in the inventory first, the assessment reads from it)
+
+| File | Field Guide in |
+|---|---|
+| [`inventory/OT_Asset_Inventory_EN.xlsx`](inventory/OT_Asset_Inventory_EN.xlsx) | English |
+| [`inventory/OT_Asset_Inventory_AR.xlsx`](inventory/OT_Asset_Inventory_AR.xlsx) | Arabic |
+
+- **Asset Inventory:** 26 columns built on the 14 high-priority attributes in CISA's *Foundations for OT Cybersecurity:
+  Asset Inventory Guidance for Owners and Operators* (13 August 2025, Appendix A), with a completeness score and linked
+  drop-downs for role, manufacturer and model.
+- **Zones** and **Conduits:** security zones (IEC 62443) with their Purdue levels, and the connections between them.
+- **Summary** and **Action list:** 16 checks linked to OTCC-1:2022 controls run by themselves on every row, High
+  criticality first.
+- **Field Guide:** what each column and check means. The sheets you fill in are in English; pick the file whose Field
+  Guide is in your language.
+
 > Once this repository is public and GitHub Pages is turned on, the same page also runs online:
 > **https://abbashuss95.github.io/ot-asset-register-kit/** (your file still stays in your browser).
 
@@ -302,6 +318,7 @@ limited and backed up (OTCC 2-1-1-3), and don't upload a real one anywhere publi
 | Path | What it is |
 |---|---|
 | [`kit/ot-asset-register.xlsx`](kit/ot-asset-register.xlsx) | The empty template |
+| [`inventory/`](inventory) | The inventory workbook (CISA fields first, then zones, conduits and checks), with the Field Guide in English or Arabic |
 | [`kit/ot-asset-register.html`](kit/ot-asset-register.html) | The offline viewer page (one file, no libraries) |
 | [`kit/ot-asset-register-template.csv`](kit/ot-asset-register-template.csv) | Just the column headers, for other tools |
 | [`examples/`](examples) | Water plant and factory: workbook, assets CSV, source YAML, and the water plant PDF report |

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New `inventory/` workbook in one file: an Asset Inventory sheet built on CISA's OT asset inventory guidance
+  (August 2025, Appendix A), then Zones, Conduits, Summary and Action list with 16 checks linked to OTCC-1:2022.
+  Two copies: Field Guide in English or in Arabic.
+
 ## 0.1.0 (2026-12-25)
 
 First release.

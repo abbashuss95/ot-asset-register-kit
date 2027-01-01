@@ -32,6 +32,18 @@
 
 الملف يُقرأ داخل متصفحك فقط، وما يُرفع لأي مكان.
 
+**الطريقة الثالثة: ملف الجرد** (ملف واحد: تعبّي الجرد أول، والتقييم يقرا منه)
+
+| الملف | لغة ورقة Field Guide |
+|---|---|
+| [`inventory/OT_Asset_Inventory_AR.xlsx`](inventory/OT_Asset_Inventory_AR.xlsx) | العربية |
+| [`inventory/OT_Asset_Inventory_EN.xlsx`](inventory/OT_Asset_Inventory_EN.xlsx) | الإنجليزية |
+
+- **Asset Inventory:** ‏26 عمود مبنية على الحقول الـ 14 عالية الأولوية في دليل CISA لجرد أصول OT (13 أغسطس 2025، الملحق A)، مع نسبة اكتمال وقوائم متسلسلة للنوع والشركة والموديل.
+- **Zones** و **Conduits:** المناطق الأمنية (IEC 62443) ومستويات Purdue حقها، والاتصالات بينها.
+- **Summary** و **Action list:** ‏16 فحص مربوطة بضوابط OTCC-1:2022 تشتغل لحالها على كل صف، والأعلى حساسية أول.
+- **Field Guide:** شرح كل عمود وكل فحص. الأوراق اللي تعبّيها بالإنجليزي، واختر الملف اللي شرحه بلغتك.
+
 <p align="center">
   <img src="docs/images/web-overview-ar.png" width="70%" alt="صفحة العرض بالعربي لمثال المصنع">
 </p>
