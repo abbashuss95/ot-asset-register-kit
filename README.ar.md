@@ -149,6 +149,8 @@ flowchart LR
 | اتصالات عليها ملاحظات | 2 | 2 |
 | لغة ورقة الشرح | الإنجليزية | العربية |
 
+تقارير صفحة العرض المطبوعة: [`examples/factory-report-ar.pdf`](examples/factory-report-ar.pdf) (بالعربي) و [`examples/water-plant-report.pdf`](examples/water-plant-report.pdf) (بالإنجليزي).
+
 في مخطط مناطق محطة المياه يطلع اتصالين بالأحمر: **C7** لأن مورّد وحدات الآبار يدخل على الموجّهات الخلوية مباشرة من الإنترنت (K1 و K2 و K4)، و**C8** وهو مسار من شبكة الشركة إلى منطقة الإشراف ما أحد وثّق غرضه (K1 و K3).
 
 <p align="center">
@@ -222,7 +224,7 @@ flowchart LR
 | [`kit/OT_Asset_Inventory_EN.xlsx`](kit/OT_Asset_Inventory_EN.xlsx) | نفس الملف وورقة الشرح بالإنجليزي |
 | [`kit/ot-asset-register.html`](kit/ot-asset-register.html) | صفحة العرض (ملف واحد بدون مكتبات) |
 | [`kit/ot-asset-register-template.csv`](kit/ot-asset-register-template.csv) | عناوين الأعمدة بس، للأدوات الثانية |
-| [`examples/`](examples) | محطة المياه والمصنع: ملف Excel وملف CSV للأصول وملف YAML المصدر |
+| [`examples/`](examples) | محطة المياه والمصنع: ملف Excel وملف CSV للأصول وملف YAML المصدر وتقرير صفحة العرض المطبوع |
 | [`data/`](data) | الأعمدة والقوائم والأنواع وكتالوج الشركات والموديلات والفحوصات ونصوص ورقة الشرح (YAML) |
 | [`tools/`](tools) | كود Python اللي يبني كل الملفات فوق من `data/`، والفحوصات بـ Python |
 | [`tests/`](tests) | الاختبارات: البيانات والملف وصفحة العرض، وإعادة حساب كل معادلة في LibreOffice |

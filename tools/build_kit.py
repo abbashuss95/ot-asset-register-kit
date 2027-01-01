@@ -79,6 +79,11 @@ ZNAMES = f"Zones!$A${ZF}:$A${ZL}"
 CHECK_NAME_ROW = {c["code"]: 2 + i for i, c in enumerate(REG["checks"] + REG["conduit_checks"])}
 
 
+def _set_row(ws, row: int, height: float) -> None:
+    """Set a row height rounded to whole pixels (0.75 pt), so every XlsxWriter build writes the same file."""
+    ws.set_row(row, round(height / 0.75) * 0.75)
+
+
 def xl_date(d):
     d = to_date(d)
     return (d - EPOCH).days if d else ""
@@ -309,7 +314,7 @@ def _assets(wb, ws, fmt, f, reg, res, template, title_suffix, lang):
     ws.set_column("AA:AA", 8)
     ws.set_column("AB:AB", 48)
     ws.set_column(f"AC:{KEYCOL}", 13, fmt["hidden"], {"hidden": True})
-    ws.set_row(3, 32)
+    _set_row(ws, 3, 32)
     ws.freeze_panes(4, 2)
     ws.autofilter(f"A4:AB{LAST}")
     rows = res["assets"]
@@ -461,7 +466,7 @@ def _zones(ws, fmt, f, reg, res, template):
     for i, (h, w) in enumerate((("Assets", 9), ("High criticality", 11), ("Assets with issues", 11)), len(cols)):
         ws.write(3, i, h, fmt["h_Auto"])
         ws.set_column(i, i, w)
-    ws.set_row(3, 32)
+    _set_row(ws, 3, 32)
     ws.freeze_panes(4, 1)
     ws.autofilter(f"A4:K{ZL}")
     zrows = res["zones"]
@@ -511,7 +516,7 @@ def _conduits(ws, fmt, f, reg, res, template):
     ws.write(3, 9, "Check results", fmt["h_Auto"])
     ws.set_column(9, 9, 44)
     ws.set_column("L:V", 10, fmt["hidden"], {"hidden": True})
-    ws.set_row(3, 32)
+    _set_row(ws, 3, 32)
     ws.freeze_panes(4, 1)
     ws.autofilter(f"A4:J{CL}")
     crows = res["conduits"]
@@ -733,7 +738,7 @@ def _action(ws, fmt, f, reg, res):
         ws.write(3, i, h, fmt["h_Auto"])
         ws.set_column(i, i, w)
     ws.set_column("J:K", 8, fmt["hidden"], {"hidden": True})
-    ws.set_row(3, 32)
+    _set_row(ws, 3, 32)
     ws.freeze_panes(4, 2)
     act = res["action"]
     rows_ = res["assets"]
@@ -798,12 +803,12 @@ def _guide(ws, f, lang):
         ws.write(r, 1, c["priority"], pri[c["priority"]])
         ws.write(r, 2, c["help_" + lang], body_t)
         ws.write(r, 3, ex, body)
-        ws.set_row(r, 13.5 * max(_lines(c["help_" + lang], 70), _lines(c["en"], 24)) + 2)
+        _set_row(ws, r, 13.5 * max(_lines(c["help_" + lang], 70), _lines(c["en"], 24)) + 2)
         r += 1
     r += 1
     for i, t in enumerate(g["tips"]):
         ws.merge_range(r, 0, r, 3, t, tip_b if i == 0 else tip)
-        ws.set_row(r, 13.5 * _lines(t, 135) + 3)
+        _set_row(ws, r, 13.5 * _lines(t, 135) + 3)
         r += 1
     r += 1
 
@@ -821,7 +826,7 @@ def _guide(ws, f, lang):
                     ws.write(r, i, v, pri[v])
                 else:
                     ws.write(r, i, v, body_t if i == 2 else body)
-            ws.set_row(r, 13.5 * max(_lines(row[2], 70), _lines(row[0], 24), _lines(row[3], 30)) + 2)
+            _set_row(ws, r, 13.5 * max(_lines(row[2], 70), _lines(row[0], 24), _lines(row[3], 30)) + 2)
             r += 1
         r += 1
 
@@ -831,7 +836,7 @@ def _guide(ws, f, lang):
                                  "Asset" if c in REG["checks"] else "Conduit")
                                 for c in REG["checks"] + REG["conduit_checks"]], g["checks_head"])
     ws.merge_range(r, 0, r, 3, g["dropped"], tip)
-    ws.set_row(r, 13.5 * _lines(g["dropped"], 135) + 3)
+    _set_row(ws, r, 13.5 * _lines(g["dropped"], 135) + 3)
     ws.set_landscape()
     ws.fit_to_pages(1, 0)
 

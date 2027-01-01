@@ -235,6 +235,8 @@ nobody has documented (K1, K3).
   <img src="docs/images/web-fix-list.png" width="49%" alt="Viewer page fix list for the water plant">
 </p>
 
+The printed reports made by the viewer page: [`examples/water-plant-report.pdf`](examples/water-plant-report.pdf) (English) and [`examples/factory-report-ar.pdf`](examples/factory-report-ar.pdf) (Arabic).
+
 ### The Field Guide, in English or Arabic
 
 <p align="center">
@@ -340,7 +342,7 @@ Version 0.2.0 replaces the old `kit/ot-asset-register.xlsx` with this workbook. 
 | [`kit/OT_Asset_Inventory_AR.xlsx`](kit/OT_Asset_Inventory_AR.xlsx) | The same workbook with the Field Guide in Arabic |
 | [`kit/ot-asset-register.html`](kit/ot-asset-register.html) | The offline viewer page (one file, no libraries) |
 | [`kit/ot-asset-register-template.csv`](kit/ot-asset-register-template.csv) | Just the column headers, for other tools |
-| [`examples/`](examples) | Water plant and factory: workbook, assets CSV and source YAML |
+| [`examples/`](examples) | Water plant and factory: workbook, assets CSV, source YAML and the viewer page's printed report |
 | [`data/`](data) | Columns, lists, roles, the manufacturer and model catalogue, checks, Field Guide texts (YAML). OTCC titles copied from [otcc-mapping](https://github.com/abbashuss95/otcc-mapping) |
 | [`tools/`](tools) | The Python that builds every file above from `data/`, and the checks in Python |
 | [`tests/`](tests) | Tests: data, workbook, the viewer page in Node, and every formula recalculated in LibreOffice |
@@ -362,8 +364,9 @@ python tests/check_pdf_margins.py       # no printed page has text cut at an edg
 ```
 
 How it was tested: LibreOffice recalculation of every formula in both workbooks and both examples matches the values
-calculated in Python, and the viewer page's checks match Python on both examples. Not tested yet: Microsoft Excel
-itself, Google Sheets, a real phone.
+calculated in Python; the viewer page's checks match Python on both examples in jsdom, and the page was run in a real
+headless Chromium (desktop and a 390 px phone, English and Arabic, file upload, search, print to PDF) with no errors.
+Not tested yet: Microsoft Excel itself, Google Sheets, a real phone.
 
 ## Related projects
 
