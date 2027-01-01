@@ -10,6 +10,7 @@ Text comparisons ignore case, like Excel's MATCH, COUNTIF and SEARCH.
 from __future__ import annotations
 
 import datetime as dt
+import math
 from collections import Counter
 
 from kit_data import LEVEL_ORDER, register, roles, to_date, to_level
@@ -170,7 +171,7 @@ def evaluate(reg: dict) -> dict:
         "high": sum(1 for r in active if _k(r["asset"].get("criticality")) == "high"),
         "high_with_issues": sum(1 for r in active if r["issues"] > 0
                                 and _k(r["asset"].get("criticality")) == "high"),
-        "completeness_avg": sum(comp) / len(comp) if comp else 0.0,
+        "completeness_avg": math.fsum(comp) / len(comp) if comp else 0.0,
         "verified_pct": pct(n - count["V1"]),
         "owner_pct": pct(n - count["O1"]),
         "criticality_pct": pct(n - count["C1"]),

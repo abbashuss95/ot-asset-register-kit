@@ -610,7 +610,7 @@ def summary_rows(reg, res):
     out.append(("I", "Active assets", f'=COUNTIFS({A},"<>",{rng("V")},"Active")', cnt_val("status", "Active"), None))
     comp = [r["completeness"] for r in rows_ if r["completeness"] is not None]
     out.append(("P", "Average completeness (14 high-priority fields)", f'=IFERROR(AVERAGE({rng("Y")}),0)',
-                sum(comp) / len(comp) if comp else 0, None))
+                math.fsum(comp) / len(comp) if comp else 0, None))
     out.append(("I", "Assets 100% complete", f'=COUNTIFS({A},"<>",{rng("Y")},1)',
                 sum(1 for c in comp if abs(c - 1) < 1e-12), None))
     out.append(("I", "Assets with at least one issue", f'=COUNTIF({rng("AA")},">0")', t["with_issues"], None))
