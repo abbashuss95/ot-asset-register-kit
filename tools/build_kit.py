@@ -946,6 +946,21 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _explain(committed: Path, built: Path) -> None:
+    """Print which parts of an XLSX changed, so a failed --check in CI shows why."""
+    import zipfile
+    with zipfile.ZipFile(committed) as a, zipfile.ZipFile(built) as b:
+        names = sorted(set(a.namelist()) | set(b.namelist()))
+        for n in names:
+            x = a.read(n) if n in a.namelist() else b""
+            y = b.read(n) if n in b.namelist() else b""
+            if x != y:
+                i = next((k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y)))
+                print(f"  {committed.name}: {n} differs at byte {i}:")
+                print("    committed:", x[max(0, i - 80):i + 80].decode("utf-8", "replace"))
+                print("    built:    ", y[max(0, i - 80):i + 80].decode("utf-8", "replace"))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if the committed files are out of date")
@@ -960,6 +975,8 @@ def main(argv=None):
             if args.check:
                 if not dest.exists() or _digest(dest) != _digest(p):
                     stale.append(rel)
+                    if dest.exists() and dest.suffix == ".xlsx":
+                        _explain(dest, p)
             else:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(p, dest)
