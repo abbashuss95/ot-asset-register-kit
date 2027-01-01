@@ -32,7 +32,8 @@ def test_cisa_priorities():
     """CISA's Appendix A, Table 1: 14 high-priority attributes; the rest of the columns are marked as such."""
     high = [c["en"] for c in REG["columns"] if c["priority"] == "High"]
     assert len(high) == 14 and len(checks.HIGH_FIELDS) == 14
-    assert {c["priority"] for c in REG["columns"]} <= {"High", "Medium", "Low", "Taxonomy", "Tracking", "Auto"}
+    assert {c["priority"] for c in REG["columns"]} <= {"High", "Medium", "Low", "Taxonomy", "Security", "Tracking",
+                                                          "Auto"}
     by = {c["key"]: c["priority"] for c in REG["columns"]}
     assert by["owner"] == by["firmware"] == by["vlan"] == by["backup"] == "Medium"
     assert by["serial"] == by["notes"] == "Low"
@@ -113,12 +114,14 @@ def test_expected_example_results():
     w = checks.evaluate(example("water-plant"))
     assert w["totals"]["assets"] == 34 and w["totals"]["decommissioned"] == 1
     by = {r["asset"]["id"]: r["codes"] for r in w["assets"]}
-    assert by["HMI-02"] == ["D3", "S1", "L1"]
+    assert by["HMI-02"] == ["D3", "S1", "L1", "U1"]
+    assert by["PLC-FLT-01"] == ["B2", "U1"]          # backup 2026-03-01 is older than 180 days
+    assert by["MDM-W01"] == ["V1", "P1", "R1", "B1", "L1"]
     assert by["SIS-SCR-01"] == ["L1", "Z2"]
     assert by["PLC-OLD-01"] == []          # decommissioned: kept, not checked
     assert by["FW-OT-01"] == []            # firewall: no level/zone check
     f = checks.evaluate(example("factory"))
-    assert [r["asset"]["id"] for r in f["action"]][:3] == ["ROB-L2-01", "SAF-L2-01", "GW-L2-01"]
+    assert [r["asset"]["id"] for r in f["action"]][:3] == ["PLC-L2-01", "ROB-L2-01", "SAF-L2-01"]
 
 
 def test_check_rules_edge_cases():
@@ -129,13 +132,18 @@ def test_check_rules_edge_cases():
             "conduits": [{"id": "c1", "zone_a": "a", "zone_b": "I", "path": "Firewall", "purpose": "x"},
                          {"id": "c2", "zone_a": "S", "zone_b": "A", "purpose": "x"}]}
     a = {"id": "X", "hostname": "x", "role": "safety controller (sis)", "level": "L1 - Basic Control", "zone": "s",
-         "owner": "o", "criticality": "High", "verified": "2026-06-01", "backup": "project / config file",
+         "owner": "o", "criticality": "High", "verified": "2026-06-01", "backup": "project / config file", "backup_date": "2026-06-01",
          "logging": "Syslog to SIEM", "os": "N/A"}
     r = checks.evaluate({**base, "assets": [a]})
     assert r["assets"][0]["codes"] == []                       # case-insensitive like Excel
     r = checks.evaluate({**base, "assets": [{**a, "verified": "2026-05-30", "backup": "unknown", "logging": "none",
                                              "os": "Windows 7 (eol)"}]})
     assert r["assets"][0]["codes"] == ["V1", "S1", "B1", "L1"]  # 31 days old
+    r = checks.evaluate({**base, "assets": [{**a, "passwords": "no", "remote": "direct vendor access", "vulns": "2",
+                                             "backup_date": "2025-12-31"}]})
+    assert r["assets"][0]["codes"] == ["P1", "R1", "B2", "U1"]  # backup 181 days old (180 by default)
+    r = checks.evaluate({**base, "assets": [{**a, "backup_date": "2026-01-01", "vulns": "n/a", "backup": "N/A"}]})
+    assert r["assets"][0]["codes"] == []                       # 'N/A' is no backup to age; text is not a count
     r = checks.evaluate({**base, "assets": [{**a, "zone": "A"}]})
     assert r["assets"][0]["codes"] == ["Z2"]
     assert [c["codes"] for c in r["conduits"]] == [["K4"], []]   # firewall path: K1 not raised
@@ -189,7 +197,8 @@ def test_template_layout(built, lang):
     assert wb.sheetnames == ["Asset Inventory", "Zones", "Conduits", "Summary", "Action list", "Field Guide",
                              "Lists", "Cat_RM", "Cat_MM"]
     ai = wb["Asset Inventory"]
-    assert [c.value for c in ai[4]][:26] == [c["en"] for c in REG["columns"]]
+    assert [c.value for c in ai[4]][:len(REG["columns"]) + 2] == [c["en"] for c in REG["columns"]] + ["Issues",
+                                                                                                  "Check results"]
     assert ai["A5"].value == "PLC-U1-001" and ai["A6"].value is None     # one example row
     for n in ("Lists", "Cat_RM", "Cat_MM"):
         assert wb[n].sheet_state == "hidden", n

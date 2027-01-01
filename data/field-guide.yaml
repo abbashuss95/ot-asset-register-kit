@@ -82,8 +82,9 @@ en:
   - OTCC
   - What it finds and what to do
   - 'On'
-  dropped: 'Checks in ot-asset-register-kit that are not here, because the template has no column for them: default
-    passwords (P1), direct remote access to a device (R1), backup age (B2), open vulnerabilities (U1).'
+  security_note: 'Purple columns (Last Backup Date, Default Password Changed, Remote Access, Open Vulns) are not in
+    CISA''s table. They are here for checks B2, P1, R1 and U1. You can leave one empty until you track it: an empty
+    cell raises no check, except Last Backup Date when a backup is recorded (B2).'
 ar:
   column_header: ليش هذا الحقل مهم / وش تكتب فيه
   tips:
@@ -163,5 +164,6 @@ ar:
   - OTCC
   - وش يكشف ووش تسوي
   - على
-  dropped: 'فحوصات في ot-asset-register-kit مو موجودة هنا لأن أعمدتها مو في القالب: كلمات المرور الافتراضية (P1)،
-    الوصول المباشر عن بعد للجهاز (R1)، عمر النسخة الاحتياطية (B2)، الثغرات المفتوحة (U1).'
+  security_note: 'الأعمدة البنفسجية (Last Backup Date و Default Password Changed و Remote Access و Open Vulns) مو
+    من جدول CISA، وموجودة عشان الفحوصات B2 و P1 و R1 و U1. تقدر تخليها فاضية لين تبدأ تتابعها: الخانة الفاضية ما
+    تطلّع فحص، إلا Last Backup Date إذا فيه نسخة احتياطية مسجلة (B2).'

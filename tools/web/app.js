@@ -132,6 +132,8 @@
   function levelLabel(l) { return l == null ? '' : (l === 3.5 ? '3.5' : String(l)); }
   function levelValue(l) { var it = K.levels.filter(function (x) { return x.level === l; })[0]; return it ? it.value : ''; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+  // a cell as a number, like Excel's IFERROR(--x,0): blank or text that is not a number counts as 0
+  function number(v) { var x = typeof v === 'number' ? v : Number(str(v).trim()); return isFinite(x) ? x : 0; }
 
   // ------------------------------------------------------------ checks (mirror of tools/checks.py)
   function settingsOf(reg) {
@@ -140,6 +142,7 @@
     return {
       asof: toDay(s.asof) != null ? toDay(s.asof) : today,
       review_days: parseInt(s.review_days, 10) > 0 ? parseInt(s.review_days, 10) : K.review_days,
+      backup_days: parseInt(s.backup_days, 10) > 0 ? parseInt(s.backup_days, 10) : K.backup_days,
       organization: s.organization || '', site: s.site || ''
     };
   }
@@ -163,7 +166,7 @@
       var z = zoneBy[key(a.zone)] || null;
       var zf = z ? toLevel(z.level_from) : null, zt = z ? toLevel(z.level_to) : null;
       var zsis = z ? key(z.sis) === 'yes' : false;
-      var lvl = toLevel(a.level), ver = toDay(a.verified);
+      var lvl = toLevel(a.level), ver = toDay(a.verified), bdate = toDay(a.backup_date);
       var f = {};
       ASSET_CHECKS.forEach(function (c) { f[c] = false; });
       if (active) {
@@ -175,8 +178,12 @@
         f.V1 = ver == null || ver < asof - st.review_days;
         f.S1 = key(a.os).indexOf('eol') >= 0;
         var b = key(a.backup);
+        f.P1 = key(a.passwords) === 'no';
+        f.R1 = key(a.remote) === 'direct vendor access';
         f.B1 = !!ro.holds_program && (b === '' || b === 'none' || b === 'unknown');
+        f.B2 = ['', 'none', 'unknown', 'n/a'].indexOf(b) < 0 && (bdate == null || bdate < asof - st.backup_days);
         f.L1 = key(a.logging) === 'none';
+        f.U1 = number(a.vulns) > 0;
         f.Z1 = lvl != null && !!z && !ro.boundary && zf != null && zt != null && (lvl < zf || lvl > zt);
         f.Z2 = !!ro.sis && !!z && !zsis;
         f.Z3 = !blank(a.zone) && !z;
@@ -437,6 +444,7 @@
         if (!any) { emptyRun++; continue; }
         emptyRun = 0;
         if (typeof o.verified === 'number') o.verified = dayIso(toDay(o.verified));
+        if (typeof o.backup_date === 'number') o.backup_date = dayIso(toDay(o.backup_date));
         assets.push(o);
       }
       function rowsOf(cells, keys, maxRows) {
@@ -451,7 +459,7 @@
       var zones = rowsOf(z, K.zone_columns.map(function (x) { return x.key; }), 100);
       var conduits = rowsOf(c, K.conduit_columns.map(function (x) { return x.key; }), 100);
       return { settings: { site: st.B5 || '', asof: typeof st.B6 === 'number' ? dayIso(toDay(st.B6)) : (st.B6 || ''),
-                           review_days: st.B7 },
+                           review_days: st.B7, backup_days: st.B8 },
                assets: assets, zones: zones, conduits: conduits };
     });
   }

@@ -45,11 +45,11 @@ from kit_data import (  # noqa: E402
     to_date,
 )
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 FONT = "Calibri"
 NAVY = "1F3864"
-PRIORITY_COLOUR = {"High": "C00000", "Medium": "BF8F00", "Taxonomy": NAVY, "Low": "548235", "Tracking": "548235",
-                   "Auto": "595959"}
+PRIORITY_COLOUR = {"High": "C00000", "Medium": "BF8F00", "Taxonomy": NAVY, "Security": "7030A0", "Low": "548235",
+                   "Tracking": "548235", "Auto": "595959"}
 EPOCH = dt.date(1899, 12, 30)
 TEMPLATE_ASOF = dt.date(2026, 12, 20)   # stored results of the template are worked out for this date
 TEMPLATES = {"en": "kit/OT_Asset_Inventory_EN.xlsx", "ar": "kit/OT_Asset_Inventory_AR.xlsx"}
@@ -58,14 +58,17 @@ TEMPLATES = {"en": "kit/OT_Asset_Inventory_EN.xlsx", "ar": "kit/OT_Asset_Invento
 REG = register()
 COLS = REG["columns"]
 KEYS = [c["key"] for c in COLS]
-L = {k: xl_col_to_name(i) for i, k in enumerate(KEYS)}              # A..Z
-L.update({"issues_n": "AA", "issues": "AB"})
-HELP = ["active", "level_n", "zfound", "zfrom", "zto", "zsis", "holds"]   # AC..AI
+NC = len(KEYS)
+L = {k: xl_col_to_name(i) for i, k in enumerate(KEYS)}              # A..AD: the columns people fill in
+L.update({"issues_n": xl_col_to_name(NC), "issues": xl_col_to_name(NC + 1)})   # AE, AF
+HELP = ["active", "level_n", "zfound", "zfrom", "zto", "zsis", "holds"]   # hidden helpers, AG..AM
 for i, k in enumerate(HELP):
-    L[k] = xl_col_to_name(28 + i)
+    L[k] = xl_col_to_name(NC + 2 + i)
 FLAGS = [c["code"] for c in REG["checks"]]
-FCOL = {code: xl_col_to_name(35 + i) for i, code in enumerate(FLAGS)}   # AJ..AU
-KEYCOL = xl_col_to_name(35 + len(FLAGS))                               # AV
+FCOL = {code: xl_col_to_name(NC + 2 + len(HELP) + i) for i, code in enumerate(FLAGS)}   # one hidden column per check
+KEYCOL = xl_col_to_name(NC + 2 + len(HELP) + len(FLAGS))              # sort key for the Action list
+LASTCOL = L["notes"]                                                  # last column people fill in
+ISS, RES = L["issues_n"], L["issues"]
 FIRST, LAST = 5, 4 + ASSET_ROWS
 ZF, ZL = 5, 4 + ZONE_ROWS
 CF, CL = 5, 4 + CONDUIT_ROWS
@@ -137,6 +140,8 @@ def build_workbook(path: Path, reg: dict | None, lang: str, title_suffix: str = 
         "cell_d": f(**thin, num_format="yyyy-mm-dd"),
         "cell_p": f(**thin, num_format="0%"),
         "cell_w": f(**thin, text_wrap=True),
+        "cell_n": f(**thin, num_format="0"),
+        "ex_n": f(**thin, italic=True, font_color="808080", num_format="0"),
         "ex": f(**thin, italic=True, font_color="808080"),
         "ex_d": f(**thin, italic=True, font_color="808080", num_format="yyyy-mm-dd"),
         "ex_p": f(**thin, italic=True, font_color="808080", num_format="0%"),
@@ -167,6 +172,7 @@ def build_workbook(path: Path, reg: dict | None, lang: str, title_suffix: str = 
     ws_mm = wb.add_worksheet("Cat_MM")
     wb.define_name("AsOf", "=IF(Summary!$B$6=\"\",TODAY(),Summary!$B$6)")
     wb.define_name("ReviewD", f"=IF(N(Summary!$B$7)>0,Summary!$B$7,{REG['review_days']})")
+    wb.define_name("BackupD", f"=IF(N(Summary!$B$8)>0,Summary!$B$8,{REG['backup_days']})")
 
     _lists(ws_l, fmt)
     _catalogue(ws_rm, ws_mm, fmt)
@@ -207,6 +213,7 @@ def _example_asset() -> dict:
     a = {c["key"]: c.get("example") for c in COLS if c["kind"] != "auto"}
     a["level"] = 1
     a["verified"] = dt.date.fromisoformat(a["verified"])
+    a["backup_date"] = dt.date.fromisoformat(a["backup_date"])
     return a
 
 
@@ -236,7 +243,7 @@ def _lists(ws, fmt):
             "L": ("Purdue number", [x["level"] for x in LEVELS]),
             "M": ("Purdue order", list(range(len(LEVELS)))),
             "N": ("Conduit path", LISTS["path"]), "O": ("Remote access", LISTS["remote"]),
-            "P": ("Yes/No", LISTS["yesno"])}
+            "P": ("Yes/No", LISTS["yesno"]), "Q": ("Default password changed", LISTS["passwords"])}
     for col, (head, vals) in cols.items():
         ws.write(f"{col}1", head, fmt["list_head"])
         for i, v in enumerate(vals, 2):
@@ -255,7 +262,7 @@ def _lists(ws, fmt):
     ws.set_column("A:J", 26)
     ws.set_column("K:K", 24)
     ws.set_column("L:M", 14)
-    ws.set_column("N:P", 24)
+    ws.set_column("N:Q", 24)
     ws.set_column("R:R", 14)
     ws.set_column("S:S", 34)
     ws.set_column("T:U", 14)
@@ -291,10 +298,12 @@ def _catalogue(rm, mm, fmt):
 
 # ---------------------------------------------------------------- Asset Inventory
 def _assets(wb, ws, fmt, f, reg, res, template, title_suffix, lang):
+    ST, VF, BD, ZFD = L["status"], L["verified"], L["backup_date"], L["zfound"]
     ws.write("A1", "OT Asset Inventory" + title_suffix, fmt["title"])
     ws.write("A2", "Fill one row per asset starting at row 5. Header colours = priority: red = High (CISA's 14 "
-                   "high-priority attributes), amber = Medium, navy = Taxonomy, green = Low / Tracking. Blank High cells "
-                   "turn pink. Completeness % counts the 14 High fields that are filled and not 'Unknown'.", fmt["note"])
+                   "high-priority attributes), amber = Medium, navy = Taxonomy, purple = Security (for checks P1, R1, B2, U1), "
+                   "green = Low / Tracking. Blank High cells turn pink. Completeness % counts the 14 High fields that are "
+                   "filled and not 'Unknown'.", fmt["note"])
     ws.write("A3", "Based on: CISA et al., 'Foundations for OT Cybersecurity: Asset Inventory Guidance for Owners and "
                    "Operators', 13 Aug 2025 (Appendix A, Table 1). Purdue Level and Security Zone (ISA/IEC 62443) are "
                    "separate columns. Checks and zones follow ot-asset-register-kit (OTCC-1:2022 links are unofficial "
@@ -305,18 +314,18 @@ def _assets(wb, ws, fmt, f, reg, res, template, title_suffix, lang):
         ws.write_comment(3, i, f"[{c['priority']}] {c[help_key]}", {"author": "OT Asset Inventory", "x_scale": 2.2,
                                                                      "y_scale": 1.6})
         ws.set_column(i, i, c["width"])
-    for col, head, tip in (("AA", "Issues", "[Auto] Number of checks this asset fails. See the Field Guide for what "
+    for col, head, tip in ((ISS, "Issues", "[Auto] Number of checks this asset fails. See the Field Guide for what "
                                              "each check means."),
-                           ("AB", "Check results", "[Auto] The checks this asset fails, by code. Fix these first, High "
+                           (RES, "Check results", "[Auto] The checks this asset fails, by code. Fix these first, High "
                                                    "criticality first (see the Action list sheet).")):
         ws.write(f"{col}4", head, fmt["h_Auto"])
         ws.write_comment(f"{col}4", tip, {"author": "OT Asset Inventory", "x_scale": 2.2})
-    ws.set_column("AA:AA", 8)
-    ws.set_column("AB:AB", 48)
-    ws.set_column(f"AC:{KEYCOL}", 13, fmt["hidden"], {"hidden": True})
+    ws.set_column(f"{ISS}:{ISS}", 8)
+    ws.set_column(f"{RES}:{RES}", 48)
+    ws.set_column(f"{L['active']}:{KEYCOL}", 13, fmt["hidden"], {"hidden": True})
     _set_row(ws, 3, 32)
     ws.freeze_panes(4, 2)
-    ws.autofilter(f"A4:AB{LAST}")
+    ws.autofilter(f"A4:{RES}{LAST}")
     rows = res["assets"]
     zone_by = {checks._k(z["name"]): z for z in reg["zones"] if not checks._blank(z.get("name"))}
     role_by = {checks._k(r["id"]): r for r in ROLES}
@@ -326,6 +335,7 @@ def _assets(wb, ws, fmt, f, reg, res, template, title_suffix, lang):
         a = e["asset"] if e else {}
         ex = template and e is not None
         cf, cd, cp = (fmt["ex"], fmt["ex_d"], fmt["ex_p"]) if ex else (fmt["cell"], fmt["cell_d"], fmt["cell_p"])
+        cn = fmt["ex_n"] if ex else fmt["cell_n"]
         for j, c in enumerate(COLS):
             k = c["key"]
             if k == "completeness":
@@ -334,13 +344,15 @@ def _assets(wb, ws, fmt, f, reg, res, template, title_suffix, lang):
             if k == "level":
                 v = level_label(v)
             if v is None or v == "":
-                ws.write_blank(r - 1, j, None, cd if c["kind"] == "date" else cf)
+                ws.write_blank(r - 1, j, None, cd if c["kind"] == "date" else cn if c["kind"] == "number" else cf)
             elif c["kind"] == "date":
                 ws.write_datetime(r - 1, j, dt.datetime.combine(to_date(v), dt.time()), cd)
+            elif c["kind"] == "number" and _is_number(v):
+                ws.write_number(r - 1, j, float(v), cn)
             else:
                 ws.write_string(r - 1, j, _s(v), cf)
         comp = e["completeness"] if e else None
-        ws.write_formula(f"Y{r}", f'=IF($A{r}="","",(COUNTA(A{r}:F{r},H{r}:I{r},M{r}:P{r},R{r}:S{r})'
+        ws.write_formula(f"{L['completeness']}{r}", f'=IF($A{r}="","",(COUNTA(A{r}:F{r},H{r}:I{r},M{r}:P{r},R{r}:S{r})'
                                   f'-COUNTIF(A{r}:F{r},"Unknown")-COUNTIF(H{r}:I{r},"Unknown")'
                                   f'-COUNTIF(M{r}:P{r},"Unknown")-COUNTIF(R{r}:S{r},"Unknown"))/14)',
                          cp, comp if comp is not None else "")
@@ -353,55 +365,62 @@ def _assets(wb, ws, fmt, f, reg, res, template, title_suffix, lang):
         zf = checks.to_level(z.get("level_from")) if z else None
         zt = checks.to_level(z.get("level_to")) if z else None
         vals = {
-            "active": (f'=IF(AND(OR($A{r}<>"",$B{r}<>"",$C{r}<>""),$V{r}<>"Decommissioned"),1,0)', int(act)),
+            "active": (f'=IF(AND(OR($A{r}<>"",$B{r}<>"",$C{r}<>""),${ST}{r}<>"Decommissioned"),1,0)', int(act)),
             "level_n": (f'=IFERROR(INDEX({PNUM},MATCH($K{r},{PNAME},0)),"")', lv if lv is not None else ""),
             "zfound": (f'=IF($L{r}="",0,IF(ISNA({zm}),0,1))', int(z is not None)),
-            "zfrom": (f'=IF($AE{r}=1,IFERROR(INDEX({PNUM},MATCH(INDEX(Zones!$B${ZF}:$B${ZL},{zm}),{PNAME},0)),""),"")',
+            "zfrom": (f'=IF(${ZFD}{r}=1,IFERROR(INDEX({PNUM},MATCH(INDEX(Zones!$B${ZF}:$B${ZL},{zm}),{PNAME},0)),""),"")',
                       zf if zf is not None else ""),
-            "zto": (f'=IF($AE{r}=1,IFERROR(INDEX({PNUM},MATCH(INDEX(Zones!$C${ZF}:$C${ZL},{zm}),{PNAME},0)),""),"")',
+            "zto": (f'=IF(${ZFD}{r}=1,IFERROR(INDEX({PNUM},MATCH(INDEX(Zones!$C${ZF}:$C${ZL},{zm}),{PNAME},0)),""),"")',
                     zt if zt is not None else ""),
-            "zsis": (f'=IF($AE{r}=1,IF(INDEX(Zones!$D${ZF}:$D${ZL},{zm})="Yes",1,0),0)',
+            "zsis": (f'=IF(${ZFD}{r}=1,IF(INDEX(Zones!$D${ZF}:$D${ZL},{zm})="Yes",1,0),0)',
                      int(bool(z) and checks._k(z.get("sis")) == "yes")),
             "holds": (f'=IF($C{r}="",0,IF(IFERROR(INDEX(Lists!$K$2:$K$58,MATCH($C{r},Lists!$A$2:$A$58,0)),"No")'
                       f'="Yes",1,0))', int(bool(role.get("holds_program")))),
         }
         for k, (formula, v) in vals.items():
             ws.write_formula(f"{L[k]}{r}", formula, fmt["hidden"], _num(v))
-        on = f"$AC{r}=1"
+        on = f"${L['active']}{r}=1"
         cond = {
             "D1": f'OR($A{r}="",$B{r}="",$C{r}="",$K{r}="",$L{r}="")',
             "D2": f'$A{r}<>"",COUNTIF($A${FIRST}:$A${LAST},$A{r})>1',
             "D3": f'$H{r}<>"",COUNTIF($H${FIRST}:$H${LAST},$H{r})>1',
             "O1": f'$Q{r}=""',
             "C1": f'$O{r}=""',
-            "V1": f'OR($X{r}="",$X{r}<AsOf-ReviewD)',
+            "V1": f'OR(${VF}{r}="",${VF}{r}<AsOf-ReviewD)',
             "S1": f'ISNUMBER(SEARCH("EOL",$F{r}))',
-            "B1": f'$AI{r}=1,OR($T{r}="",$T{r}="None",$T{r}="Unknown")',
+            "P1": f'${L["passwords"]}{r}="No"',
+            "R1": f'${L["remote"]}{r}="Direct vendor access"',
+            "B1": f'${L["holds"]}{r}=1,OR($T{r}="",$T{r}="None",$T{r}="Unknown")',
+            "B2": f'$T{r}<>"",$T{r}<>"None",$T{r}<>"Unknown",$T{r}<>"N/A",OR(${BD}{r}="",${BD}{r}<AsOf-BackupD)',
             "L1": f'$S{r}="None"',
-            "Z2": f'$C{r}="Safety Controller (SIS)",$AE{r}=1,$AH{r}=0',
-            "Z3": f'$L{r}<>"",$AE{r}=0',
+            "U1": f'IFERROR(--${L["vulns"]}{r},0)>0',
+            "Z2": f'$C{r}="Safety Controller (SIS)",${ZFD}{r}=1,${L["zsis"]}{r}=0',
+            "Z3": f'$L{r}<>"",${ZFD}{r}=0',
         }
         flags = e["flags"] if e else {}
         for code in FLAGS:
             if code == "Z1":
-                formula = (f'=IF(AND({on},ISNUMBER($AD{r}),ISNUMBER($AF{r}),ISNUMBER($AG{r}),$C{r}<>"Firewall",'
-                           f'$C{r}<>"Router"),IF(OR($AD{r}<$AF{r},$AD{r}>$AG{r}),1,0),0)')
+                lv_, zf_, zt_ = L["level_n"], L["zfrom"], L["zto"]
+                formula = (f'=IF(AND({on},ISNUMBER(${lv_}{r}),ISNUMBER(${zf_}{r}),ISNUMBER(${zt_}{r}),$C{r}<>"Firewall",'
+                           f'$C{r}<>"Router"),IF(OR(${lv_}{r}<${zf_}{r},${lv_}{r}>${zt_}{r}),1,0),0)')
             else:
                 formula = f"=IF(AND({on},{cond[code]}),1,0)"
             ws.write_formula(f"{FCOL[code]}{r}", formula, fmt["hidden"], int(bool(flags.get(code))))
-        ws.write_formula(f"AA{r}", f'=IF($AC{r}=1,SUM($AJ{r}:$AU{r}),"")', cf, e["issues"] if act else "")
+        ws.write_formula(f"{ISS}{r}", f'=IF({on},SUM(${FCOL[FLAGS[0]]}{r}:${FCOL[FLAGS[-1]]}{r}),"")', cf,
+                         e["issues"] if act else "")
         parts = "&".join(f'IF(${FCOL[k]}{r}=1,"; {k} "&Lists!$S${CHECK_NAME_ROW[k]},"")' for k in FLAGS)
         text = "; ".join(f"{k} {_check_name(k)}" for k in e["codes"]) if act else ""
-        ws.write_formula(f"AB{r}", f'=IF($AC{r}=1,MID({parts},3,800),"")', cf, text)
+        ws.write_formula(f"{RES}{r}", f'=IF({on},MID({parts},3,900),"")', cf, text)
         key = e["crit_rank"] * 100000 + r if (act and e["issues"] > 0) else ""
-        ws.write_formula(f"{KEYCOL}{r}", f'=IF(AND({on},N($AA{r})>0),IF($O{r}="High",1,IF($O{r}="Medium",2,'
+        ws.write_formula(f"{KEYCOL}{r}", f'=IF(AND({on},N(${ISS}{r})>0),IF($O{r}="High",1,IF($O{r}="Medium",2,'
                                          f'IF($O{r}="Low",3,4)))*100000+ROW(),"")', fmt["hidden"], key)
     # drop-downs
-    dv = {"C": "=Lists!$A$2:$A$58", "K": f"={PNAME}", "L": f"={ZNAMES}", "W": "=Lists!$E$2:$E$37",
-          "S": "=Lists!$F$2:$F$37", "F": "=Lists!$H$2:$H$52", "M": "=Lists!$I$2:$I$57", "T": "=Lists!$J$2:$J$39"}
+    dv = {"C": "=Lists!$A$2:$A$58", "K": f"={PNAME}", "L": f"={ZNAMES}", L["source"]: "=Lists!$E$2:$E$37",
+          "S": "=Lists!$F$2:$F$37", "F": "=Lists!$H$2:$H$52", "M": "=Lists!$I$2:$I$57", "T": "=Lists!$J$2:$J$39",
+          L["passwords"]: "=Lists!$Q$2:$Q$20", L["remote"]: "=Lists!$O$2:$O$20"}
     for col, src in dv.items():
         ws.data_validation(f"{col}{FIRST}:{col}{LAST}", {"validate": "list", "source": src, "show_error": False})
-    for col, src in (("O", "=Lists!$C$2:$C$34"), ("V", "=Lists!$D$2:$D$36")):
+    for col, src in (("O", "=Lists!$C$2:$C$34"), (ST, "=Lists!$D$2:$D$36")):
         ws.data_validation(f"{col}{FIRST}:{col}{LAST}", {"validate": "list", "source": src,
                                                           "error_message": "Pick a value from the list (edit the Lists sheet to add options)."})
     ws.data_validation(f"D{FIRST}:D{LAST}", {"validate": "list", "show_error": False, "source":
@@ -411,32 +430,52 @@ def _assets(wb, ws, fmt, f, reg, res, template, title_suffix, lang):
                        '=IF(COUNTIF(Cat_MM!$A:$A,$C5&"|"&$D5)>0,OFFSET(Cat_MM!$B$1,MATCH($C5&"|"&$D5,Cat_MM!$A:$A,0)-1,'
                        '0,COUNTIF(Cat_MM!$A:$A,$C5&"|"&$D5),1),OFFSET(Cat_MM!$E$1,MATCH($D5,Cat_MM!$D:$D,0)-1,0,'
                        'COUNTIF(Cat_MM!$D:$D,$D5),1))'})
-    ws.data_validation(f"X{FIRST}:X{LAST}", {"validate": "date", "criteria": "between",
-                                             "minimum": dt.date(2000, 1, 1), "maximum": "=TODAY()+1",
-                                             "error_message": "Enter a date between 2000 and today."})
+    for col in (VF, BD):
+        ws.data_validation(f"{col}{FIRST}:{col}{LAST}", {"validate": "date", "criteria": "between",
+                                                         "minimum": dt.date(2000, 1, 1), "maximum": "=TODAY()+1",
+                                                         "error_message": "Enter a date between 2000 and today."})
+    ws.data_validation(f"{L['vulns']}{FIRST}:{L['vulns']}{LAST}", {"validate": "integer", "criteria": ">=", "value": 0,
+                                                                  "error_message": "Enter a whole number: 0 or more."})
     # conditional formats
     pink = f(bg_color="FCE4E4")
     for col in "BCDEFHIMNOPRS":
         ws.conditional_format(f"{col}{FIRST}:{col}{LAST}", {"type": "formula", "criteria": f'=AND($A5<>"",{col}5="")',
                                                            "format": pink})
-    ws.conditional_format(f"A{FIRST}:A{LAST}", {"type": "formula", "criteria": '=AND($A5="",COUNTA($B5:$X5)>0)',
+    ws.conditional_format(f"A{FIRST}:A{LAST}", {"type": "formula", "criteria": f'=AND($A5="",COUNTA($B5:${VF}5)>0)',
                                                 "format": pink})
     ws.conditional_format(f"O{FIRST}:O{LAST}", {"type": "cell", "criteria": "==", "value": '"High"',
                                                 "format": f(bold=True, font_color="C00000")})
-    for crit, colour in (('=AND(Y5<>"",Y5=1)', "C6EFCE"), ('=AND(Y5<>"",Y5>=0.7)', "FFEB9C"),
-                         ('=AND(Y5<>"",Y5<0.7)', "FFC7CE")):
-        ws.conditional_format(f"Y{FIRST}:Y{LAST}", {"type": "formula", "criteria": crit, "format": f(bg_color=colour),
+    CP = L["completeness"]
+    for crit, colour in ((f'=AND({CP}5<>"",{CP}5=1)', "C6EFCE"), (f'=AND({CP}5<>"",{CP}5>=0.7)', "FFEB9C"),
+                         (f'=AND({CP}5<>"",{CP}5<0.7)', "FFC7CE")):
+        ws.conditional_format(f"{CP}{FIRST}:{CP}{LAST}", {"type": "formula", "criteria": crit, "format": f(bg_color=colour),
                                                     "stop_if_true": True})
-    ws.conditional_format(f"X{FIRST}:X{LAST}", {"type": "formula", "criteria": '=AND($A5<>"",OR(X5="",X5<AsOf-ReviewD))',
+    ws.conditional_format(f"{VF}{FIRST}:{VF}{LAST}", {"type": "formula",
+                                                      "criteria": f'=AND($A5<>"",OR({VF}5="",{VF}5<AsOf-ReviewD))',
                                                 "format": f(bg_color="FFE0B2")})
-    ws.conditional_format(f"AA{FIRST}:AA{LAST}", {"type": "cell", "criteria": ">", "value": 0,
+    ws.conditional_format(f"{BD}{FIRST}:{BD}{LAST}", {"type": "formula", "criteria":
+                          f'=AND($A5<>"",$T5<>"",$T5<>"None",$T5<>"Unknown",$T5<>"N/A",OR({BD}5="",{BD}5<AsOf-BackupD))',
+                                                      "format": f(bg_color="FFE0B2")})
+    for col, crit in ((L["passwords"], f'={L["passwords"]}5="No"'), (L["remote"], f'={L["remote"]}5="Direct vendor access"'),
+                      (L["vulns"], f'=IFERROR(--{L["vulns"]}5,0)>0')):
+        ws.conditional_format(f"{col}{FIRST}:{col}{LAST}", {"type": "formula", "criteria": crit,
+                                                            "format": f(bg_color="FCE4D6", font_color="9C0006")})
+    ws.conditional_format(f"{ISS}{FIRST}:{ISS}{LAST}", {"type": "cell", "criteria": ">", "value": 0,
                                                   "format": f(bg_color="FCE4D6", font_color="9C0006", bold=True)})
-    ws.conditional_format(f"A{FIRST}:Z{LAST}", {"type": "formula", "criteria": '=$V5="Decommissioned"',
+    ws.conditional_format(f"A{FIRST}:{LASTCOL}{LAST}", {"type": "formula", "criteria": f'=${ST}5="Decommissioned"',
                                                 "format": f(font_color="A6A6A6", italic=True)})
     ws.set_landscape()
     ws.fit_to_pages(1, 0)
     ws.repeat_rows(3)
-    ws.print_area(f"A1:AB{FIRST - 1 + max(len(rows) + 5, 40)}")
+    ws.print_area(f"A1:{RES}{FIRST - 1 + max(len(rows) + 5, 40)}")
+
+
+def _is_number(v) -> bool:
+    try:
+        float(_s(v))
+        return True
+    except ValueError:
+        return False
 
 
 def _num(v):
@@ -484,13 +523,13 @@ def _zones(ws, fmt, f, reg, res, template):
             else:
                 ws.write_string(r - 1, j, _s(v), cf)
         named = bool(zr) and not checks._blank(z.get("name"))
-        act = f"{AI}$AC${FIRST}:$AC${LAST}"
+        act = rng(L["active"])
         zc = f"{AI}$L${FIRST}:$L${LAST}"
         ws.write_formula(f"I{r}", f'=IF($A{r}="","",COUNTIFS({zc},$A{r},{act},1))', fmt["cell"],
                          zr["assets"] if named else "")
         ws.write_formula(f"J{r}", f'=IF($A{r}="","",COUNTIFS({zc},$A{r},{act},1,{AI}$O${FIRST}:$O${LAST},"High"))',
                          fmt["cell"], zr["high"] if named else "")
-        ws.write_formula(f"K{r}", f'=IF($A{r}="","",COUNTIFS({zc},$A{r},{act},1,{AI}$AA${FIRST}:$AA${LAST},">0"))',
+        ws.write_formula(f"K{r}", f'=IF($A{r}="","",COUNTIFS({zc},$A{r},{act},1,{rng(ISS)},">0"))',
                          fmt["cell"], zr["with_issues"] if named else "")
     ws.data_validation(f"B{ZF}:C{ZL}", {"validate": "list", "source": f"={PNAME}", "show_error": False})
     ws.data_validation(f"D{ZF}:D{ZL}", {"validate": "list", "source": "=Lists!$P$2:$P$3"})
@@ -580,7 +619,7 @@ def _conduits(ws, fmt, f, reg, res, template):
 def summary_rows(reg, res):
     """(kind, label, formula, value, extra) for every Summary row after the settings block."""
     A = rng("A")
-    notdec = f'{rng("V")},"<>Decommissioned"'
+    notdec = f'{rng(L["status"])},"<>Decommissioned"'
     assets = reg["assets"]
     k, blank = checks._k, checks._blank
     rows_ = res["assets"]
@@ -607,16 +646,16 @@ def summary_rows(reg, res):
                 sum(1 for a in assets if not blank(a.get("id"))), None))
     out.append(("I", "In scope (not Decommissioned)", f'=COUNTIFS({A},"<>",{notdec})', sum(1 for a in assets if in_scope(a)),
                 None))
-    out.append(("I", "Active assets", f'=COUNTIFS({A},"<>",{rng("V")},"Active")', cnt_val("status", "Active"), None))
+    out.append(("I", "Active assets", f'=COUNTIFS({A},"<>",{rng(L["status"])},"Active")', cnt_val("status", "Active"), None))
     comp = [r["completeness"] for r in rows_ if r["completeness"] is not None]
-    out.append(("P", "Average completeness (14 high-priority fields)", f'=IFERROR(AVERAGE({rng("Y")}),0)',
+    out.append(("P", "Average completeness (14 high-priority fields)", f'=IFERROR(AVERAGE({rng(L["completeness"])}),0)',
                 math.fsum(comp) / len(comp) if comp else 0, None))
-    out.append(("I", "Assets 100% complete", f'=COUNTIFS({A},"<>",{rng("Y")},1)',
+    out.append(("I", "Assets 100% complete", f'=COUNTIFS({A},"<>",{rng(L["completeness"])},1)',
                 sum(1 for c in comp if abs(c - 1) < 1e-12), None))
-    out.append(("I", "Assets with at least one issue", f'=COUNTIF({rng("AA")},">0")', t["with_issues"], None))
+    out.append(("I", "Assets with at least one issue", f'=COUNTIF({rng(ISS)},">0")', t["with_issues"], None))
     out.append(("I", "High-criticality assets (in scope)", f'=COUNTIFS({A},"<>",{rng("O")},"High",{notdec})',
                 sum(1 for a in assets if in_scope(a) and k(a.get("criticality")) == "high"), None))
-    out.append(("I", "High-criticality assets with issues", f'=COUNTIFS({rng("O")},"High",{rng("AA")},">0")',
+    out.append(("I", "High-criticality assets with issues", f'=COUNTIFS({rng("O")},"High",{rng(ISS)},">0")',
                 t["high_with_issues"], None))
     f_, v = nub("S", "logging")
     out.append(("I", "High-criticality with no logging (None, Unknown or blank)", f_, v, None))
@@ -663,8 +702,8 @@ def summary_rows(reg, res):
     out.append(("B",))
     out.append(("H", "By status", "Assets", None, None))
     for val in LISTS["status"]:
-        out.append(cnt("V", "status", val))
-    out.append(cnt("V", "status", ""))
+        out.append(cnt(L["status"], "status", val))
+    out.append(cnt(L["status"], "status", ""))
     out.append(("B",))
     out.append(("H", "Missing high-priority fields", "Assets missing it", None, None))
     for c in COLS:
@@ -701,9 +740,12 @@ def _summary(ws, fmt, reg, res, template):
         ws.write_datetime("B6", dt.datetime.combine(st["asof"], dt.time()), fmt["sum_in_d"])
     ws.write("A7", "Review period in days (Last Verified, check V1)", fmt["sum_lab"])
     ws.write_number("B7", st["review_days"], fmt["sum_in_n"])
+    ws.write("A8", "Backup period in days (Last Backup Date, check B2)", fmt["sum_lab"])
+    ws.write_number("B8", st["backup_days"], fmt["sum_in_n"])
     ws.data_validation("B6", {"validate": "date", "criteria": "between", "minimum": dt.date(2000, 1, 1),
                               "maximum": dt.date(2100, 1, 1), "ignore_blank": True})
-    ws.data_validation("B7", {"validate": "integer", "criteria": "between", "minimum": 1, "maximum": 3650})
+    for cell in ("B7", "B8"):
+        ws.data_validation(cell, {"validate": "integer", "criteria": "between", "minimum": 1, "maximum": 3650})
     r = SUMMARY_FIRST
     for row in summary_rows(reg, res):
         kind = row[0]
@@ -742,7 +784,7 @@ def _action(ws, fmt, f, reg, res):
     ws.freeze_panes(4, 2)
     act = res["action"]
     rows_ = res["assets"]
-    src = {"B": "A", "C": "B", "D": "C", "E": "L", "F": "O", "G": "AA", "H": "AB", "I": "Q"}
+    src = {"B": "A", "C": "B", "D": "C", "E": "L", "F": "O", "G": ISS, "H": RES, "I": "Q"}
     keymap = {"A": "id", "B": "hostname", "C": "role", "L": "zone", "O": "criticality", "Q": "owner"}
     for i in range(ASSET_ROWS):
         r = 5 + i
@@ -754,11 +796,11 @@ def _action(ws, fmt, f, reg, res):
         ws.write_formula(f"K{r}", f'=IF(J{r}="","",MOD(J{r},100000))', fmt["hidden"], row)
         ws.write_formula(f"A{r}", f'=IF(K{r}="","",ROW()-4)', cf, i + 1 if x else "")
         for col, s in src.items():
-            if s == "AA":
+            if s == ISS:
                 val = x["issues"] if x else ""
                 ws.write_formula(f"{col}{r}", f'=IF($K{r}="","",INDEX({AI}${s}$1:${s}${LAST},$K{r}))', cf, val)
             else:
-                if s == "AB":
+                if s == RES:
                     val = "; ".join(f"{k} {_check_name(k)}" for k in x["codes"]) if x else ""
                 else:
                     val = _s(x["asset"].get(keymap[s])) if x else ""
@@ -835,8 +877,8 @@ def _guide(ws, f, lang):
     section(g["checks_title"], [(f"{c['code']} {c['en']}", ", ".join(c["otcc"]), c["text_" + lang],
                                  "Asset" if c in REG["checks"] else "Conduit")
                                 for c in REG["checks"] + REG["conduit_checks"]], g["checks_head"])
-    ws.merge_range(r, 0, r, 3, g["dropped"], tip)
-    _set_row(ws, r, 13.5 * _lines(g["dropped"], 135) + 3)
+    ws.merge_range(r, 0, r, 3, g["security_note"], tip)
+    _set_row(ws, r, 13.5 * _lines(g["security_note"], 135) + 3)
     ws.set_landscape()
     ws.fit_to_pages(1, 0)
 
@@ -876,6 +918,7 @@ def web_data() -> dict:
         "lists": LISTS,
         "levels": LEVELS,
         "review_days": REG["review_days"],
+        "backup_days": REG["backup_days"],
         "checks": REG["checks"],
         "conduit_checks": REG["conduit_checks"],
         "otcc_links": REG["otcc_links"],

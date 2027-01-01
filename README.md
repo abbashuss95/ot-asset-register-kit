@@ -1,7 +1,7 @@
 <h1 align="center">ot-asset-register-kit</h1>
 
 <p align="center">
-  <b>An OT/ICS asset inventory workbook in Excel, built on CISA's 2025 asset inventory guidance, with zones, conduits and 16 automatic checks linked to the Saudi NCA OTCC controls.</b><br>
+  <b>An OT/ICS asset inventory workbook in Excel, built on CISA's 2025 asset inventory guidance, with zones, conduits and 20 automatic checks linked to the Saudi NCA OTCC controls.</b><br>
   One workbook (Field Guide in English or Arabic) · two filled examples (water plant, factory) · offline viewer page
 </p>
 
@@ -71,12 +71,13 @@ In August 2025 CISA and its partners published *Foundations for OT Cybersecurity
 Owners and Operators*. Its Appendix A lists the attributes worth recording for each asset and marks 14 of them as
 high priority. This workbook is built on that list:
 
-- **26 columns**: the 14 high-priority attributes, the useful medium and low ones, Purdue Level and Security Zone as
-  two separate columns, and tracking fields (status, discovery source, last verified, completeness).
+- **30 columns**: the 14 high-priority attributes, the useful medium and low ones, Purdue Level and Security Zone as
+  two separate columns, four security columns for the checks (last backup date, default password, remote access,
+  open vulnerabilities), and tracking fields (status, discovery source, last verified, completeness).
 - **Linked drop-downs**: 28 device roles, then only the manufacturers of that role, then only that manufacturer's
   models. The lists are on hidden sheets you can extend.
 - **Zones and Conduits** sheets, so the inventory also documents your network segmentation (IEC 62443).
-- **16 checks** that run by themselves on every row, each linked to the OTCC control it helps with.
+- **20 checks** that run by themselves on every row, each linked to the OTCC control it helps with.
 - A **Summary** and an **Action list** sorted by criticality, both protected (without a password) so the formulas are
   not typed over by mistake.
 - A **Field Guide** sheet that explains every column, every check and the order to work in, in English or Arabic.
@@ -94,7 +95,7 @@ flowchart LR
     subgraph X["OT_Asset_Inventory_EN / _AR.xlsx"]
       A["Asset Inventory<br/>one row per device"]
       Z["Zones + Conduits"]
-      C{{"16 automatic checks"}}
+      C{{"20 automatic checks"}}
     end
     subgraph OUT["What you get"]
       S["Summary"]
@@ -121,7 +122,7 @@ Navy tabs are for you to fill in. Grey tabs fill themselves in.
 | **Asset Inventory** | One row per device, from row 5 (room for 1000). On the right, calculated for you: Completeness %, the number of issues and the check results. |
 | **Zones** | Zone name, lowest and highest Purdue level, SIS zone (Yes/No), purpose, optional target security level, owner. Counts the assets, the High criticality assets and the assets with issues in each zone. |
 | **Conduits** | Each connection between two zones: protocols, purpose, path (firewall, DMZ, jump host, data diode...), remote access. Shows the issues of each conduit. |
-| **Summary** | Settings (site, as-of date, review period) and the key numbers: assets in scope, average completeness, assets with issues, High criticality assets with no logging or no backup, and how many rows fail each check, with its OTCC controls. |
+| **Summary** | Settings (site, as-of date, review period, backup period) and the key numbers: assets in scope, average completeness, assets with issues, High criticality assets with no logging or no backup, and how many rows fail each check, with its OTCC controls. |
 | **Action list** | Every in-scope asset with at least one issue, High criticality first. |
 | **Field Guide** | What each column means and what to write, the zone and conduit fields, every check and how to fix it, and practical tips. English or Arabic, depending on the file. |
 | *Lists, Cat_RM, Cat_MM* | Hidden. The drop-down values and the role → manufacturer → model catalogue. Right-click any tab and choose *Unhide* to extend them. |
@@ -135,20 +136,23 @@ Navy tabs are for you to fill in. Grey tabs fill themselves in.
   <img src="docs/images/excel-zones.png" width="90%" alt="Zones sheet of the water plant example">
 </p>
 
-## The 26 columns
+## The 30 columns
 
-The colour of each header shows its priority in CISA's Appendix A.
+The colour of each header shows its priority in CISA's Appendix A. The purple Security columns are not in CISA's
+table; they feed checks B2, P1, R1 and U1, and an empty one raises no check (except Last Backup Date when a backup is
+recorded).
 
 | Priority | Columns |
 |---|---|
 | **High** (red, CISA's 14) | Asset ID, Hostname, Asset Role / Type, Manufacturer, Model, Operating System, IP Address, MAC Address, Protocols, Ports / Services, Criticality, Physical Location, User Accounts, Logging |
 | **Medium** (amber) | Firmware / SW Version, VLAN, Owner / Department, Backup |
 | **Taxonomy** (navy) | Purdue Level, Security Zone (IEC 62443) |
+| **Security** (purple) | Last Backup Date, Default Password Changed, Remote Access, Open Vulns (Critical/High) |
 | **Low** (green) | Serial Number, Notes |
 | **Tracking** (green) | Status, Discovery Source, Last Verified |
 | **Auto** (grey) | Completeness %: how many of the 14 high-priority fields are filled and not "Unknown" |
 
-## The 16 checks
+## The 20 checks
 
 Each check runs on every asset (or conduit) that is not marked *Decommissioned*. The code shows up in the
 **Check results** column of Asset Inventory and Conduits, and the Field Guide explains how to fix each one.
@@ -162,8 +166,12 @@ Each check runs on every asset (or conduit) that is not marked *Decommissioned*.
 | C1 | No criticality | 2-1-1-5 |
 | V1 | Last Verified is empty or older than the review period (180 days by default) | 2-1-1-1 |
 | S1 | The operating system is marked EOL (no longer supported) | 2-3-1-3, 1-3-1-6 |
+| P1 | Default Password Changed is No: the device still has its factory password | 2-2-1-3 |
+| R1 | Remote Access is Direct vendor access, not through a jump host with MFA | 2-2-1-7, 2-4-1-10 |
 | B1 | A device that holds a program or configuration has no backup | 2-8-1-1, 2-8-1-2 |
+| B2 | A backup is recorded, but Last Backup Date is empty or older than the backup period (180 days by default) | 2-8-1-3 |
 | L1 | Logging is None | 2-11-1-1 |
+| U1 | Open Vulns (Critical/High) is more than 0 | 2-9-1-2 |
 | Z1 | The device's Purdue level is outside its zone's levels (not checked for firewalls and routers) | 2-4-1-2 |
 | Z2 | A safety controller (SIS) is outside a SIS zone | 2-4-1-3 |
 | Z3 | The zone is not on the Zones sheet | 2-4-1-1 |
@@ -186,10 +194,11 @@ flowchart LR
       n4["K3 → 2-4-1-6 minimal connections"]
     end
     subgraph OT["Other OTCC areas"]
-      o1["K2 → 2-2 remote access"]
+      o1["P1 R1 K2 → 2-2 access"]
       o2["S1 → 2-3-1-3 patching"]
-      o3["B1 → 2-8 backup"]
-      o4["L1 → 2-11 logging"]
+      o3["B1 B2 → 2-8 backup"]
+      o4["U1 → 2-9 vulnerabilities"]
+      o5["L1 → 2-11 logging"]
     end
 ```
 
@@ -198,15 +207,15 @@ flowchart LR
 Both examples are fictional sites made to show every check at least once. The numbers below are what the files
 really produce; the tests check that they stay true.
 
-<!-- water-plant: 34 assets, 13 with issues, 6 high with issues -->
-<!-- factory: 31 assets, 13 with issues, 5 high with issues -->
+<!-- water-plant: 34 assets, 14 with issues, 7 high with issues -->
+<!-- factory: 31 assets, 15 with issues, 6 high with issues -->
 
 | | Water treatment plant | Bottling factory |
 |---|---:|---:|
 | Assets in scope (plus decommissioned) | 34 (+1) | 31 |
 | Zones / conduits | 8 / 8 | 9 / 9 |
-| Assets with at least one issue | 13 | 13 |
-| High criticality assets with issues | 6 of 20 | 5 of 15 |
+| Assets with at least one issue | 14 | 15 |
+| High criticality assets with issues | 7 of 20 | 6 of 15 |
 | Average completeness (14 high-priority fields) | 88% | 88% |
 | Verified within the review period | 85% | 100% |
 | Conduits with issues | 2 | 2 |
@@ -216,11 +225,11 @@ really produce; the tests check that they stay true.
 
 | Asset | Criticality | Check results |
 |---|---|---|
+| PLC-FLT-01 (filter PLC) | High | B2 Backup is old; U1 Open critical/high vulnerabilities |
 | PLC-CHM-01 (chemical dosing PLC) | High | O1 No owner |
 | VFD-HLP-02 (high-lift pump drive) | High | B1 No backup |
 | SIS-SCR-01 (chlorine scrubber SIS) | High | L1 Logs not collected; Z2 Safety system outside a safety zone |
-| HMI-02 (operator HMI) | High | D3 Duplicate IP address; S1 End-of-life operating system; L1 Logs not collected |
-| EWS-01 (engineering workstation) | High | V1 Not verified in the review period; B1 No backup |
+| HMI-02 (operator HMI) | High | D3 Duplicate IP address; S1 End-of-life operating system; L1 Logs not collected; U1 Open critical/high vulnerabilities |
 
 On the zone diagram the water plant shows two red conduits: **C7**, where the RTU vendor logs in to the well
 routers straight from the internet (K1, K2, K4), and **C8**, a path from Enterprise IT to Supervisory control that
@@ -269,7 +278,7 @@ flowchart LR
    them). You see the zone diagram right away.
 2. Click **Download assets CSV**. Its columns are in the same order as Asset Inventory, without Completeness %.
 3. Open it, copy the columns from *Asset ID* to *Last Verified* and paste them at cell **A5** of Asset Inventory
-   (*Paste special → Values*). Paste the *Notes* column at **Z5**.
+   (*Paste special → Values*). Paste the *Notes* column at **AD5**.
 
 A capture can't tell you the owner, criticality, location or backups, so checks O1, C1 and B1 show up until you fill
 those in. That is expected: the capture finds the devices, people add what only people know.
@@ -310,6 +319,9 @@ More detail, including how to rate criticality and what to do with an unknown de
 type it at the bottom of the right column on the hidden Lists sheet. A new model goes on Cat_MM, directly under the
 rows with the same role and manufacturer.
 
+**We don't track passwords, remote access or vulnerabilities yet.** Leave those purple columns empty: an empty
+cell raises no check. Only Last Backup Date is checked when it is empty, and only for rows with a backup recorded.
+
 **Can I add columns?** Add them after *Check results* on Asset Inventory, so the formulas keep working. Every extra
 column is extra upkeep, so add one only when you will use it.
 
@@ -327,8 +339,8 @@ limited and backed up (OTCC 2-1-1-3), and don't upload a real one anywhere publi
 Version 0.2.0 replaces the old `kit/ot-asset-register.xlsx` with this workbook. The old one is still in the
 [`legacy-v0.1.0`](https://github.com/abbashuss95/ot-asset-register-kit/tree/legacy-v0.1.0) branch.
 
-- Four checks had no column to read in the new layout and were dropped: **P1** default passwords, **R1** direct
-  vendor remote access on each device (K2 still finds it on conduits), **B2** backup age, **U1** open vulnerabilities.
+- All 20 checks are still there. P1, R1, B2 and U1 read four Security columns after Backup; the backup period moved
+  from Start to Summary.
 - The Start, Dashboard, OTCC evidence, Checks, Asset types, Purdue model, Change log, Import pcap2inventory and
   Glossary sheets are gone. Settings moved to Summary, explanations to the Field Guide, and the pcap2inventory import
   to the viewer page. The viewer page keeps its OTCC evidence tab.
@@ -359,7 +371,7 @@ pip install -r requirements-dev.txt
 npm ci                                  # only for the viewer page tests
 python tools/build_kit.py               # rebuild kit/ and examples/
 pytest -q                               # data, workbook, CSV, page (jsdom)
-python tests/check_with_libreoffice.py  # recalculates all 35,731 formulas per workbook in LibreOffice
+python tests/check_with_libreoffice.py  # recalculates all 39,735 formulas per workbook in LibreOffice
 python tests/check_pdf_margins.py       # no printed page has text cut at an edge (needs poppler)
 ```
 

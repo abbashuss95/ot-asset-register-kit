@@ -36,6 +36,10 @@ the Model list only that maker's models. You can still type a value that is not 
 **Completeness %** counts how many of CISA's 14 high-priority fields are filled and not "Unknown". Aim for 100% on
 High criticality assets first.
 
+**Security columns (purple):** Last Backup Date, Default Password Changed, Remote Access and Open Vulns feed checks
+B2, P1, R1 and U1. They are not in CISA's table. Leave one empty until you track it: an empty cell raises no check,
+except Last Backup Date when a backup is recorded.
+
 **Owner:** the role that answers for the asset, usually in operations. Use roles, not names, if the file is shared.
 
 ## 4. Rating criticality
@@ -103,6 +107,8 @@ backups (OTCC 2-1-1-3). Don't email it around or upload a real one to public pla
 ابدأ بالمتحكمات (PLC و RTU و DCS و SIS)، ثم محطات الهندسة، ثم الشاشات وخوادم SCADA، ثم جدران الحماية والمبدّلات، ثم الخوادم، وأخيراً محولات التردد والأجهزة الميدانية. سجل فيه 50 أصلاً مهماً مكتملة ومُتحقق منها أفضل من 500 صف نصفها فارغ.
 
 في ورقة **Asset Inventory** اختر النوع أول، وبعدها تطلع لك بس الشركات اللي تسوي هالنوع، وبعدها بس موديلاتها. ونسبة الاكتمال تحسب كم حقل من الـ 14 عالية الأولوية متعبي ومو Unknown، فخل الأجهزة عالية الأهمية توصل 100% أول.
+
+الأعمدة البنفسجية (Last Backup Date و Default Password Changed و Remote Access و Open Vulns) مو من جدول CISA، وتغذي الفحوصات B2 و P1 و R1 و U1. خلها فاضية لين تبدأ تتابعها، لأن الخانة الفاضية ما تطلّع فحص إلا تاريخ آخر نسخة إذا فيه نسخة مسجلة.
 
 لا تكرر رقم الأصل أبداً، حتى بعد إخراجه من الخدمة. غيّر حالته إلى Decommissioned بدل حذفه، واكتب في الملاحظات متى مُسحت بياناته (OTCC 2-6-1-3).
 

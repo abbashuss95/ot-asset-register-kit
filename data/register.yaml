@@ -1,12 +1,14 @@
 # The OT asset inventory: columns, drop-down lists, Purdue levels, checks and OTCC links.
 # The columns follow CISA et al., "Foundations for OT Cybersecurity: Asset Inventory Guidance
 # for Owners and Operators" (13 August 2025), Appendix A, Table 1: priority High, Medium or
-# Low as given there. Taxonomy, Tracking and Auto columns are this template's own.
+# Low as given there. Taxonomy, Security, Tracking and Auto columns are this template's own (the
+# Security columns feed checks P1, R1, B2 and U1; they are not in CISA's table).
 # Texts were written for this project (CC BY 4.0).
 #
 # The workbooks, the web page and the tests are all built from this file, so a change here
 # changes all of them. Run `python tools/build_kit.py` after editing.
 review_days: 180
+backup_days: 180
 columns:
 - key: id
   en: Asset ID
@@ -184,6 +186,47 @@ columns:
   example: Monthly - project file
   help_en: How often and what kind of backup is kept of the program and configuration. Needed for recovery.
   help_ar: تكرار ونوع النسخ الاحتياطي للبرنامج والإعدادات. أساسي للاسترجاع.
+- key: backup_date
+  en: Last Backup Date
+  priority: Security
+  kind: date
+  width: 13
+  example: '2026-10-15'
+  help_en: Date of the newest backup you have checked. Check B2 flags it when it is older than the backup period on
+    Summary (180 days unless you change it).
+  help_ar: تاريخ أحدث نسخة احتياطية تأكدت منها. الفحص B2 ينبّه إذا صارت أقدم من فترة النسخ في ورقة Summary (180 يوم
+    إلا إذا غيّرتها).
+- key: passwords
+  en: Default Password Changed
+  priority: Security
+  kind: text
+  width: 14
+  list: passwords
+  example: 'Yes'
+  help_en: Have the factory passwords been changed or the default accounts turned off? No means the device still has
+    its factory password (check P1).
+  help_ar: هل تغيّرت كلمات سر المصنع أو انقفلت الحسابات الافتراضية؟ No يعني الجهاز لسا بكلمة سر المصنع (الفحص P1).
+- key: remote
+  en: Remote Access
+  priority: Security
+  kind: text
+  width: 18
+  list: remote
+  example: None
+  help_en: How someone can reach the device from outside the site. Direct vendor access (not through a jump host with
+    MFA) is flagged by check R1.
+  help_ar: كيف ممكن أحد يوصل للجهاز من برا الموقع. وصول المورّد المباشر (مو عن طريق خادم عبور مع تحقق متعدد العوامل)
+    ينبّه عليه الفحص R1.
+- key: vulns
+  en: Open Vulns (Critical/High)
+  priority: Security
+  kind: number
+  width: 12
+  example: '0'
+  help_en: Number of known critical or high vulnerabilities on this device that are not fixed or mitigated yet. Match
+    advisories with Manufacturer, Model and Firmware. More than 0 is flagged by check U1.
+  help_ar: عدد الثغرات الحرجة أو العالية المعروفة على الجهاز اللي ما انصلحت أو ما تخفف خطرها. طابق التنبيهات بالشركة
+    والموديل والإصدار. أكثر من 0 ينبّه عليه الفحص U1.
 - key: serial
   en: Serial Number
   priority: Low
@@ -445,6 +488,11 @@ lists:
   - Via jump host (MFA)
   - Direct vendor access
   - Unknown
+  passwords:
+  - 'Yes'
+  - 'No'
+  - N/A (no passwords)
+  - Unknown
   yesno:
   - 'Yes'
   - 'No'
@@ -578,6 +626,25 @@ checks:
   text_en: The operating system is marked EOL (no longer supported). Plan an upgrade; until then, record an approved
     exception with compensating controls.
   text_ar: نظام التشغيل مكتوب عليه EOL (انتهى دعمه). خطط للترقية، ولين ذاك الوقت وثّق استثناء معتمد مع ضوابط بديلة.
+- code: P1
+  en: Default password not changed
+  ar: كلمة سر المصنع ما تغيّرت
+  otcc:
+  - 2-2-1-3
+  text_en: Default Password Changed is No. Change or turn off the default accounts and keep the new passwords in a
+    password vault.
+  text_ar: Default Password Changed هو No. غيّر الحسابات الافتراضية أو اقفلها، واحفظ كلمات السر الجديدة في خزنة كلمات
+    سر.
+- code: R1
+  en: Direct vendor remote access
+  ar: وصول مباشر للمورّد عن بعد
+  otcc:
+  - 2-2-1-7
+  - 2-4-1-10
+  text_en: Remote Access is Direct vendor access. Route it through the DMZ jump host with MFA and session recording,
+    and turn it on only when needed.
+  text_ar: Remote Access هو Direct vendor access. خل الوصول يمر عن طريق خادم العبور في DMZ مع تحقق متعدد العوامل
+    وتسجيل الجلسات، وشغّله بس وقت الحاجة.
 - code: B1
   en: No backup
   ar: بدون نسخة احتياطية
@@ -588,6 +655,15 @@ checks:
     Back up the program and configuration and keep a copy offline.
   text_ar: نوع الجهاز فيه برنامج أو إعدادات (حسب Lists العمود K)، والـ Backup فاضي أو None أو Unknown. خذ نسخة من
     البرنامج والإعدادات واحفظ نسخة Offline.
+- code: B2
+  en: Backup is old
+  ar: النسخة الاحتياطية قديمة
+  otcc:
+  - 2-8-1-3
+  text_en: A backup is recorded (not None, Unknown or N/A), but Last Backup Date is empty or older than the backup period on Summary (180 days
+    unless you change it). Take a fresh backup, and again after every approved change.
+  text_ar: فيه نسخة احتياطية مسجلة، بس Last Backup Date فاضي أو أقدم من فترة النسخ في ورقة Summary (180 يوم إلا إذا
+    غيّرتها). خذ نسخة جديدة، وبعد كل تغيير معتمد.
 - code: L1
   en: Logs not collected
   ar: السجلات ما تنجمع
@@ -595,6 +671,15 @@ checks:
   - 2-11-1-1
   text_en: Logging is None. Turn on event logging and send it to your log collector or OT monitoring.
   text_ar: Logging مكتوب None. فعّل تسجيل الأحداث وأرسلها لجامع السجلات أو نظام مراقبة OT.
+- code: U1
+  en: Open critical/high vulnerabilities
+  ar: ثغرات حرجة أو عالية مفتوحة
+  otcc:
+  - 2-9-1-2
+  text_en: Open Vulns (Critical/High) is more than 0. Patch per vendor guidance after testing, or mitigate (block the
+    port, segment the device) and record it.
+  text_ar: Open Vulns (Critical/High) أكثر من 0. طبّق تحديث المورّد بعد اختباره، أو خفف الخطر (اقفل المنفذ أو اعزل
+    الجهاز) ووثّق هذا.
 - code: Z1
   en: Level does not match zone
   ar: المستوى ما يطابق المنطقة
@@ -686,10 +771,14 @@ otcc_links:
   how_en: Record every change to the inventory with its change request number. Monitoring tools can detect changes
     automatically.
   how_ar: سجّل كل تغيير على الجرد مع رقم طلب التغيير، وأدوات المراقبة تكتشف التغييرات آلياً.
+- id: 2-2-1-3
+  measure: count_P1
+  how_en: The Default Password Changed column and check P1.
+  how_ar: عمود Default Password Changed والفحص P1.
 - id: 2-2-1-7
-  measure: count_K2
-  how_en: The Remote access column on the Conduits sheet, with check K2.
-  how_ar: عمود الوصول عن بعد في ورقة Conduits، مع الفحص K2.
+  measure: count_R1_K2
+  how_en: The Remote Access column on Asset Inventory and on Conduits, with checks R1 and K2.
+  how_ar: عمود الوصول عن بعد في ورقة الجرد وورقة Conduits، مع الفحصين R1 و K2.
 - id: 2-3-1-3
   measure: count_S1
   how_en: Operating System and Firmware / SW Version show what can still be patched. Check S1 lists assets on an
@@ -715,6 +804,15 @@ otcc_links:
   measure: count_B1
   how_en: The Backup column shows which assets have a backup (check B1).
   how_ar: عمود النسخ الاحتياطي يوضح أي الأصول لها نسخة (الفحص B1).
+- id: 2-8-1-3
+  measure: count_B2
+  how_en: Last Backup Date against the backup period on Summary (check B2).
+  how_ar: تاريخ آخر نسخة مقارنة بفترة النسخ في ورقة Summary (الفحص B2).
+- id: 2-9-1-2
+  measure: count_U1
+  how_en: Open critical/high vulnerabilities per asset (check U1). Use Manufacturer, Model and Firmware to match
+    advisories.
+  how_ar: عدد الثغرات الحرجة أو العالية المفتوحة لكل جهاز (الفحص U1)، واستخدم الشركة والموديل والإصدار لمطابقة التنبيهات.
 - id: 2-11-1-1
   measure: count_L1
   how_en: The Logging column (check L1).

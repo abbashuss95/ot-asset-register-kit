@@ -55,10 +55,19 @@ def settings_of(reg: dict) -> dict:
         "asof": to_date(s.get("asof")) or dt.date.today(),
         "asof_set": to_date(s.get("asof")) is not None,
         "review_days": int(s.get("review_days") or register()["review_days"]),
+        "backup_days": int(s.get("backup_days") or register()["backup_days"]),
         "organization": s.get("organization") or "",
         "site": s.get("site") or "",
         "guide": "ar" if str(s.get("guide", "")).strip() == "ar" else "en",
     }
+
+
+def number(v) -> float:
+    """A cell as a number, like Excel's IFERROR(--x,0): blank or text that is not a number counts as 0."""
+    try:
+        return float(_s(v).strip())
+    except ValueError:
+        return 0.0
 
 
 def completeness(a: dict):
@@ -93,6 +102,7 @@ def evaluate(reg: dict) -> dict:
         zsis = _k(z.get("sis")) == "yes" if z else False
         lvl = to_level(a.get("level"))
         verified = to_date(a.get("verified"))
+        backup_date = to_date(a.get("backup_date"))
         f = {c: False for c in ASSET_CHECKS}
         if active:
             f["D1"] = any(_blank(a.get(k)) for k in ("id", "hostname", "role", "level", "zone"))
@@ -102,8 +112,13 @@ def evaluate(reg: dict) -> dict:
             f["C1"] = _blank(a.get("criticality"))
             f["V1"] = verified is None or verified < asof - dt.timedelta(days=st["review_days"])
             f["S1"] = "eol" in _k(a.get("os"))
+            f["P1"] = _k(a.get("passwords")) == "no"
+            f["R1"] = _k(a.get("remote")) == "direct vendor access"
             f["B1"] = bool(role.get("holds_program")) and _k(a.get("backup")) in ("", "none", "unknown")
+            f["B2"] = _k(a.get("backup")) not in ("", "none", "unknown", "n/a") and (
+                backup_date is None or backup_date < asof - dt.timedelta(days=st["backup_days"]))
             f["L1"] = _k(a.get("logging")) == "none"
+            f["U1"] = number(a.get("vulns")) > 0
             f["Z1"] = (lvl is not None and z is not None and not role.get("boundary")
                        and zfrom is not None and zto is not None and (lvl < zfrom or lvl > zto))
             f["Z2"] = bool(role.get("sis")) and z is not None and not zsis

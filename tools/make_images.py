@@ -23,13 +23,13 @@ from kit_data import ROOT, example  # noqa: E402
 
 OUT = ROOT / "docs" / "images"
 # columns hidden on the inventory picture so the important ones fit
-HIDE = ["D", "E", "F", "G", "I", "J", "M", "N", "P", "R", "S", "T", "U", "W", "Y", "Z"]
+HIDE = ["D", "E", "F", "G", "I", "J", "M", "N", "P", "R", "S", "T", "U", "Y", "AA", "AC", "AD"]
 SHEETS = ["Asset Inventory", "Zones", "Conduits", "Summary", "Action list", "Field Guide"]
 SHOTS = {
-    "excel-assets": ("water-plant", "Asset Inventory", "A1:AB26", HIDE),
+    "excel-assets": ("water-plant", "Asset Inventory", "A1:AF26", HIDE),
     "excel-zones": ("water-plant", "Zones", "A1:K12", []),
     "excel-conduits": ("water-plant", "Conduits", "A1:J12", []),
-    "excel-summary": ("water-plant", "Summary", "A1:C42", []),
+    "excel-summary": ("water-plant", "Summary", "A1:C47", []),
     "excel-action-list": ("water-plant", "Action list", "A1:I18", []),
     "excel-field-guide": ("water-plant", "Field Guide", "A1:D27", []),
     "excel-field-guide-ar": ("factory", "Field Guide", "A1:D27", []),
